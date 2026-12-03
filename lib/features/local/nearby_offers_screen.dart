@@ -2,7 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/user_facing_error.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/load_error_view.dart';
+import '../../widgets/skeleton_box.dart';
 import '../../providers/local_engine_provider.dart';
 import 'local_widgets.dart';
 import 'store_details_screen.dart';
@@ -17,10 +20,9 @@ class NearbyOffersScreen extends StatelessWidget {
       child: Consumer<LocalEngineProvider>(
         builder: (context, provider, _) {
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: AppThemeColors.background(context),
             appBar: AppBar(
-              backgroundColor: AppColors.background,
-              title: Text('local.nearbyTitle'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
+              title: Text('local.nearbyTitle'.tr()),
               actions: [
                 IconButton(
                   onPressed: provider.isLoading ? null : () => provider.loadNearby(radiusKm: 12),
@@ -36,15 +38,33 @@ class NearbyOffersScreen extends StatelessWidget {
                 children: [
                   _Hero(provider: provider),
                   const SizedBox(height: 18),
-                  Text('local.localOffers'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+                  Text(
+                    'local.localOffers'.tr(),
+                    style: TextStyle(
+                      color: AppThemeColors.text(context),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   if (provider.isLoading) const _LoadingList(),
-                  if (provider.errorMessage != null) _ErrorBox(text: provider.errorMessage!),
+                  if (provider.errorMessage != null)
+                    _ErrorBox(
+                      text: provider.errorMessage!,
+                      onRetry: () => provider.loadNearby(radiusKm: 12),
+                    ),
                   if (!provider.isLoading && provider.offers.isEmpty && provider.errorMessage == null)
                     _EmptyBox(text: 'local.noNearbyOffers'.tr()),
                   ...provider.offers.map((offer) => LocalOfferCard(offer: offer)),
                   const SizedBox(height: 20),
-                  Text('local.nearbyStores'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+                  Text(
+                    'local.nearbyStores'.tr(),
+                    style: TextStyle(
+                      color: AppThemeColors.text(context),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   if (!provider.isLoading && provider.stores.isEmpty && provider.errorMessage == null)
                     _EmptyBox(text: 'local.noNearbyStores'.tr()),
@@ -98,17 +118,27 @@ class _Hero extends StatelessWidget {
 class _LoadingList extends StatelessWidget {
   const _LoadingList();
   @override
-  Widget build(BuildContext context) => Center(child: Padding(padding: const EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.orange)));
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          children: [
+            SkeletonBox(height: 72, radius: 16),
+            SizedBox(height: 10),
+            SkeletonBox(height: 72, radius: 16),
+          ],
+        ),
+      );
 }
 
 class _ErrorBox extends StatelessWidget {
   final String text;
-  const _ErrorBox({required this.text});
+  final VoidCallback onRetry;
+  const _ErrorBox({required this.text, required this.onRetry});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.redAccent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(18)),
-        child: Text(text.tr(), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800)),
+  Widget build(BuildContext context) => LoadErrorView(
+        message: userFacingError(text),
+        retryLabel: 'home.retry'.tr(),
+        onRetry: onRetry,
       );
 }
 
@@ -118,7 +148,17 @@ class _EmptyBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: TextStyle(color: AppColors.gray, fontWeight: FontWeight.w800)),
+        decoration: BoxDecoration(
+          color: AppThemeColors.surface(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppThemeColors.border(context)),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: AppThemeColors.muted(context),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       );
 }

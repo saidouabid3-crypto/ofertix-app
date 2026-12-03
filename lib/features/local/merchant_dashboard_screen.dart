@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../widgets/skeleton_box.dart';
 import '../../providers/local_engine_provider.dart';
 import 'create_offer_screen.dart';
 import 'create_store_screen.dart';
@@ -17,15 +18,14 @@ class MerchantDashboardScreen extends StatelessWidget {
       create: (_) => LocalEngineProvider()..loadMerchantDashboard(),
       child: Consumer<LocalEngineProvider>(
         builder: (context, provider, _) => Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppThemeColors.background(context),
           appBar: AppBar(
-            backgroundColor: AppColors.background,
-            title: Text('local.merchantDashboard'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
+            title: Text('local.merchantDashboard'.tr()),
             actions: [IconButton(onPressed: provider.loadMerchantDashboard, icon: const Icon(Icons.refresh_rounded))],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppColors.orange,
-            foregroundColor: Colors.black,
+            backgroundColor: AppColors.brand,
+            foregroundColor: Colors.white,
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateOfferScreen())),
             icon: const Icon(Icons.add_rounded),
             label: Text('local.addOffer'.tr()),
@@ -47,13 +47,28 @@ class MerchantDashboardScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('local.myStores'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+                Text(
+                  'local.myStores'.tr(),
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
                 const SizedBox(height: 10),
-                if (provider.isLoading) Center(child: CircularProgressIndicator(color: AppColors.orange)),
+                if (provider.isLoading)
+                  const SkeletonBox(height: 72, radius: 16),
                 if (!provider.isLoading && provider.stores.isEmpty) _Empty(text: 'local.noMerchantStores'.tr()),
                 ...provider.stores.map((store) => LocalStoreCard(store: store)),
                 const SizedBox(height: 20),
-                Text('local.myOffers'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+                Text(
+                  'local.myOffers'.tr(),
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 if (!provider.isLoading && provider.offers.isEmpty) _Empty(text: 'local.noMerchantOffers'.tr()),
                 ...provider.offers.map((offer) => LocalOfferCard(offer: offer)),
@@ -74,12 +89,15 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(gradient: AppColors.orangeGradient, borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(
+          color: AppThemeColors.surface(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppThemeColors.border(context)),
+        ),
         child: Row(
           children: [
             Expanded(child: _Stat(value: stores.toString(), label: 'local.stores'.tr())),
             Expanded(child: _Stat(value: offers.toString(), label: 'local.offers'.tr())),
-            Expanded(child: _Stat(value: '0', label: 'local.leads'.tr())),
           ],
         ),
       );
@@ -90,12 +108,44 @@ class _Stat extends StatelessWidget {
   final String label;
   const _Stat({required this.value, required this.label});
   @override
-  Widget build(BuildContext context) => Column(children: [Text(value, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 24)), Text(label, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w800))]);
+  Widget build(BuildContext context) => Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: AppThemeColors.text(context),
+              fontWeight: FontWeight.w800,
+              fontSize: 24,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              color: AppThemeColors.muted(context),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
 }
 
 class _Empty extends StatelessWidget {
   final String text;
   const _Empty({required this.text});
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20)), child: Text(text, style: TextStyle(color: AppColors.gray, fontWeight: FontWeight.w800)));
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppThemeColors.surface(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppThemeColors.border(context)),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: AppThemeColors.muted(context),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// Ofertix retail palette.
@@ -143,6 +144,12 @@ class AppTheme {
       primaryTextTheme: textTheme,
       dividerColor: isDark ? AppColors.lineDark : AppColors.line,
       splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: isDark ? AppColors.canvasDark : AppColors.canvas,
         foregroundColor: scheme.onSurface,

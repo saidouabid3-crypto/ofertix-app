@@ -1519,5 +1519,22 @@
   "profile.noLocation": "Sans lieu",
   "profile.activity": "Mon activité",
   "profile.admin": "Admin",
-  "profile.publicProfile": "Voir le profil public"
+  "profile.publicProfile": "Voir le profil public",
+  "home.offlineCache": "Hors ligne. Voici les dernières offres enregistrées sur ce téléphone.",
+  "launch.communityRules": "Règles de la communauté",
+  "launch.deleteAccount": "Supprimer le compte",
+  "launch.forgotPassword": "Mot de passe oublié ?",
+  "launch.privacy": "Politique de confidentialité",
+  "launch.resetPassword": "Réinitialiser le mot de passe",
+  "launch.terms": "Conditions d'utilisation",
+  "errors.catalogBusy": "Le catalogue est occupé pour le moment. Tirez pour actualiser ou réessayez dans un instant.",
+  "cashback.unavailableTitle": "Le cashback n'est pas encore disponible",
+  "cashback.unavailableBody": "Quand une boutique confirme un achat, le solde Ofertix s'affiche ici. Le téléphone n'invente aucun montant.",
+  "rewards.title": "Récompenses",
+  "rewards.coins": "Pièces Ofertix",
+  "rewards.level": "Niveau {level}",
+  "rewards.missionsTitle": "Missions",
+  "rewards.missionsHint": "Ces missions ne sont pas encore suivies. Les pièces ci-dessus sont le solde de votre compte.",
+  "rewards.comingSoon": "Inactive",
+  "admin.reviewTab": "Révision"
 }

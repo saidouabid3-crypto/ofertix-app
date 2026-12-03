@@ -1526,5 +1526,15 @@
   "profile.noLocation": "Sin ubicación",
   "profile.activity": "Mi actividad",
   "profile.admin": "Admin",
-  "profile.publicProfile": "Ver perfil público"
+  "profile.publicProfile": "Ver perfil público",
+  "errors.catalogBusy": "El catálogo está ocupado ahora. Desliza para actualizar o inténtalo en un momento.",
+  "cashback.unavailableTitle": "El cashback aún no está disponible",
+  "cashback.unavailableBody": "Cuando una tienda confirme una compra, el saldo de Ofertix aparecerá aquí. El teléfono no calcula un importe.",
+  "rewards.title": "Recompensas",
+  "rewards.coins": "Monedas Ofertix",
+  "rewards.level": "Nivel {level}",
+  "rewards.missionsTitle": "Misiones",
+  "rewards.missionsHint": "Estas misiones todavía no se registran. Las monedas de arriba son el saldo de tu cuenta.",
+  "rewards.comingSoon": "Inactiva",
+  "admin.reviewTab": "Revisión"
 }

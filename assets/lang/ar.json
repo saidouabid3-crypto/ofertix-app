@@ -1526,5 +1526,15 @@
   "profile.noLocation": "بدون موقع",
   "profile.activity": "نشاطي",
   "profile.admin": "إدارة",
-  "profile.publicProfile": "عرض الملف العام"
+  "profile.publicProfile": "عرض الملف العام",
+  "errors.catalogBusy": "الكتالوج مشغول الآن. اسحب للتحديث أو أعد المحاولة بعد قليل.",
+  "cashback.unavailableTitle": "الاسترداد النقدي غير متاح بعد",
+  "cashback.unavailableBody": "عندما يؤكد المتجر عملية شراء، يظهر رصيد أوفيرتكس هنا. الهاتف لا يحسب مبلغاً.",
+  "rewards.title": "المكافآت",
+  "rewards.coins": "عملات أوفيرتكس",
+  "rewards.level": "المستوى {level}",
+  "rewards.missionsTitle": "المهام",
+  "rewards.missionsHint": "هذه المهام غير متتبعة بعد. العملات أعلاه هي رصيد حسابك.",
+  "rewards.comingSoon": "غير نشطة",
+  "admin.reviewTab": "مراجعة"
 }

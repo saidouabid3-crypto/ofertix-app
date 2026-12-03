@@ -14,8 +14,12 @@ class LocalStoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: AppThemeColors.surface(context),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppThemeColors.border(context)),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -49,9 +53,9 @@ class LocalStoreCard extends StatelessWidget {
                             store.name.isEmpty ? 'local.unnamedStore'.tr() : store.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
+                            style: TextStyle(
+                              color: AppThemeColors.text(context),
+                              fontWeight: FontWeight.w800,
                               fontSize: 15,
                             ),
                           ),
@@ -65,17 +69,26 @@ class LocalStoreCard extends StatelessWidget {
                       [store.category, store.city].where((e) => e.trim().isNotEmpty).join(' • '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: AppColors.gray, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${store.offerCount} ${'local.offers'.tr()}',
-                      style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppThemeColors.muted(context),
+              ),
             ],
           ),
         ),
@@ -100,8 +113,12 @@ class LocalOfferCard extends StatelessWidget {
     };
 
     return Card(
-      color: AppColors.card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      color: AppThemeColors.surface(context),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppThemeColors.border(context)),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: onTap,
@@ -113,7 +130,7 @@ class LocalOfferCard extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: Colors.white10,
+                  color: AppThemeColors.surfaceSoft(context),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: offer.hasImage
@@ -132,9 +149,9 @@ class LocalOfferCard extends StatelessWidget {
                       offer.title.isEmpty ? 'local.unnamedOffer'.tr() : offer.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
+                      style: TextStyle(
+                        color: AppThemeColors.text(context),
+                        fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
                     ),
@@ -143,21 +160,28 @@ class LocalOfferCard extends StatelessWidget {
                       [offer.storeName, offer.city].where((e) => e.trim().isNotEmpty).join(' • '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: AppColors.gray, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Text(
                           '${offer.newPrice.toStringAsFixed(2)} ${offer.currency}',
-                          style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w900, fontSize: 15),
+                          style: TextStyle(
+                            color: AppThemeColors.text(context),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
                         ),
                         if (offer.oldPrice > 0) ...[
                           const SizedBox(width: 8),
                           Text(
                             '${offer.oldPrice.toStringAsFixed(2)} ${offer.currency}',
                             style: TextStyle(
-                              color: AppColors.gray,
+                              color: AppThemeColors.muted(context),
                               fontWeight: FontWeight.w800,
                               decoration: TextDecoration.lineThrough,
                             ),

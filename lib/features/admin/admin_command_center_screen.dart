@@ -51,7 +51,7 @@ class _AdminBodyState extends State<_AdminBody> {
     'admin.systemHealth',
     'admin.logs',
     'admin.publicCatalog.title',
-    'Review',
+    'admin.reviewTab',
   ];
 
   static const _icons = [
@@ -74,44 +74,37 @@ class _AdminBodyState extends State<_AdminBody> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isCheckingAccess) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator(color: AppColors.orange)),
+      return Scaffold(
+        backgroundColor: AppThemeColors.background(context),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (!provider.isAdmin) {
       return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text('admin.title'.tr()),
-        ),
+        backgroundColor: AppThemeColors.background(context),
+        appBar: AppBar(title: Text('admin.title'.tr())),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.lock_rounded,
-                  color: AppColors.orange,
-                  size: 64,
-                ),
-                const SizedBox(height: 20),
+                const Icon(Icons.lock_rounded, color: AppColors.brand, size: 48),
+                const SizedBox(height: 16),
                 Text(
                   'admin.accessDenied'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Text(
                   'admin.noPermission'.tr(),
-                  style: const TextStyle(color: AppColors.gray),
+                  style: TextStyle(color: AppThemeColors.muted(context)),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -137,67 +130,16 @@ class _AdminBodyState extends State<_AdminBody> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       appBar: AppBar(
-        backgroundColor: AppColors.card,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.orange.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.admin_panel_settings_rounded,
-                color: AppColors.orange,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                'admin.title'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.green.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: const Text(
-              'LIVE',
-              style: TextStyle(
-                color: AppColors.green,
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
+        title: Text('admin.title'.tr()),
       ),
       body: Row(
         children: [
           // Side nav
           Container(
             width: 64,
-            color: AppColors.card,
+            color: AppThemeColors.surface(context),
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _labels.length,
@@ -238,9 +180,14 @@ class _AdminBodyState extends State<_AdminBody> {
           ),
           // Main content
           Expanded(
-            child: ChangeNotifierProvider.value(
-              value: provider,
-              child: IndexedStack(index: _index, children: pages),
+            child: ColoredBox(
+              color: _index == 0
+                  ? AppThemeColors.background(context)
+                  : AppColors.canvasDark,
+              child: ChangeNotifierProvider.value(
+                value: provider,
+                child: IndexedStack(index: _index, children: pages),
+              ),
             ),
           ),
         ],

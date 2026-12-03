@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/user_facing_error.dart';
 import '../../core/theme/app_theme.dart';
 import 'admin_provider.dart';
 
@@ -26,7 +27,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isLoadingOverview && provider.overview == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (provider.overviewError != null && provider.overview == null) {
@@ -99,9 +100,11 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: warn ? Border.all(color: color.withValues(alpha: 0.4), width: 1.5) : null,
+        color: AppThemeColors.surface(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: warn ? color.withValues(alpha: 0.5) : AppThemeColors.border(context),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,12 +132,16 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value.toString(),
-            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              color: AppThemeColors.text(context),
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: AppColors.gray, fontSize: 11),
+            style: TextStyle(color: AppThemeColors.muted(context), fontSize: 11),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -151,7 +158,11 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+        style: TextStyle(
+          color: AppThemeColors.text(context),
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+        ),
       );
 }
 
@@ -170,9 +181,20 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.wifi_off_rounded, color: AppColors.gray, size: 48),
             const SizedBox(height: 16),
-            Text('admin.loadError'.tr(), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              'admin.loadError'.tr(),
+              style: TextStyle(
+                color: AppThemeColors.text(context),
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(message, style: const TextStyle(color: AppColors.gray, fontSize: 12), textAlign: TextAlign.center),
+            Text(
+              userFacingError(message),
+              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.orange, foregroundColor: Colors.white),
