@@ -208,15 +208,16 @@ class _ProductGridCardState extends State<ProductGridCard> {
   String get verdictLabel {
     switch (product.aiVerdict) {
       case 'buy_now':
-        return 'BUY NOW';
+        return 'dealVerdict.buyNow'.tr();
       case 'safe_deal':
-        return 'SAFE';
+        return 'dealVerdict.goodSignals'.tr();
       case 'risky':
-        return 'RISKY';
+        return 'dealVerdict.needsChecking'.tr();
       case 'avoid':
-        return 'AVOID';
+        return 'dealVerdict.avoid'.tr();
       default:
-        return product.aiVerdictLabel.toUpperCase();
+        final label = product.aiVerdictLabel.trim();
+        return label;
     }
   }
 
@@ -270,13 +271,13 @@ class _ProductGridCardState extends State<ProductGridCard> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final compact = constraints.maxWidth <= 155;
-                    final imageHeight = compact ? 116.0 : 124.0;
+                    final imageHeight = compact ? 120.0 : 136.0;
 
                     return Container(
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: card,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: border),
                         boxShadow: [
                           BoxShadow(
@@ -448,13 +449,14 @@ class _ProductGridCardState extends State<ProductGridCard> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // Single verdict pill — clean, no clutter
-                                  _SoftPill(
-                                    text: verdictLabel,
-                                    icon: Icons.auto_awesome_rounded,
-                                    color: verdictColor,
-                                  ),
-                                  const SizedBox(height: 6),
+                                  if (verdictLabel.isNotEmpty) ...[
+                                    _SoftPill(
+                                      text: verdictLabel,
+                                      icon: Icons.auto_awesome_rounded,
+                                      color: verdictColor,
+                                    ),
+                                    const SizedBox(height: 6),
+                                  ],
 
                                   Text(
                                     product.name,
@@ -462,9 +464,9 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: text,
-                                      fontSize: compact ? 12.1 : 12.6,
-                                      height: 1.10,
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: 13,
+                                      height: 1.25,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: -0.2,
                                     ),
                                   ),
@@ -477,9 +479,9 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: muted,
-                                      fontSize: 9.3,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.7,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      letterSpacing: 0,
                                     ),
                                   ),
 
@@ -488,14 +490,19 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                   Text(
                                     product.reviewCount > 0 ||
                                             product.soldCount > 0
-                                        ? '${product.reviewLabel} reviews · ${product.soldLabel} sold'
+                                        ? 'product.cardMeta'.tr(
+                                            namedArgs: {
+                                              'reviews': product.reviewLabel,
+                                              'sold': product.soldLabel,
+                                            },
+                                          )
                                         : product.priceLabel.tr(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: muted,
-                                      fontSize: 8.8,
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
 
@@ -516,10 +523,10 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                                   ),
                                                   maxLines: 1,
                                                   style: TextStyle(
-                                                    color: AppColors.orange,
-                                                    fontSize: compact ? 19 : 20,
+                                                    color: text,
+                                                    fontSize: 16,
                                                     height: 1,
-                                                    fontWeight: FontWeight.w900,
+                                                    fontWeight: FontWeight.w800,
                                                     letterSpacing: -0.7,
                                                   ),
                                                 )
@@ -633,10 +640,8 @@ class _SoftPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 76),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.11),
           borderRadius: BorderRadius.circular(999),
@@ -644,25 +649,21 @@ class _SoftPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 11),
-            const SizedBox(width: 3),
-            Flexible(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 9.2,
-                  height: 1,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
-                ),
+            Icon(icon, color: color, size: 12),
+            const SizedBox(width: 4),
+            Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-      ),
     );
   }
 }

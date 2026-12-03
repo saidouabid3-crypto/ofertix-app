@@ -17,7 +17,7 @@ class PriceTruthCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: color.withValues(alpha: 0.22), width: 1.2),
       ),
@@ -32,8 +32,8 @@ class PriceTruthCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'priceTruth.title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -50,7 +50,7 @@ class PriceTruthCard extends StatelessWidget {
             children: [
               Text(
                 'priceTruth.confidence'.tr(),
-                style: const TextStyle(color: AppColors.gray, fontSize: 12),
+                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -59,7 +59,7 @@ class PriceTruthCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: result.confidence / 100,
                     minHeight: 5,
-                    backgroundColor: Colors.white10,
+                    backgroundColor: AppThemeColors.border(context),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -121,8 +121,8 @@ class PriceTruthCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             _message(),
-            style: const TextStyle(
-              color: AppColors.gray,
+            style: TextStyle(
+              color: AppThemeColors.muted(context),
               fontSize: 13,
               height: 1.5,
             ),
@@ -228,12 +228,12 @@ class _PriceRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.gray, fontSize: 13),
+          style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
         ),
         Text(
           '${price.toStringAsFixed(2)} $currency',
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
             fontWeight: FontWeight.w800,
             fontSize: 13,
           ),

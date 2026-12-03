@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/theme/app_theme.dart';
 
 class CategoryChip extends StatelessWidget {
@@ -15,16 +16,24 @@ class CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = AppThemeColors.text(context);
+    final canvas = AppThemeColors.background(context);
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+
     return ChoiceChip(
       label: Text(category),
       selected: selected,
       onSelected: (_) => onTap?.call(),
-      selectedColor: AppColors.orange,
-      backgroundColor: AppColors.card,
+      selectedColor: ink,
+      backgroundColor: surface,
+      side: BorderSide(color: selected ? ink : border),
       labelStyle: TextStyle(
-        color: selected ? Colors.white : Colors.white70,
-        fontWeight: FontWeight.w700,
+        color: selected ? canvas : ink,
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
       ),
+      shape: const StadiumBorder(),
     );
   }
 }

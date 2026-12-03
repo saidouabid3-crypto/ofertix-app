@@ -4,62 +4,57 @@ import '../core/theme/app_theme.dart';
 
 class AISearchBar extends StatelessWidget {
   final TextEditingController controller;
-
   final ValueChanged<String>? onSubmitted;
-
   final VoidCallback? onAiTap;
+  final String? hintText;
 
   const AISearchBar({
     super.key,
     required this.controller,
     this.onSubmitted,
     this.onAiTap,
+    this.hintText,
   });
 
   @override
   Widget build(BuildContext context) {
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+
     return Container(
+      height: 48,
       decoration: BoxDecoration(
-        color: AppColors.card,
-
-        borderRadius: BorderRadius.circular(24),
-
-        border: Border.all(color: AppColors.orange.withValues(alpha: 0.2)),
+        color: surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border),
       ),
-
       child: Row(
         children: [
-          const SizedBox(width: 14),
-
-          const Icon(Icons.search, color: AppColors.gray),
-
+          const SizedBox(width: 12),
+          Icon(Icons.search_rounded, color: muted, size: 20),
           Expanded(
             child: TextField(
               controller: controller,
-
-              style: const TextStyle(color: Colors.white),
-
+              style: TextStyle(
+                color: text,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+              textInputAction: TextInputAction.search,
               onSubmitted: onSubmitted,
-
-              decoration: const InputDecoration(
-                hintText: 'Search with AI...',
-
-                hintStyle: TextStyle(color: AppColors.gray),
-
+              decoration: InputDecoration(
+                hintText: hintText ?? 'Buscar',
+                isCollapsed: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                 border: InputBorder.none,
-
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 16,
-                ),
               ),
             ),
           ),
-
           IconButton(
             onPressed: onAiTap,
-
-            icon: const Icon(Icons.psychology, color: AppColors.orange),
+            icon: Icon(Icons.arrow_forward_rounded, color: text, size: 20),
           ),
         ],
       ),

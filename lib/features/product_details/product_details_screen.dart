@@ -383,7 +383,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       bottomNavigationBar: _buildStickyBar(product),
       body: Stack(
         children: [
@@ -442,19 +442,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
 
           // Back button overlay (always on top of gallery)
-          Positioned(
+          PositionedDirectional(
             top: MediaQuery.paddingOf(context).top + 8,
-            left: 12,
+            start: 12,
             child: _iconButton(
-              Icons.arrow_back_ios_new_rounded,
+              Icons.arrow_back_rounded,
               () => Navigator.pop(context),
             ),
           ),
 
           // Favorite button overlay
-          Positioned(
+          PositionedDirectional(
             top: MediaQuery.paddingOf(context).top + 8,
-            right: 12,
+            end: 12,
             child: _isFavoriteLoading
                 ? _iconButton(
                     null,
@@ -495,7 +495,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.withValues(alpha: 0.28)),
       ),
@@ -508,8 +508,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               const SizedBox(width: 8),
               Text(
                 'productTrust.title'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
                 ),
@@ -535,8 +535,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           const SizedBox(height: 10),
           Text(
             ProductTrustUi.messageKey(state).tr(),
-            style: const TextStyle(
-              color: AppColors.gray,
+            style: TextStyle(
+              color: AppThemeColors.muted(context),
               fontSize: 13,
               height: 1.45,
             ),
@@ -566,11 +566,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       imageWidget = _cachedImg(images.first);
     } else {
       imageWidget = Container(
-        color: const Color(0xFF161622),
-        child: const Center(
+        color: AppThemeColors.surfaceSoft(context),
+        child: Center(
           child: Icon(
             Icons.image_not_supported_rounded,
-            color: Colors.white24,
+            color: AppThemeColors.muted(context),
             size: 64,
           ),
         ),
@@ -597,7 +597,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    AppColors.background.withValues(alpha: 0.6),
+                    AppThemeColors.background(context).withValues(alpha: 0.6),
                   ],
                 ),
               ),
@@ -620,8 +620,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
                 child: Text(
                   '${_imageIndex + 1} / ${images.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -644,10 +644,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  '-$discount% OFF',
+                  '-$discount%',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
                 ),
@@ -661,16 +661,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget _cachedImg(String url) => CachedNetworkImage(
     imageUrl: url,
     fit: BoxFit.contain,
-    color: const Color(0xFF161622),
-    colorBlendMode: BlendMode.dstOver,
     placeholder: (_, __) => const Center(
       child: CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2),
     ),
     errorWidget: (_, __, ___) => Container(
-      color: const Color(0xFF161622),
-      child: const Icon(
+      color: AppThemeColors.surfaceSoft(context),
+      child: Icon(
         Icons.image_not_supported_rounded,
-        color: Colors.white24,
+        color: AppThemeColors.muted(context),
         size: 60,
       ),
     ),
@@ -686,8 +684,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           product.name,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
             fontSize: 20,
             fontWeight: FontWeight.w900,
             height: 1.25,
@@ -716,10 +714,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       : 'productTrust.priceNeedsReviewShort'.tr(),
                   style: TextStyle(
                     color: product.newPrice > 0
-                        ? AppColors.orange
+                        ? AppThemeColors.text(context)
                         : const Color(0xFFFF9800),
-                    fontSize: product.newPrice > 0 ? 36 : 18,
-                    fontWeight: FontWeight.w900,
+                    fontSize: product.newPrice > 0 ? 28 : 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
                     height: 1,
                   ),
                 ),
@@ -727,10 +726,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Text(
                     'dealVerdict.approxPriceNote'.tr(),
                     style: TextStyle(
-                      color: AppColors.orange.withValues(alpha: 0.65),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+                      color: AppThemeColors.muted(context),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
               ],
@@ -742,8 +740,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 children: [
                   Text(
                     _formatPrice(product.oldPrice),
-                    style: const TextStyle(
-                      color: AppColors.gray,
+                    style: TextStyle(
+                      color: AppThemeColors.muted(context),
                       fontSize: 16,
                       decoration: TextDecoration.lineThrough,
                       height: 1.5,
@@ -800,8 +798,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               const SizedBox(width: 4),
               Text(
                 product.ratingLabel,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
@@ -810,7 +808,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '(${product.reviewLabel})',
-                  style: const TextStyle(color: AppColors.gray, fontSize: 12),
+                  style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
                 ),
               ],
             ],
@@ -828,9 +826,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppThemeColors.border(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,8 +843,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               const SizedBox(width: 8),
               Text(
                 'product.aiAnalysis'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
                 ),
@@ -867,7 +865,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             const SizedBox(height: 10),
             Text(
               'ai.analysis.loading'.tr(),
-              style: const TextStyle(color: AppColors.gray, fontSize: 12),
+              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
             ),
           ] else if (aiErrorKey != null) ...[
             const SizedBox(height: 10),
@@ -876,8 +874,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 Expanded(
                   child: Text(
                     aiErrorKey!.tr(),
-                    style: const TextStyle(
-                      color: AppColors.gray,
+                    style: TextStyle(
+                      color: AppThemeColors.muted(context),
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -933,8 +931,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               const SizedBox(height: 10),
               Text(
                 result.summary,
-                style: const TextStyle(
-                  color: AppColors.gray,
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
                   fontSize: 13,
                   height: 1.45,
                 ),
@@ -963,8 +961,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           const SizedBox(width: 5),
           Text(
             '$label: $value',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppThemeColors.text(context),
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -980,9 +978,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppThemeColors.border(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -997,8 +995,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               const SizedBox(width: 8),
               Text(
                 'product.beforeBuy'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
                 ),
@@ -1029,8 +1027,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: AppColors.gray,
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -1049,8 +1047,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       children: [
         Text(
           'product.description'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
             fontWeight: FontWeight.w900,
             fontSize: 17,
           ),
@@ -1065,16 +1063,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             product.description,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.gray,
+            style: TextStyle(
+              color: AppThemeColors.muted(context),
               fontSize: 14,
               height: 1.7,
             ),
           ),
           secondChild: Text(
             product.description,
-            style: const TextStyle(
-              color: AppColors.gray,
+            style: TextStyle(
+              color: AppThemeColors.muted(context),
               fontSize: 14,
               height: 1.7,
             ),
@@ -1111,7 +1109,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               side: BorderSide(
                 color: _isWatching
                     ? AppColors.orange
-                    : AppColors.gray.withValues(alpha: 0.4),
+                    : AppThemeColors.muted(context).withValues(alpha: 0.4),
               ),
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(
@@ -1163,7 +1161,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         const SizedBox(width: 10),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: AppThemeColors.surface(context),
             borderRadius: BorderRadius.circular(22),
           ),
           child: IconButton(
@@ -1183,8 +1181,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       children: [
         Text(
           'product.similarProducts'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
             fontWeight: FontWeight.w900,
             fontSize: 17,
           ),
@@ -1208,10 +1206,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 child: Container(
                   width: 148,
                   decoration: BoxDecoration(
-                    color: AppColors.card,
+                    color: AppThemeColors.surface(context),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppThemeColors.border(context),
                     ),
                   ),
                   child: Column(
@@ -1228,10 +1226,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => Container(
                             height: 120,
-                            color: AppColors.background,
-                            child: const Icon(
+                            color: AppThemeColors.surfaceSoft(context),
+                            child: Icon(
                               Icons.image_not_supported_rounded,
-                              color: Colors.white24,
+                              color: AppThemeColors.muted(context),
                             ),
                           ),
                         ),
@@ -1245,8 +1243,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               p.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppThemeColors.text(context),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 height: 1.2,
@@ -1283,9 +1281,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         height: 72,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: AppThemeColors.surface(context),
           border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            top: BorderSide(color: AppThemeColors.border(context)),
           ),
         ),
         child: Row(
@@ -1300,9 +1298,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       : 'productTrust.priceNeedsReviewShort'.tr(),
                   style: TextStyle(
                     color: product.newPrice > 0
-                        ? AppColors.orange
+                        ? AppThemeColors.text(context)
                         : const Color(0xFFFF9800),
-                    fontSize: product.newPrice > 0 ? 22 : 11,
+                    fontSize: product.newPrice > 0 ? 16 : 12,
                     fontWeight: FontWeight.w900,
                     height: 1,
                   ),
@@ -1311,9 +1309,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Text(
                     'product.approxPrice'.tr(),
                     style: TextStyle(
-                      color: AppColors.orange.withValues(alpha: 0.65),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                      color: AppThemeColors.muted(context),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
               ],
@@ -1326,7 +1324,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   elevation: 0,
                 ),
@@ -1477,8 +1475,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.card,
+        decoration: BoxDecoration(
+          color: AppThemeColors.surface(context),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
@@ -1491,7 +1489,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
+                  color: AppThemeColors.border(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -1508,8 +1506,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                 Expanded(
                   child: Text(
                     'product.priceAlert.create'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppThemeColors.text(context),
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1522,8 +1520,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
               Text(
                 '${'product.priceAlert.currentPrice'.tr()}: '
                 '${currentPrice.toStringAsFixed(2)} $_currency',
-                style: const TextStyle(
-                  color: AppColors.gray,
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1534,18 +1532,18 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: TextStyle(color: AppThemeColors.text(context), fontSize: 16),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
                 hintText: 'Optional. Leave empty for any drop.',
-                labelStyle: const TextStyle(color: AppColors.gray),
+                labelStyle: TextStyle(color: AppThemeColors.muted(context)),
                 suffixText: _currency,
                 suffixStyle: const TextStyle(
                   color: AppColors.orange,
                   fontWeight: FontWeight.w900,
                 ),
                 filled: true,
-                fillColor: AppColors.background,
+                fillColor: AppThemeColors.surfaceSoft(context),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide.none,
@@ -1562,8 +1560,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
             const SizedBox(height: 8),
             Text(
               'product.priceAlert.priceDrop'.tr(),
-              style: const TextStyle(
-                color: AppColors.gray,
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1577,7 +1575,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppColors.gray.withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(context).withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

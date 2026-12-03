@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -5,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../core/config/store_flags.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/price_utils.dart';
 import '../../models/product.dart';
 import '../../models/ofertix_ad_model.dart';
 import '../../services/home_feed_service.dart';
@@ -19,7 +21,7 @@ import 'home_provider.dart';
 class HomeSurfaceVisibility {
   HomeSurfaceVisibility._();
 
-  static const bool showTopCategoryRail = false;
+  static const bool showTopCategoryRail = true;
 }
 
 class HomeScreen extends StatefulWidget {
@@ -99,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   slivers: [
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(16, 14, 16, 112),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
                           _Header(
@@ -135,170 +137,112 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ],
 
-                          SizedBox(height: 14),
-
-                          _HomeQuickActionsRow(
-                            actions: [
-                              _HomeQuickAction(
-                                icon: Icons.auto_awesome_rounded,
-                                label: 'IA',
-                                color: AppColors.orange,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.aiAssistant,
-                                ),
-                              ),
-                              _HomeQuickAction(
-                                icon: Icons.qr_code_scanner_rounded,
-                                label: 'Escanear',
-                                color: Color(0xFF2563EB),
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.scan,
-                                ),
-                              ),
-                              _HomeQuickAction(
-                                icon: Icons.local_fire_department_rounded,
-                                label: 'Ofertas',
-                                color: AppColors.redOrange,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.deals,
-                                ),
-                              ),
-                              if (StoreFlags.showExperimental)
-                                _HomeQuickAction(
-                                  icon: Icons.savings_rounded,
-                                  label: 'Cashback',
-                                  color: Color(0xFF16A34A),
-                                  onTap: () => Navigator.pushNamed(
-                                    context,
-                                    AppRoutes.cashback,
-                                  ),
-                                ),
-                            ],
-                          ),
-
-                          SizedBox(height: 14),
-
                           if (HomeSurfaceVisibility.showTopCategoryRail) ...[
+                            const SizedBox(height: 12),
                             _CategoryCirclesRow(
                               onCategoryTap: (category) =>
                                   openCategory(category, products),
                             ),
-                            SizedBox(height: 14),
                           ],
 
-                          _HeroBanner(
-                            isLoading: provider.isLoading,
-                            productCount: products.length,
-                            onViewDeals: () =>
-                                Navigator.pushNamed(context, '/deals'),
-                          ),
-
-                          SizedBox(height: 14),
-
-                          OfertixAdSlot(
-                            placement: OfertixAdPlacement.homeTop,
-                            fallback: _AdSlot(),
-                          ),
-
-                          SizedBox(height: 20),
-
-                          _SectionHeader(
-                            icon: Icons.local_fire_department_rounded,
-                            iconColor: AppColors.redOrange,
-                            title: 'home.hotDeals'.tr(),
-                            action: 'common.viewAll'.tr(),
-                            onTap: () => Navigator.pushNamed(context, '/deals'),
-                          ),
-                          SizedBox(height: 10),
-                          provider.isLoading && hotProducts.isEmpty
-                              ? _LoadingProducts()
-                              : _HorizontalProducts(
-                                  products: hotProducts,
-                                  userPosition: provider.userPosition,
-                                  emptyText: 'home.noHotDeals'.tr(),
-                                  onProductTap: openProduct,
-                                ),
-
-                          SizedBox(height: 20),
-
-                          if (StoreFlags.showExperimental)
-                            _CashbackBanner(
-                              onTap: () =>
-                                  Navigator.pushNamed(context, '/cashback'),
-                            ),
-
-                          SizedBox(height: 20),
-
-                          const DailyAiHuntSection(),
-
-                          SizedBox(height: 20),
-
-                          // ── Discovery: Para ti hoy ─────────────────────
-                          if (provider.forYouToday.isNotEmpty) ...[
+                          if (provider.isLoading && products.isEmpty) ...[
+                            const SizedBox(height: 20),
+                            _LoadingGrid(),
+                          ] else if (products.isEmpty) ...[
+                            const SizedBox(height: 36),
+                            _CatalogEmpty(onSearch: openSearch),
+                          ] else ...[
+                            if (hotProducts.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              _OfferHighlight(
+                                product: hotProducts.first,
+                                onTap: () => openProduct(hotProducts.first),
+                              ),
+                            ],
+                            const SizedBox(height: 20),
                             _SectionHeader(
-                              icon: Icons.auto_awesome_rounded,
-                              iconColor: AppColors.orange,
-                              title: 'home.discovery.forYouToday'.tr(),
+                              icon: Icons.local_fire_department_rounded,
+                              iconColor: AppColors.brand,
+                              title: 'home.hotDeals'.tr(),
                               action: 'common.viewAll'.tr(),
                               onTap: () =>
                                   Navigator.pushNamed(context, '/deals'),
                             ),
-                            SizedBox(height: 6),
-                            _DiscoveryBadge(
-                              label: 'home.discovery.updatedDaily'.tr(),
+                            const SizedBox(height: 10),
+                            hotProducts.isEmpty
+                                ? _EmptyBox(text: 'home.noHotDeals'.tr())
+                                : _ProductGrid(
+                                    products: hotProducts.take(4).toList(),
+                                    userPosition: provider.userPosition,
+                                    onProductTap: openProduct,
+                                  ),
+                            const SizedBox(height: 16),
+                            OfertixAdSlot(
+                              placement: OfertixAdPlacement.homeTop,
+                              fallback: _AdSlot(),
                             ),
-                            SizedBox(height: 8),
-                            _HorizontalProducts(
-                              products: provider.forYouToday.take(8).toList(),
-                              userPosition: provider.userPosition,
-                              emptyText: 'home.discovery.emptySmartFeed'.tr(),
-                              onProductTap: openProduct,
-                            ),
-                            SizedBox(height: 20),
-                          ],
-
-                          _SectionHeader(
-                            icon: Icons.public_rounded,
-                            iconColor: AppColors.green,
-                            title: 'home.globalOnline'.tr(),
-                            action: 'common.viewAll'.tr(),
-                            onTap: openSearch,
-                          ),
-                          SizedBox(height: 10),
-                          provider.isLoading && onlineProducts.isEmpty
-                              ? _LoadingProducts()
-                              : _HorizontalProducts(
-                                  products: onlineProducts,
-                                  userPosition: provider.userPosition,
-                                  emptyText: 'home.noOnlineDeals'.tr(),
-                                  onProductTap: openProduct,
+                            if (StoreFlags.showExperimental) ...[
+                              const SizedBox(height: 16),
+                              _CashbackBanner(
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  '/cashback',
                                 ),
-
-                          SizedBox(height: 20),
-
-                          _SectionHeader(
-                            icon: Icons.trending_up_rounded,
-                            iconColor: AppColors.green,
-                            title: 'home.trending'.tr(),
-                            action: 'common.explore'.tr(),
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/trending'),
-                          ),
-                          SizedBox(height: 10),
-
-                          if (provider.isLoading && trendingProducts.isEmpty)
-                            _LoadingGrid()
-                          else if (trendingProducts.isEmpty)
-                            _EmptyBox(text: 'home.noProducts'.tr())
-                          else
-                            _ProductGrid(
-                              products: trendingProducts,
-                              userPosition: provider.userPosition,
-                              onProductTap: openProduct,
-                            ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            const DailyAiHuntSection(),
+                            if (provider.forYouToday.isNotEmpty) ...[
+                              const SizedBox(height: 20),
+                              _SectionHeader(
+                                icon: Icons.auto_awesome_rounded,
+                                iconColor: AppColors.brand,
+                                title: 'home.discovery.forYouToday'.tr(),
+                                action: 'common.viewAll'.tr(),
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/deals'),
+                              ),
+                              const SizedBox(height: 8),
+                              _ProductGrid(
+                                products: provider.forYouToday.take(4).toList(),
+                                userPosition: provider.userPosition,
+                                onProductTap: openProduct,
+                              ),
+                            ],
+                            if (onlineProducts.isNotEmpty) ...[
+                              const SizedBox(height: 20),
+                              _SectionHeader(
+                                icon: Icons.public_rounded,
+                                iconColor: AppColors.brand,
+                                title: 'home.globalOnline'.tr(),
+                                action: 'common.viewAll'.tr(),
+                                onTap: openSearch,
+                              ),
+                              const SizedBox(height: 10),
+                              _ProductGrid(
+                                products: onlineProducts.take(4).toList(),
+                                userPosition: provider.userPosition,
+                                onProductTap: openProduct,
+                              ),
+                            ],
+                            if (trendingProducts.isNotEmpty) ...[
+                              const SizedBox(height: 20),
+                              _SectionHeader(
+                                icon: Icons.trending_up_rounded,
+                                iconColor: AppColors.brand,
+                                title: 'home.trending'.tr(),
+                                action: 'common.explore'.tr(),
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/trending'),
+                              ),
+                              const SizedBox(height: 10),
+                              _ProductGrid(
+                                products: trendingProducts,
+                                userPosition: provider.userPosition,
+                                onProductTap: openProduct,
+                              ),
+                            ],
+                          ],
                         ]),
                       ),
                     ),
@@ -329,22 +273,24 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 42,
-          height: 42,
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: AppColors.orangeGradient,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.orange.withValues(alpha: 0.20),
-                blurRadius: 14,
-                offset: Offset(0, 6),
-              ),
-            ],
+            color: AppColors.brand,
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(Icons.local_offer_rounded, color: Colors.white, size: 23),
+          child: const Text(
+            'O',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
+          ),
         ),
-        SizedBox(width: 9),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,10 +301,10 @@ class _Header extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: text,
-                  fontSize: 27,
+                  fontSize: 18,
                   height: 1,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.7,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
                 ),
               ),
               SizedBox(height: 3),
@@ -368,8 +314,8 @@ class _Header extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: muted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -381,49 +327,10 @@ class _Header extends StatelessWidget {
           showDot: true,
         ),
         SizedBox(width: 9),
-        GestureDetector(
-          onTap: onProfile,
-          child: Container(
-            height: 42,
-            padding: EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: AppColors.orange.withValues(
-                alpha: AppThemeColors.isDark(context) ? 0.16 : 0.10,
-              ),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: AppColors.orange.withValues(
-                  alpha: AppThemeColors.isDark(context) ? 0.35 : 0.24,
-                ),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.orange.withValues(alpha: 0.12),
-                  blurRadius: 12,
-                  offset: Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.account_circle_rounded,
-                  color: AppColors.orange,
-                  size: 20,
-                ),
-                SizedBox(width: 5),
-                Text(
-                  'common.profile'.tr(),
-                  style: TextStyle(
-                    color: AppColors.orange,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        IconButton(
+          onPressed: onProfile,
+          tooltip: 'common.profile'.tr(),
+          icon: Icon(Icons.person_outline_rounded, color: text),
         ),
       ],
     );
@@ -507,22 +414,14 @@ class _CleanSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = AppThemeColors.surface(context);
     final muted = AppThemeColors.muted(context);
     return Container(
-      height: 56,
+      height: 44,
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppThemeColors.border(context)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -545,25 +444,9 @@ class _CleanSearchBar extends StatelessWidget {
           IconButton(
             tooltip: 'Search by photo',
             onPressed: onPhotoSearch,
-            icon: Icon(Icons.photo_camera_rounded, color: AppColors.orange),
+            icon: Icon(Icons.photo_camera_outlined, color: AppThemeColors.text(context)),
           ),
-          GestureDetector(
-            onTap: onTap,
-            child: Container(
-              width: 40,
-              height: 40,
-              margin: EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(
-                gradient: AppColors.orangeGradient,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-          ),
+          const SizedBox(width: 8),
         ],
       ),
     );
@@ -573,90 +456,6 @@ class _CleanSearchBar extends StatelessWidget {
 // ============================================================
 // ✅ PRODUCT CATEGORIES ROW - linked to product.category/categoryGroup
 // ============================================================
-class _HomeQuickAction {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _HomeQuickAction({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-}
-
-class _HomeQuickActionsRow extends StatelessWidget {
-  final List<_HomeQuickAction> actions;
-
-  const _HomeQuickActionsRow({required this.actions});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text = AppThemeColors.text(context);
-    return Row(
-      children: [
-        for (final action in actions) ...[
-          Expanded(
-            child: GestureDetector(
-              onTap: action.onTap,
-              child: Container(
-                height: 70,
-                decoration: BoxDecoration(
-                  color: AppThemeColors.surface(context),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppThemeColors.border(context)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: isDark ? 0.20 : 0.035,
-                      ),
-                      blurRadius: 12,
-                      offset: Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: action.color.withValues(alpha: 0.10),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(action.icon, color: action.color, size: 18),
-                    ),
-                    SizedBox(height: 6),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          action.label,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: text,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (action != actions.last) SizedBox(width: 10),
-        ],
-      ],
-    );
-  }
-}
 
 class HomeCategory {
   final String key;
@@ -859,255 +658,42 @@ class _CategoryCirclesRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppThemeColors.text(context);
-    final isDark = AppThemeColors.isDark(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final category = _categories[index];
+          return GestureDetector(
+            onTap: () => onCategoryTap(category),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: border),
+              ),
               child: Text(
-                'categories.title'.tr(),
+                category.labelKey.tr(),
                 style: TextStyle(
                   color: text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            Text(
-              'common.explore'.tr(),
-              style: TextStyle(
-                color: AppColors.orange,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 10),
-        SizedBox(
-          height: 92,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _categories.length,
-            separatorBuilder: (_, __) => SizedBox(width: 14),
-            itemBuilder: (context, index) {
-              final category = _categories[index];
-
-              return GestureDetector(
-                onTap: () => onCategoryTap(category),
-                child: SizedBox(
-                  width: 68,
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: AppThemeColors.surface(context),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: category.color.withValues(alpha: 0.28),
-                            width: 1.4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: category.color.withValues(
-                                alpha: isDark ? 0.22 : 0.12,
-                              ),
-                              blurRadius: 12,
-                              offset: Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          category.icon,
-                          color: category.color,
-                          size: 25,
-                        ),
-                      ),
-                      SizedBox(height: 7),
-                      Text(
-                        category.labelKey.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: text,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================================================
-// ✅ HERO BANNER
-// ============================================================
-class _HeroBanner extends StatelessWidget {
-  final bool isLoading;
-  final int productCount;
-  final VoidCallback onViewDeals;
-
-  const _HeroBanner({
-    required this.isLoading,
-    required this.productCount,
-    required this.onViewDeals,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 175,
-      padding: EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          colors: [Color(0xFFFF8C00), Color(0xFFFF6B00), Color(0xFFFF9500)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.orange.withValues(alpha: 0.35),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -5,
-            top: -5,
-            bottom: -5,
-            child: Icon(
-              Icons.shopping_bag_rounded,
-              size: 130,
-              color: Colors.white.withValues(alpha: 0.25),
-            ),
-          ),
-          Positioned(
-            right: 50,
-            top: 10,
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              size: 16,
-              color: Colors.white.withValues(alpha: 0.6),
-            ),
-          ),
-          Positioned(
-            right: 30,
-            bottom: 20,
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              size: 10,
-              color: Colors.white.withValues(alpha: 0.4),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.local_fire_department_rounded,
-                      color: Colors.white,
-                      size: 12,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'home.exclusiveBadge'.tr(),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'home.heroTitle'.tr(),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  height: 1.15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              Spacer(),
-              GestureDetector(
-                onTap: onViewDeals,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 158),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Color(0xFF1E2022),
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'home.viewDeals'.tr(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          SizedBox(width: 6),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            color: Colors.white,
-                            size: 15,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 }
 
-// ============================================================
-// ✅ QUICK ACTIONS - 5 أيقونات
-// ============================================================
-// ============================================================
-// ✅ CASHBACK BANNER
-// ============================================================
 class _CashbackBanner extends StatelessWidget {
   final VoidCallback onTap;
 
@@ -1241,42 +827,6 @@ class _AdSlot extends StatelessWidget {
   }
 }
 
-class _DiscoveryBadge extends StatelessWidget {
-  final String label;
-
-  const _DiscoveryBadge({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.orange.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.orange.withValues(alpha: 0.25)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.refresh_rounded, color: AppColors.orange, size: 11),
-              SizedBox(width: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.orange,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 class _SectionHeader extends StatelessWidget {
   final IconData icon;
@@ -1305,8 +855,8 @@ class _SectionHeader extends StatelessWidget {
             title,
             style: TextStyle(
               color: text,
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
+            fontSize: 17,
+                fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -1322,9 +872,9 @@ class _SectionHeader extends StatelessWidget {
               Text(
                 action,
                 style: TextStyle(
-                  color: iconColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  color: AppColors.brand,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               SizedBox(width: 2),
@@ -1337,43 +887,6 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _HorizontalProducts extends StatelessWidget {
-  final List<Product> products;
-  final dynamic userPosition;
-  final String emptyText;
-  final ValueChanged<Product> onProductTap;
-
-  const _HorizontalProducts({
-    required this.products,
-    required this.userPosition,
-    required this.emptyText,
-    required this.onProductTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (products.isEmpty) return _EmptyBox(text: emptyText);
-    return SizedBox(
-      height: 292,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: products.length,
-        separatorBuilder: (_, __) => SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return SizedBox(
-            width: 168,
-            child: ProductGridCard(
-              product: product,
-              userPosition: userPosition,
-              onTap: () => onProductTap(product),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
 
 class _ProductGrid extends StatelessWidget {
   final List<Product> products;
@@ -1396,7 +909,7 @@ class _ProductGrid extends StatelessWidget {
         crossAxisCount: 2,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.56,
+        childAspectRatio: 0.64,
       ),
       itemBuilder: (context, index) {
         final product = products[index];
@@ -1410,20 +923,6 @@ class _ProductGrid extends StatelessWidget {
   }
 }
 
-class _LoadingProducts extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 292,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: 3,
-        separatorBuilder: (_, __) => SizedBox(width: 12),
-        itemBuilder: (_, __) => SizedBox(width: 168, child: _LoadingCard()),
-      ),
-    );
-  }
-}
 
 class _LoadingGrid extends StatelessWidget {
   @override
@@ -1481,15 +980,209 @@ class _EmptyBox extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppThemeColors.surface(context),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppThemeColors.border(context)),
       ),
       child: Text(
         text,
         style: TextStyle(
           color: muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _CatalogEmpty extends StatelessWidget {
+  final VoidCallback onSearch;
+
+  const _CatalogEmpty({required this.onSearch});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: border),
+            ),
+            child: const Icon(
+              Icons.local_offer_outlined,
+              color: AppColors.brand,
+              size: 32,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'home.emptyTitle'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: text,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'home.emptyBody'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: muted,
+              fontSize: 14,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: onSearch,
+            child: Text('home.searchAction'.tr()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OfferHighlight extends StatelessWidget {
+  final Product product;
+  final VoidCallback onTap;
+
+  const _OfferHighlight({required this.product, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+    final hasDiscount =
+        product.discount > 0 && product.oldPrice > product.newPrice;
+    final price = product.newPrice > 0
+        ? PriceUtils.formatPrice(product.newPrice, product.currency)
+        : 'productTrust.priceNeedsReviewShort'.tr();
+
+    return Material(
+      color: surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 88,
+                  height: 88,
+                  child: product.image.isEmpty
+                      ? ColoredBox(
+                          color: AppThemeColors.surfaceSoft(context),
+                          child: Icon(Icons.image_outlined, color: muted),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: product.image,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) => ColoredBox(
+                            color: AppThemeColors.surfaceSoft(context),
+                            child: Icon(Icons.image_outlined, color: muted),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'home.dealOfDay'.tr(),
+                      style: const TextStyle(
+                        color: AppColors.brand,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    if (product.store.trim().isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        product.store,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            price,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: text,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ),
+                        if (hasDiscount) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '-${product.discount}%',
+                            style: const TextStyle(
+                              color: AppColors.brand,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

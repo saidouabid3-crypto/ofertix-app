@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -19,6 +19,7 @@ import 'services/notification_service.dart';
 import 'services/push_identity_service.dart';
 import 'core/navigation/app_routes.dart';
 
+import 'core/localization/language_config.dart';
 import 'core/theme/app_theme.dart';
 
 import 'providers/theme_provider.dart';
@@ -44,7 +45,7 @@ Future<void> main() async {
       kReleaseMode,
     );
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-    PlatformDispatcher.instance.onError = (error, stack) {
+    ui.PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
     };
@@ -116,6 +117,14 @@ class OfertixApp extends StatelessWidget {
             supportedLocales: context.supportedLocales,
 
             localizationsDelegates: context.localizationDelegates,
+
+            builder: (context, child) {
+              final rtl = LanguageConfig.isRtl(context.locale.languageCode);
+              return Directionality(
+                textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
 
             theme: themeProvider.isDark
                 ? AppTheme.darkTheme

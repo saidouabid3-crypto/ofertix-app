@@ -102,9 +102,9 @@ void main() {
   });
 
   test(
-    'top Home category rail is hidden by client surface visibility helper',
+    'home category chips are shown by the surface visibility helper',
     () {
-      expect(HomeSurfaceVisibility.showTopCategoryRail, isFalse);
+      expect(HomeSurfaceVisibility.showTopCategoryRail, isTrue);
     },
   );
 }

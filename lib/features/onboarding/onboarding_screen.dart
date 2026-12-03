@@ -1,9 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
-
 import 'onboarding_provider.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -13,116 +12,76 @@ class OnboardingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => OnboardingProvider(),
-
       child: Consumer<OnboardingProvider>(
         builder: (context, provider, child) {
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          final border = AppThemeColors.border(context);
+          final last = provider.currentPage == 2;
 
+          return Scaffold(
+            backgroundColor: AppThemeColors.background(context),
             body: SafeArea(
               child: Column(
                 children: [
                   Expanded(
                     child: PageView(
                       controller: provider.controller,
-
                       onPageChanged: provider.updatePage,
-
                       children: const [
                         _Page(
-                          icon: Icons.psychology,
-
-                          title: 'AI Shopping',
-
-                          subtitle:
-                              'Find the best deals with artificial intelligence.',
+                          icon: Icons.auto_awesome_rounded,
+                          titleKey: 'onboarding.title1',
+                          subtitleKey: 'onboarding.subtitle1',
                         ),
-
                         _Page(
-                          icon: Icons.travel_explore,
-
-                          title: 'Worldwide Deals',
-
-                          subtitle:
-                              'Discover offers from local and global stores.',
+                          icon: Icons.storefront_rounded,
+                          titleKey: 'onboarding.title2',
+                          subtitleKey: 'onboarding.subtitle2',
                         ),
-
                         _Page(
-                          icon: Icons.notifications_active,
-
-                          title: 'Smart Alerts',
-
-                          subtitle: 'Get notified instantly when prices drop.',
+                          icon: Icons.notifications_active_outlined,
+                          titleKey: 'onboarding.title3',
+                          subtitleKey: 'onboarding.subtitle3',
                         ),
                       ],
                     ),
                   ),
-
                   Padding(
-                    padding: const EdgeInsets.all(24),
-
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                     child: Row(
                       children: [
                         Row(
                           children: List.generate(3, (index) {
                             final active = provider.currentPage == index;
-
                             return AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-
-                              margin: const EdgeInsets.only(right: 8),
-
-                              width: active ? 28 : 10,
-
-                              height: 10,
-
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsetsDirectional.only(end: 6),
+                              width: active ? 22 : 8,
+                              height: 8,
                               decoration: BoxDecoration(
-                                color: active
-                                    ? AppColors.orange
-                                    : Colors.white24,
-
+                                color: active ? AppColors.brand : border,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             );
                           }),
                         ),
-
                         const Spacer(),
-
                         ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.orange,
-
-                            foregroundColor: Colors.white,
-
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 26,
-
-                              vertical: 14,
-                            ),
-                          ),
-
                           onPressed: () async {
                             if (provider.currentPage < 2) {
                               provider.nextPage();
-
                               return;
                             }
-
                             await provider.finish();
-
-                            if (!context.mounted) {
-                              return;
-                            }
-
+                            if (!context.mounted) return;
                             Navigator.pushReplacementNamed(
                               context,
                               '/country-selection',
                             );
                           },
-
                           child: Text(
-                            provider.currentPage == 2 ? 'Start' : 'Next',
+                            last
+                                ? 'onboarding.start'.tr()
+                                : 'onboarding.next'.tr(),
                           ),
                         ),
                       ],
@@ -140,68 +99,58 @@ class OnboardingScreen extends StatelessWidget {
 
 class _Page extends StatelessWidget {
   final IconData icon;
-
-  final String title;
-
-  final String subtitle;
+  final String titleKey;
+  final String subtitleKey;
 
   const _Page({
     required this.icon,
-    required this.title,
-    required this.subtitle,
+    required this.titleKey,
+    required this.subtitleKey,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30),
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+    final surface = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
 
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-
         children: [
           Container(
-            width: 160,
-            height: 160,
-
+            width: 96,
+            height: 96,
             decoration: BoxDecoration(
-              color: AppColors.orange.withValues(alpha: 0.15),
-
-              shape: BoxShape.circle,
+              color: surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: border),
             ),
-
-            child: Icon(icon, size: 80, color: AppColors.orange),
+            child: Icon(icon, size: 40, color: AppColors.brand),
           ),
-
-          const SizedBox(height: 50),
-
+          const SizedBox(height: 28),
           Text(
-            title,
-
+            titleKey.tr(),
             textAlign: TextAlign.center,
-
-            style: const TextStyle(
-              fontSize: 30,
-
-              fontWeight: FontWeight.w900,
-
-              color: Colors.white,
+            style: TextStyle(
+              fontSize: 26,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              color: text,
             ),
           ),
-
-          const SizedBox(height: 18),
-
+          const SizedBox(height: 12),
           Text(
-            subtitle,
-
+            subtitleKey.tr(),
             textAlign: TextAlign.center,
-
-            style: const TextStyle(
-              fontSize: 16,
-
-              height: 1.5,
-
-              color: AppColors.gray,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.45,
+              fontWeight: FontWeight.w500,
+              color: muted,
             ),
           ),
         ],

@@ -86,9 +86,9 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppThemeColors.border(context)),
       ),
       child: Row(
         children: [
@@ -103,7 +103,7 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
           const SizedBox(width: 12),
           Text(
             'dealVerdict.loading'.tr(),
-            style: const TextStyle(color: AppColors.gray, fontSize: 13),
+            style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
           ),
         ],
       ),
@@ -131,7 +131,7 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
@@ -146,8 +146,8 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
               Expanded(
                 child: Text(
                   'dealVerdict.title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
                   ),
@@ -177,8 +177,8 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
             const SizedBox(height: 12),
             Text(
               summary,
-              style: const TextStyle(
-                color: AppColors.gray,
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
                 fontSize: 13,
                 height: 1.45,
               ),
@@ -190,8 +190,8 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
             const SizedBox(height: 12),
             Text(
               'dealVerdict.reasons'.tr(),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppThemeColors.text(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -216,8 +216,8 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
                     Expanded(
                       child: Text(
                         _reasonText(reason),
-                        style: const TextStyle(
-                          color: AppColors.gray,
+                        style: TextStyle(
+                          color: AppThemeColors.muted(context),
                           fontSize: 12,
                           height: 1.35,
                         ),
