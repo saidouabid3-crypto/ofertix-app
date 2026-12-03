@@ -62,13 +62,13 @@ Protected writes send `Authorization: Bearer <Firebase ID token>` with `authoriz
 
 Video upload uses `POST /smart-reels/upload`. The old `/api/reels/upload-video` path is not implemented. Uploads are limited to 80 MB.
 
-Photo search uploads to `POST /api/image-search` (multipart field `image`) with the Firebase token. Price-drop alerts use `GET/POST /api/price-alerts` and `DELETE /api/price-alerts/{id}`, also with the token. Leave `target_price` out to be notified on any drop. A OneSignal or Firebase push that includes `product_id` (including OneSignal `additionalData` or `custom.a`) opens that product. Set `ONESIGNAL_APP_ID` in the OneSignal dashboard and send that field from the alert job.
+Photo search uploads to `POST /api/visual-search` (multipart field `image`, form fields `country` and `limit`). JPEG, PNG, and WebP only, 5 MB max. A 503 means photo search is not configured. Price alerts use `GET` and `POST /api/price-alerts` and `DELETE /api/price-alerts/{id}` with the Firebase token. The JSON body is `productId`, `currency`, `countryCode`, and optional `targetPrice`. A price-drop push opens the product from the `productId` field.
 
 ## What still needs the owner
 
 - Confirm the Firebase project, Apple/Google sign-in, and push credentials for store builds.
 - Set `AMAZON_AFFILIATE_TAG` and `ONESIGNAL_APP_ID` if those programs are in use.
-- Photo search calls `POST /api/image-search`. Ship an API build that serves that route before the button can return matches.
-- Price alerts call `/api/price-alerts`. The alert job should include `product_id` in the OneSignal or Firebase push data so a tap opens the product.
+- Photo search calls `POST /api/visual-search`. It returns 503 until a vision key is set on the API (`GEMINI_API_KEY` or `OPENAI_API_KEY`).
+- Price alerts call `/api/price-alerts`. The alert job should put `productId` in the OneSignal or Firebase push data so a tap opens the product.
 - Set `ONESIGNAL_APP_ID` when alerts are sent through OneSignal. Camera and photo permission text is already in the iOS and Android app.
 - Voice search uses the device speech recognizer and needs microphone permission on a real phone.

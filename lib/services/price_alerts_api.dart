@@ -45,20 +45,6 @@ class PriceAlertsApi {
     return alert;
   }
 
-  Future<PriceAlert> update(String alertId, Map<String, dynamic> body) async {
-    final id = alertId.trim();
-    if (id.isEmpty) {
-      throw const NetworkException('Missing alert.', code: 'missing_alert_id');
-    }
-    await _auth.ensureIdToken();
-    final decoded = await _api.patch(
-      ApiEndpoints.priceAlert(id),
-      authorized: true,
-      body: body,
-    );
-    return parseOne(decoded);
-  }
-
   Future<void> delete(String alertId) async {
     final id = alertId.trim();
     if (id.isEmpty) {

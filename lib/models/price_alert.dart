@@ -6,6 +6,7 @@ class PriceAlert {
   final String image;
   final String store;
   final String currency;
+  final String countryCode;
   final double? targetPrice;
   final double currentPrice;
   final bool active;
@@ -19,6 +20,7 @@ class PriceAlert {
     this.image = '',
     this.store = '',
     this.currency = 'EUR',
+    this.countryCode = 'es',
     this.targetPrice,
     this.currentPrice = 0,
     this.active = true,
@@ -49,6 +51,7 @@ class PriceAlert {
               .toString(),
       store: (json['store'] ?? '').toString(),
       currency: (json['currency'] ?? 'EUR').toString(),
+      countryCode: (json['countryCode'] ?? json['country'] ?? 'es').toString(),
       targetPrice: target != null && target > 0 ? target : null,
       currentPrice:
           price(
@@ -88,15 +91,13 @@ class PriceAlertDraft {
   });
 
   Map<String, dynamic> toJson() {
+    final code = currency.trim().toUpperCase();
+    final market = country.trim().toLowerCase();
     return {
-      'product_id': productId,
-      'product_name': productName,
-      if (image.trim().isNotEmpty) 'image': image,
-      if (store.trim().isNotEmpty) 'store': store,
-      if (currentPrice > 0) 'current_price': currentPrice,
-      if (targetPrice != null && targetPrice! > 0) 'target_price': targetPrice,
-      'currency': currency,
-      'country': country,
+      'productId': productId.trim(),
+      'currency': code.length == 3 ? code : 'EUR',
+      'countryCode': market.isEmpty ? 'es' : market,
+      if (targetPrice != null && targetPrice! > 0) 'targetPrice': targetPrice,
     };
   }
 }

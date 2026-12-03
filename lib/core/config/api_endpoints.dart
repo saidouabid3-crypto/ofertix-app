@@ -204,12 +204,11 @@ class ApiEndpoints {
   static const String scan = '/api/scan';
   static const String scanProduct = '/api/scan/product';
 
-  /// Photo search. Multipart field name is [imageSearchFileField].
-  /// Adjust this path if the backend lands the route under another name.
-  static const String imageSearch = '/api/image-search';
+  /// Photo search. Multipart field [imageSearchFileField], form field `country`.
+  static const String imageSearch = '/api/visual-search';
   static const String imageSearchFileField = 'image';
 
-  /// Price-drop alerts. Writes require a Firebase ID token.
+  /// Signed-in price alerts. JSON body uses camelCase.
   static const String priceAlerts = '/api/price-alerts';
   static String priceAlert(String alertId) => '/api/price-alerts/$alertId';
 

@@ -54,27 +54,26 @@ class AlertsProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> setAlertActive({
-    required String alertId,
-    required bool active,
-  }) async {
-    try {
-      final updated = await _api.update(alertId, {'active': active});
-      _replace(updated);
-      return true;
-    } catch (e) {
-      error = ErrorHandler.message(e);
-      notifyListeners();
-      return false;
-    }
-  }
-
   Future<bool> updateTargetPrice({
     required String alertId,
     required double targetPrice,
   }) async {
+    PriceAlert? current;
+    for (final alert in alerts) {
+      if (alert.id == alertId) current = alert;
+    }
+    if (current == null || current.productId.trim().isEmpty) return false;
     try {
-      final updated = await _api.update(alertId, {'target_price': targetPrice});
+      // Creating again for the same product updates the target price.
+      final updated = await _api.create(
+        PriceAlertDraft(
+          productId: current.productId,
+          productName: current.productName,
+          targetPrice: targetPrice,
+          currency: current.currency,
+          country: current.countryCode,
+        ),
+      );
       _replace(updated);
       return true;
     } catch (e) {

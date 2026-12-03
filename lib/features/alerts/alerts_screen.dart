@@ -346,14 +346,6 @@ class _AlertCard extends StatelessWidget {
               // Action column
               Column(
                 children: [
-                  // Active toggle
-                  _SmallToggle(
-                    value: isActive && !isTriggered,
-                    onChanged: (val) =>
-                        provider.setAlertActive(alertId: alertId, active: val),
-                  ),
-                  const SizedBox(height: 4),
-                  // Edit price button
                   _ActionButton(
                     icon: Icons.edit_rounded,
                     color: AppColors.orange,
@@ -685,28 +677,6 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
 }
 
 // ─── Shared sub-widgets ───────────────────────────────────────────────────────
-
-class _SmallToggle extends StatelessWidget {
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _SmallToggle({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.scale(
-      scale: 0.72,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: AppColors.orange,
-        inactiveThumbColor: AppColors.gray,
-        inactiveTrackColor: AppColors.gray.withValues(alpha: 0.2),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-    );
-  }
-}
 
 class _ActionButton extends StatelessWidget {
   final IconData icon;

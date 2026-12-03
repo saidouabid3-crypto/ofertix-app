@@ -2,6 +2,9 @@ import 'dart:convert';
 
 /// Reads a product id out of a push payload.
 ///
+/// The price-drop job sends `productId` in the OneSignal `data` object
+/// and in the Firebase message data.
+///
 /// OneSignal puts custom data in `additionalData`, or, when the same
 /// notification arrives through Firebase, in a `custom` object whose `a`
 /// map holds the fields. Either shape should open the product.
