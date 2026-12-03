@@ -89,17 +89,17 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           'auto.watchlist_watchlist_screen.watchlist'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
+            fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: AppThemeColors.text(context)),
       ),
       body: _body(),
     );
@@ -117,11 +117,11 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off_rounded, color: AppColors.gray, size: 42),
+              Icon(Icons.cloud_off_rounded, color: AppThemeColors.muted(context), size: 42),
               const SizedBox(height: 12),
               Text(
                 'watchlist.error'.tr(),
-                style: const TextStyle(color: AppColors.gray, fontSize: 14),
+                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
               ),
               const SizedBox(height: 12),
               TextButton.icon(
@@ -141,16 +141,16 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.visibility_off_rounded,
-                color: AppColors.gray,
+                color: AppThemeColors.muted(context),
                 size: 48,
               ),
               const SizedBox(height: 14),
               Text(
                 'auto.watchlist_watchlist_screen.no_products_in_watchlist'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.gray, fontSize: 14),
+                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
               ),
             ],
           ),

@@ -29,21 +29,17 @@ class ProfileScreen extends StatelessWidget {
       child: Consumer<ProfileProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Color(0xFF050D11),
-              body: Center(
-                child: CircularProgressIndicator(color: AppColors.orange),
-              ),
+            return Scaffold(
+              backgroundColor: AppThemeColors.background(context),
+              body: const Center(child: CircularProgressIndicator()),
             );
           }
 
           final user = provider.user;
           final profile = provider.profile;
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          final bg = isDark
-              ? const Color(0xFF050D11)
-              : AppColors.lightBackground;
-          final textColor = isDark ? AppColors.text : AppColors.lightText;
+          final bg = AppThemeColors.background(context);
+          final textColor = AppThemeColors.text(context);
 
           final displayName = profile?.displayName.trim().isNotEmpty == true
               ? profile!.displayName.trim()
@@ -59,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
 
           final locationLabel = locationParts.isNotEmpty
               ? locationParts.join(' · ')
-              : 'GLOBAL';
+              : 'profile.noLocation'.tr();
 
           final currencyLabel = (profile?.currency ?? provider.currency)
               .trim()
@@ -78,11 +74,11 @@ class ProfileScreen extends StatelessWidget {
               elevation: 0,
               centerTitle: true,
               title: Text(
-                'auto.profile_profile_screen.profile'.tr(),
+                'common.profile'.tr(),
                 style: TextStyle(
                   color: textColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               actions: [
@@ -152,7 +148,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 22),
 
                 // ── Mi actividad ─────────────────────────────────────────────
-                _SectionLabel(label: 'Mi actividad', isDark: isDark),
+                _SectionLabel(label: 'profile.activity'.tr(), isDark: isDark),
                 const SizedBox(height: 8),
                 _SectionCard(
                   isDark: isDark,
@@ -199,7 +195,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // ── Cuenta ───────────────────────────────────────────────────
-                _SectionLabel(label: 'Cuenta', isDark: isDark),
+                _SectionLabel(label: 'profile.account'.tr(), isDark: isDark),
                 const SizedBox(height: 8),
                 _SectionCard(
                   isDark: isDark,
@@ -259,7 +255,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              _SectionLabel(label: 'Admin', isDark: isDark),
+                              _SectionLabel(label: 'profile.admin'.tr(), isDark: isDark),
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -555,7 +551,7 @@ class _HeaderCard extends StatelessWidget {
                 Expanded(
                   child: _ActionButton(
                     icon: Icons.remove_red_eye_rounded,
-                    label: 'Ver perfil público',
+                    label: 'profile.publicProfile'.tr(),
                     onTap: onViewPublic,
                     isDark: isDark,
                   ),

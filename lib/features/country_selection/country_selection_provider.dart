@@ -10,22 +10,22 @@ class CountrySelectionProvider extends ChangeNotifier {
   String selectedCurrency = 'EUR';
 
   final List<Map<String, String>> countries = [
-    {'country': 'ES', 'currency': 'EUR', 'name': 'Spain', 'flag': '🇪🇸'},
+    {'country': 'ES', 'currency': 'EUR', 'name': 'España', 'flag': '🇪🇸'},
 
-    {'country': 'FR', 'currency': 'EUR', 'name': 'France', 'flag': '🇫🇷'},
+    {'country': 'FR', 'currency': 'EUR', 'name': 'Francia', 'flag': '🇫🇷'},
 
-    {'country': 'DE', 'currency': 'EUR', 'name': 'Germany', 'flag': '🇩🇪'},
+    {'country': 'DE', 'currency': 'EUR', 'name': 'Alemania', 'flag': '🇩🇪'},
 
-    {'country': 'IT', 'currency': 'EUR', 'name': 'Italy', 'flag': '🇮🇹'},
+    {'country': 'IT', 'currency': 'EUR', 'name': 'Italia', 'flag': '🇮🇹'},
 
     {
       'country': 'US',
       'currency': 'USD',
-      'name': 'United States',
+      'name': 'Estados Unidos',
       'flag': '🇺🇸',
     },
 
-    {'country': 'MA', 'currency': 'MAD', 'name': 'Morocco', 'flag': '🇲🇦'},
+    {'country': 'MA', 'currency': 'MAD', 'name': 'Marruecos', 'flag': '🇲🇦'},
   ];
 
   void select({required String country, required String currency}) {

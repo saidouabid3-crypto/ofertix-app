@@ -19,21 +19,22 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
+      foregroundColor: AppThemeColors.text(context),
       elevation: 0,
       centerTitle: false,
       title: Text(
         title,
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24),
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
       ),
       actions: [
         IconButton(
           onPressed: onSearch,
-          icon: const Icon(Icons.search_rounded, color: AppColors.orange),
+          icon: Icon(Icons.search_rounded, color: AppThemeColors.text(context)),
         ),
         IconButton(
           onPressed: onProfile,
-          icon: const Icon(Icons.person_rounded, color: AppColors.orange),
+          icon: Icon(Icons.person_outline_rounded, color: AppThemeColors.text(context)),
         ),
       ],
     );

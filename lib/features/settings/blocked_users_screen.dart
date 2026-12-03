@@ -63,14 +63,14 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   Widget build(BuildContext context) {
     final signedIn = AuthService.instance.currentUserId != null;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       appBar: AppBar(
         backgroundColor: AppColors.card,
         title: const Text(
           'Blocked users',
           style: TextStyle(color: Colors.white),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: AppThemeColors.text(context)),
       ),
       body: _body(signedIn),
     );
@@ -78,12 +78,12 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
 
   Widget _body(bool signedIn) {
     if (!signedIn) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
             'Sign in to manage blocked people.',
-            style: TextStyle(color: AppColors.gray),
+            style: TextStyle(color: AppThemeColors.muted(context)),
             textAlign: TextAlign.center,
           ),
         ),
@@ -114,10 +114,10 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       );
     }
     if (_ids.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'You have not blocked anyone.',
-          style: TextStyle(color: AppColors.gray),
+          style: TextStyle(color: AppThemeColors.muted(context)),
         ),
       );
     }
@@ -135,7 +135,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.block_rounded, color: AppColors.gray),
+              Icon(Icons.block_rounded, color: AppThemeColors.muted(context)),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(id, style: const TextStyle(color: Colors.white)),

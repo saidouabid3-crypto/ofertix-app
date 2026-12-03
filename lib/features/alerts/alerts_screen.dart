@@ -29,17 +29,17 @@ class _AlertsBody extends StatelessWidget {
     final provider = context.watch<AlertsProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           'auto.alerts_alerts_screen.mis_alertas'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
+            fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: AppThemeColors.text(context)),
       ),
       body: _body(context, provider),
     );
@@ -57,15 +57,15 @@ class _AlertsBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
-              color: AppColors.gray,
+              color: AppThemeColors.muted(context),
               size: 42,
             ),
             const SizedBox(height: 12),
             Text(
               'common.error'.tr(),
-              style: const TextStyle(color: AppColors.gray, fontSize: 14),
+              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
             ),
             const SizedBox(height: 12),
             TextButton.icon(
@@ -88,9 +88,9 @@ class _AlertsBody extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_off_rounded,
-                color: AppColors.gray,
+                color: AppThemeColors.muted(context),
                 size: 52,
               ),
               const SizedBox(height: 16),
@@ -108,7 +108,7 @@ class _AlertsBody extends StatelessWidget {
                 'auto.alerts_alerts_screen.crea_alertas_desde_los_detalles_del_pr'
                     .tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.gray, fontSize: 13),
+                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
               ),
             ],
           ),
@@ -272,16 +272,16 @@ class _AlertCard extends StatelessWidget {
                             children: [
                               Text(
                                 'product.priceAlert.currentPrice'.tr(),
-                                style: const TextStyle(
-                                  color: AppColors.gray,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               Text(
                                 PriceUtils.formatPrice(currentPrice, currency),
-                                style: const TextStyle(
-                                  color: AppColors.gray,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -295,8 +295,8 @@ class _AlertCard extends StatelessWidget {
                           children: [
                             Text(
                               'product.priceAlert.targetPrice'.tr(),
-                              style: const TextStyle(
-                                color: AppColors.gray,
+                              style: TextStyle(
+                                color: AppThemeColors.muted(context),
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -383,7 +383,7 @@ class _AlertCard extends StatelessWidget {
       color: const Color(0xFF161E24),
       child: const Icon(
         Icons.notifications_rounded,
-        color: AppColors.gray,
+        color: AppColors.mutedText,
         size: 28,
       ),
     );
@@ -416,22 +416,22 @@ class _AlertCard extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'auto.alerts_alerts_screen.eliminar_alerta'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
+          style: TextStyle(
+            color: AppThemeColors.text(context),
+            fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           'auto.alerts_alerts_screen.seguro_que_quieres_eliminar_esta_alert'
               .tr(),
-          style: const TextStyle(color: AppColors.gray),
+          style: TextStyle(color: AppThemeColors.muted(context)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               'auto.alerts_alerts_screen.cancelar'.tr(),
-              style: const TextStyle(color: AppColors.gray),
+              style: TextStyle(color: AppThemeColors.muted(context)),
             ),
           ),
           TextButton(
@@ -600,7 +600,7 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
               style: const TextStyle(color: Colors.white, fontSize: 16),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
-                labelStyle: const TextStyle(color: AppColors.gray),
+                labelStyle: TextStyle(color: AppThemeColors.muted(context)),
                 suffixText: widget.currency,
                 suffixStyle: const TextStyle(
                   color: AppColors.orange,

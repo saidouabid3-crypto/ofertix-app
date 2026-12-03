@@ -216,9 +216,9 @@ class _ScannerView extends StatelessWidget {
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: provider.isLoading
-                ? const _StatusChip(
+                ? _StatusChip(
                     icon: Icons.search_rounded,
-                    text: 'Buscando...',
+                    text: 'scan.searching'.tr(),
                     accent: true,
                   )
                 : provider.lastCode.isNotEmpty
@@ -420,16 +420,16 @@ class _LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: Colors.black,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2.5),
-            SizedBox(height: 16),
+            const CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2.5),
+            const SizedBox(height: 16),
             Text(
-              'Analizando...',
+              'scan.analyzing'.tr(),
               style: TextStyle(
                 color: Colors.white70,
                 fontWeight: FontWeight.w700,
@@ -475,19 +475,19 @@ class _NoResultsView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Sin resultados',
-                style: TextStyle(
+              Text(
+                'scan.noResults'.tr(),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 isBarcode
-                    ? 'Este producto no está en Ofertix todavía.\nPrueba buscar por nombre o texto.'
-                    : 'No encontramos resultados para este término.\nPrueba con otras palabras.',
+                    ? 'scan.noBarcode'.tr()
+                    : 'scan.noTerm'.tr(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.gray,

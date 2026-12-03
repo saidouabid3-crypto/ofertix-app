@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
@@ -17,16 +18,14 @@ class CountrySelectionScreen extends StatelessWidget {
       child: Consumer<CountrySelectionProvider>(
         builder: (context, provider, child) {
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: AppThemeColors.background(context),
 
             appBar: AppBar(
               backgroundColor: Colors.transparent,
-
+              foregroundColor: AppThemeColors.text(context),
               elevation: 0,
-
-              centerTitle: true,
-
-              title: const Text('Select Country'),
+              centerTitle: false,
+              title: Text('country.title'.tr()),
             ),
 
             body: Padding(
@@ -36,26 +35,25 @@ class CountrySelectionScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10),
 
-                  const Text(
-                    'Choose your country',
-
+                  Text(
+                    'country.headline'.tr(),
                     style: TextStyle(
-                      fontSize: 28,
-
-                      fontWeight: FontWeight.w900,
-
-                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: AppThemeColors.text(context),
                     ),
                   ),
 
                   const SizedBox(height: 10),
 
-                  const Text(
-                    'This helps Ofertix show local deals and correct currency.',
-
+                  Text(
+                    'country.subtitle'.tr(),
                     textAlign: TextAlign.center,
-
-                    style: TextStyle(color: AppColors.gray, height: 1.5),
+                    style: TextStyle(
+                      color: AppThemeColors.muted(context),
+                      height: 1.45,
+                    ),
                   ),
 
                   const SizedBox(height: 30),
@@ -74,7 +72,7 @@ class CountrySelectionScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 14),
 
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(16),
 
                             onTap: () {
                               provider.select(
@@ -90,16 +88,14 @@ class CountrySelectionScreen extends StatelessWidget {
                               padding: const EdgeInsets.all(18),
 
                               decoration: BoxDecoration(
-                                color: selected
-                                    ? AppColors.orange
-                                    : AppColors.card,
+                                color: AppThemeColors.surface(context),
 
-                                borderRadius: BorderRadius.circular(22),
+                                borderRadius: BorderRadius.circular(16),
 
                                 border: Border.all(
                                   color: selected
-                                      ? AppColors.orange
-                                      : Colors.white10,
+                                      ? AppColors.brand
+                                      : AppThemeColors.border(context),
                                 ),
                               ),
 
@@ -122,12 +118,10 @@ class CountrySelectionScreen extends StatelessWidget {
                                         Text(
                                           item['name']!,
 
-                                          style: const TextStyle(
-                                            color: Colors.white,
-
-                                            fontSize: 18,
-
-                                            fontWeight: FontWeight.w800,
+                                          style: TextStyle(
+                                            color: AppThemeColors.text(context),
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
 
@@ -137,9 +131,7 @@ class CountrySelectionScreen extends StatelessWidget {
                                           '${item['country']} • ${item['currency']}',
 
                                           style: TextStyle(
-                                            color: selected
-                                                ? Colors.white
-                                                : AppColors.gray,
+                                            color: AppThemeColors.muted(context),
                                           ),
                                         ),
                                       ],
@@ -149,8 +141,7 @@ class CountrySelectionScreen extends StatelessWidget {
                                   if (selected)
                                     const Icon(
                                       Icons.check_circle,
-
-                                      color: Colors.white,
+                                      color: AppColors.brand,
                                     ),
                                 ],
                               ),

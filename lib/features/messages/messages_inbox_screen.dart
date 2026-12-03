@@ -79,7 +79,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         elevation: 0,
         title: Text(
           'mkt.messages.title'.tr(),
-          style: const TextStyle(fontWeight: FontWeight.w900),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Column(
