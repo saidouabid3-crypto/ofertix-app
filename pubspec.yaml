@@ -122,6 +122,9 @@ dependencies:
   font_awesome_flutter: ^10.8.0
   http_parser: ^4.1.2
   image: ^4.5.4
+  onesignal_flutter: ^5.8.1
+  in_app_purchase: ^3.3.1
+  firebase_crashlytics: ^4.3.10
 
 dev_dependencies:
   flutter_test:

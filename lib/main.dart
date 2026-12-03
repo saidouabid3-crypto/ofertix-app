@@ -1,3 +1,7 @@
+import 'dart:ui';
+
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -12,6 +16,7 @@ import 'firebase_options.dart';
 import 'core/navigation/app_router.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
+import 'services/push_identity_service.dart';
 import 'core/navigation/app_routes.dart';
 
 import 'core/theme/app_theme.dart';
@@ -34,9 +39,23 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  if (!kIsWeb) {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+      kReleaseMode,
+    );
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  }
+
+  await PushIdentityService.instance.start();
+
   // A restarted app can still have a Firebase user while the HTTP client
   // has no token. Protected routes 401 without this.
   await AuthService.instance.syncCachedToken();
+  await PushIdentityService.instance.login(AuthService.instance.currentUserId);
 
   // Initialize local notifications + FCM listener. Safe to call before runApp.
   await NotificationService.instance.initialize();

@@ -37,10 +37,6 @@
 	<string>Ofertix convierte tu voz en una búsqueda de ofertas.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Necesitamos tu ubicación para mostrarte las ofertas de las tiendas físicas más cercanas a ti.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Necesitamos tu ubicación para mostrarte las ofertas de las tiendas físicas más cercanas a ti.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Necesitamos tu ubicación para mostrarte las ofertas de las tiendas físicas más cercanas a ti.</string>
 
 	<key>UIApplicationSceneManifest</key>
 	<dict>

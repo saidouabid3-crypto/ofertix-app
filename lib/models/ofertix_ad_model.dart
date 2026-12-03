@@ -85,14 +85,18 @@ class OfertixAdModel {
   }
 
   factory OfertixAdModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? const <String, dynamic>{};
+    return OfertixAdModel.fromMap(doc.data() ?? const {}, id: doc.id);
+  }
+
+  factory OfertixAdModel.fromMap(Map<String, dynamic> data, {String? id}) {
     return OfertixAdModel(
-      id: doc.id,
+      id: id ?? data['id']?.toString() ?? '',
       title: data['title']?.toString() ?? '',
       description: data['description']?.toString() ?? '',
       placement: parsePlacement(data['placement']),
       type: parseType(data['type']),
-      trackingUrl: data['trackingUrl']?.toString() ?? '',
+      trackingUrl: (data['trackingUrl'] ?? data['trackingLink'] ?? '')
+          .toString(),
       mediaUrl: data['mediaUrl']?.toString() ?? '',
       thumbnailUrl: data['thumbnailUrl']?.toString() ?? '',
       impressionUrl: data['impressionUrl']?.toString() ?? '',
@@ -132,6 +136,39 @@ class OfertixAdModel {
       if (endAt != null) 'endAt': Timestamp.fromDate(endAt!),
     };
     return data;
+  }
+
+  static List<OfertixAdModel> listFromResponse(dynamic response) {
+    final raw = response is Map
+        ? (response['items'] ?? response['data'])
+        : response;
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((item) => OfertixAdModel.fromMap(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Map<String, dynamic> toApiBody({required bool creating}) {
+    return {
+      'title': title.trim(),
+      'description': description.trim(),
+      'placement': placementKey(placement),
+      'type': typeKey(type),
+      'trackingUrl': trackingUrl.trim(),
+      'mediaUrl': mediaUrl.trim(),
+      'thumbnailUrl': thumbnailUrl.trim(),
+      'impressionUrl': impressionUrl.trim(),
+      'countryCode': countryCode.trim().isEmpty
+          ? 'global'
+          : countryCode.trim().toLowerCase(),
+      'priority': priority,
+      'isActive': isActive,
+      if (creating) 'clicks': clicks,
+      if (creating) 'impressions': impressions,
+      'startAt': startAt?.toUtc().toIso8601String(),
+      'endAt': endAt?.toUtc().toIso8601String(),
+    };
   }
 
   Map<String, dynamic> clearDateFieldsPatch() {

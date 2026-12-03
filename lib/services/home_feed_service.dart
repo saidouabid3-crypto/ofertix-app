@@ -7,6 +7,7 @@ import '../models/home_feed.dart';
 import '../models/product.dart';
 import 'api_service.dart';
 import 'country_service.dart';
+import 'feed_cache.dart';
 
 class HomeFeedService {
   HomeFeedService._();
@@ -64,12 +65,22 @@ class HomeFeedService {
     return countryCode;
   }
 
+  bool lastServedFromCache = false;
+
   Future<HomeFeed> getHomeFeed({
     String countryCode = 'auto',
     String? userId,
   }) async {
     await _ensureSeenLoaded();
     final country = await _country(countryCode);
+    lastServedFromCache = false;
+    if (await FeedCache.instance.isOffline) {
+      final cached = await FeedCache.instance.read(country);
+      if (cached != null) {
+        lastServedFromCache = true;
+        return HomeFeed.fromMap(cached);
+      }
+    }
     final variant = _sessionVariant();
 
     // Send the most recently seen IDs (last _maxSeenParam, capped)
@@ -78,19 +89,30 @@ class HomeFeedService {
         : List<String>.from(_seenIds);
     final seenParam = recentSeen.isNotEmpty ? recentSeen.join(',') : null;
 
-    final response = await _api.get(
-      ApiEndpoints.homeFeedForCountry(
-        country: country,
-        limit: 40,
-        userId: userId,
-        variant: variant,
-        seenIds: seenParam,
-      ),
-    );
-    if (response is Map) {
-      return HomeFeed.fromMap(Map<String, dynamic>.from(response));
+    try {
+      final response = await _api.get(
+        ApiEndpoints.homeFeedForCountry(
+          country: country,
+          limit: 40,
+          userId: userId,
+          variant: variant,
+          seenIds: seenParam,
+        ),
+      );
+      if (response is Map) {
+        final payload = Map<String, dynamic>.from(response);
+        await FeedCache.instance.save(country, payload);
+        return HomeFeed.fromMap(payload);
+      }
+      return HomeFeed.empty();
+    } catch (error) {
+      final cached = await FeedCache.instance.read(country);
+      if (cached != null) {
+        lastServedFromCache = true;
+        return HomeFeed.fromMap(cached);
+      }
+      rethrow;
     }
-    return HomeFeed.empty();
   }
 
   Future<ProductDetailAi?> getProductDetailAi(

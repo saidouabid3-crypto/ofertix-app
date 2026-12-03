@@ -65,6 +65,9 @@ class HomeProvider extends ChangeNotifier {
       _buildDisplaySections();
       nearbyProducts = _filterNearbyProducts(products);
       localStores = await _loadLocalStores(country);
+      if (_homeFeedService.lastServedFromCache) {
+        errorMessage = 'home.offlineCache';
+      }
       // Mark top visible products as seen so next refresh demotes them
       for (final p in [...homeFeed.heroDeals, ...homeFeed.forYouToday]) {
         _homeFeedService.markSeen(p.id);

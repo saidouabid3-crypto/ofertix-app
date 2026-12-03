@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../core/config/environment.dart';
+import '../../core/config/store_flags.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_languages.dart';
 import '../../core/constants/app_countries.dart';
@@ -10,6 +13,7 @@ import '../../providers/theme_provider.dart';
 import '../cashback/cashback_screen.dart';
 import '../admin/admin_command_center_screen.dart';
 import '../../services/profile_service.dart';
+import 'blocked_users_screen.dart';
 import 'settings_provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -110,59 +114,93 @@ class SettingsScreen extends StatelessWidget {
                 _SwitchTile(
                   title: 'Notifications',
                   subtitle: 'Deals, price drops and AI alerts',
-                  value: true,
+                  value: provider.notificationsEnabled,
                   icon: Icons.notifications_active_rounded,
-                  onChanged: (_) {},
+                  onChanged: provider.changeNotifications,
                 ),
 
                 const SizedBox(height: 28),
 
                 const _SectionTitle('Business'),
 
-                _ActionTile(
-                  title: 'Cashback Wallet',
-                  subtitle: 'Check your cashback balance',
-                  icon: Icons.savings_rounded,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CashbackScreen()),
-                    );
-                  },
-                ),
+                if (StoreFlags.showExperimental)
+                  _ActionTile(
+                    title: 'Cashback Wallet',
+                    subtitle: 'Check your cashback balance',
+                    icon: Icons.savings_rounded,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CashbackScreen(),
+                        ),
+                      );
+                    },
+                  ),
 
-                FutureBuilder<bool>(
-                  future: ProfileService.instance.isCurrentUserAdmin(),
-                  builder: (context, snap) {
-                    if (snap.data != true) return const SizedBox.shrink();
-                    return _ActionTile(
-                      title: 'admin.commandCenter'.tr(),
-                      subtitle: 'admin.commandCenterSubtitle'.tr(),
-                      icon: Icons.admin_panel_settings_rounded,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AdminCommandCenterScreen(),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                if (StoreFlags.includeAdmin)
+                  FutureBuilder<bool>(
+                    future: ProfileService.instance.isCurrentUserAdmin(),
+                    builder: (context, snap) {
+                      if (snap.data != true) return const SizedBox.shrink();
+                      return _ActionTile(
+                        title: 'admin.commandCenter'.tr(),
+                        subtitle: 'admin.commandCenterSubtitle'.tr(),
+                        icon: Icons.admin_panel_settings_rounded,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminCommandCenterScreen(),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
 
                 _ActionTile(
                   title: 'Privacy Policy',
-                  subtitle: 'Data, analytics and affiliate tracking',
+                  subtitle: Environment.privacyPolicyUrl.isEmpty
+                      ? 'Draft included in the app'
+                      : 'Opens the hosted policy',
                   icon: Icons.privacy_tip_rounded,
-                  onTap: () {},
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.privacy),
+                ),
+                _ActionTile(
+                  title: 'Terms of Use',
+                  subtitle: Environment.termsUrl.isEmpty
+                      ? 'Draft included in the app'
+                      : 'Opens the hosted terms',
+                  icon: Icons.gavel_rounded,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.terms),
+                ),
+                _ActionTile(
+                  title: 'Community rules',
+                  subtitle: 'What you can post',
+                  icon: Icons.groups_rounded,
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.communityRules),
+                ),
+                _ActionTile(
+                  title: 'Blocked users',
+                  subtitle: 'Unblock someone you hid',
+                  icon: Icons.block_rounded,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BlockedUsersScreen(),
+                      ),
+                    );
+                  },
                 ),
 
                 _ActionTile(
                   title: 'About Ofertix',
-                  subtitle: 'AI shopping revolution',
+                  subtitle: 'Version and support',
                   icon: Icons.info_rounded,
-                  onTap: () {},
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.about),
                 ),
 
                 const SizedBox(height: 40),

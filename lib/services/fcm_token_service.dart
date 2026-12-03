@@ -1,13 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import '../core/config/api_endpoints.dart';
+import 'api_service.dart';
+import 'auth_service.dart';
 import 'firebase_service.dart';
 
 /// Handles FCM token registration and persistence for authenticated users.
 ///
-/// Stores tokens in Firestore users/{uid} so the backend
-/// PushNotificationService can read them when sending price-drop alerts.
+/// Sends the token to POST /api/devices/fcm-token. The API stores it.
 ///
 /// Guest users (not logged in) are never written to — this service is
 /// a no-op for unauthenticated sessions.
@@ -17,7 +18,6 @@ class FcmTokenService {
   static final FcmTokenService instance = FcmTokenService._();
 
   final FirebaseMessaging _messaging = FirebaseService.instance.messaging;
-  final FirebaseFirestore _firestore = FirebaseService.instance.firestore;
 
   bool _refreshListenerStarted = false;
 
@@ -40,7 +40,7 @@ class FcmTokenService {
     );
   }
 
-  /// Fetch the current FCM token and write it to Firestore users/{uid}.
+  /// Fetch the current FCM token and send it to the API.
   ///
   /// Silent on all errors — permission denied, Firebase not ready, or
   /// Firestore write failure never crash the caller.
@@ -56,18 +56,16 @@ class FcmTokenService {
   }
 
   Future<void> _persist(String uid, String token) async {
+    if (uid.trim().isEmpty || token.trim().length < 10) return;
     try {
-      await _firestore.collection('users').doc(uid).set(
-        {
-          'fcmToken': token,
-          'fcmTokens': FieldValue.arrayUnion([token]),
-          'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
-          'platform': _platformLabel,
-        },
-        SetOptions(merge: true),
+      await AuthService.instance.ensureIdToken();
+      await ApiService.instance.post(
+        ApiEndpoints.deviceFcmToken,
+        authorized: true,
+        body: {'token': token, 'platform': _platformLabel},
       );
     } catch (_) {
-      // Firestore write failed — silent.
+      // Registration failed — silent.
     }
   }
 

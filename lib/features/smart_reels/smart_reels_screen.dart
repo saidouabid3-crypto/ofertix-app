@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/security/safe_url_launcher.dart';
+import '../../services/block_service.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../models/smart_reel_model.dart';
@@ -323,6 +325,19 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
     }
   }
 
+  Future<void> _blockCreator(SmartReelModel reel) async {
+    if (!auth.isLoggedIn) {
+      showSnack('reels.loginRequiredReport'.tr());
+      return;
+    }
+    try {
+      await BlockService.instance.block(reel.creatorId, reason: 'reel');
+      showSnack('Blocked. Their reels will stay hidden on this phone.');
+    } catch (_) {
+      showSnack('common.saveFailed'.tr());
+    }
+  }
+
   Future<void> reportReel(SmartReelModel reel) async {
     if (!auth.isLoggedIn) {
       showSnack('reels.loginRequiredReport'.tr());
@@ -438,6 +453,13 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
         break;
       case _ReelMenuAction.report:
         await reportReel(reel);
+        break;
+      case _ReelMenuAction.block:
+        await _blockCreator(reel);
+        break;
+      case _ReelMenuAction.rules:
+        if (!mounted) return;
+        Navigator.pushNamed(context, AppRoutes.communityRules);
         break;
       case _ReelMenuAction.notInterested:
         showSnack('Te mostraremos menos reels como este');
@@ -1381,7 +1403,7 @@ class _ProgressBar extends StatelessWidget {
   }
 }
 
-enum _ReelMenuAction { edit, delete, stats, report, notInterested }
+enum _ReelMenuAction { edit, delete, stats, report, block, rules, notInterested }
 
 class _ReelOptionsSheet extends StatelessWidget {
   _ReelOptionsSheet({required this.reel, required this.isMine});
@@ -1444,6 +1466,19 @@ class _ReelOptionsSheet extends StatelessWidget {
                 subtitle: 'smartReels.reportSubtitle'.tr(),
                 danger: true,
                 onTap: () => Navigator.pop(context, _ReelMenuAction.report),
+              ),
+              _MenuTile(
+                icon: Icons.block_rounded,
+                title: 'Block this person',
+                subtitle: 'Hide their reels on this phone',
+                danger: true,
+                onTap: () => Navigator.pop(context, _ReelMenuAction.block),
+              ),
+              _MenuTile(
+                icon: Icons.gavel_rounded,
+                title: 'Community rules',
+                subtitle: 'What is allowed here',
+                onTap: () => Navigator.pop(context, _ReelMenuAction.rules),
               ),
               _MenuTile(
                 icon: Icons.visibility_off_outlined,

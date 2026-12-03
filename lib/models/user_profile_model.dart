@@ -178,13 +178,25 @@ class UserProfileModel {
     };
   }
 
+  /// Fields a signed-in user may change on `users/{uid}`.
+  /// Photo, role, premium, and counters are not in this map.
+  static const updateFields = {
+    'display_name',
+    'username',
+    'username_lower',
+    'bio',
+    'country',
+    'city',
+    'currency',
+    'is_creator',
+    'updated_at',
+  };
+
   Map<String, dynamic> toUpdateMap() {
     return {
       'display_name': displayName,
       'username': username,
       'username_lower': usernameLower,
-      // photo_url is intentionally omitted — Firestore rules only allow the
-      // backend admin SDK to write this field. Use POST /profiles/me/avatar.
       'bio': bio,
       'country': country,
       'city': city,

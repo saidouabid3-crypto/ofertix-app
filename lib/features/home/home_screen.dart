@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../core/config/store_flags.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/product.dart';
@@ -35,6 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+  String _homeMessage(String raw) {
+    if (raw.startsWith('home.')) return raw.tr();
+    return raw;
   }
 
   Future<void> openProduct(Product product) async {
@@ -118,9 +124,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               provider.errorMessage != null) ...[
                             const SizedBox(height: 14),
                             LoadErrorView(
-                              message: products.isEmpty
-                                  ? provider.errorMessage!
-                                  : 'home.feedStale'.tr(),
+                              message: _homeMessage(
+                                products.isEmpty
+                                    ? provider.errorMessage!
+                                    : 'home.feedStale',
+                              ),
                               retryLabel: 'home.retry'.tr(),
                               onRetry: () =>
                                   provider.initialize(isRefresh: true),
@@ -158,15 +166,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                   AppRoutes.deals,
                                 ),
                               ),
-                              _HomeQuickAction(
-                                icon: Icons.savings_rounded,
-                                label: 'Cashback',
-                                color: Color(0xFF16A34A),
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.cashback,
+                              if (StoreFlags.showExperimental)
+                                _HomeQuickAction(
+                                  icon: Icons.savings_rounded,
+                                  label: 'Cashback',
+                                  color: Color(0xFF16A34A),
+                                  onTap: () => Navigator.pushNamed(
+                                    context,
+                                    AppRoutes.cashback,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
 
@@ -215,10 +224,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           SizedBox(height: 20),
 
-                          _CashbackBanner(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/cashback'),
-                          ),
+                          if (StoreFlags.showExperimental)
+                            _CashbackBanner(
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/cashback'),
+                            ),
 
                           SizedBox(height: 20),
 

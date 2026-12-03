@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../core/config/store_flags.dart';
+import '../core/errors/error_handler.dart';
+import '../services/purchase_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../core/theme/app_theme.dart';
@@ -29,7 +33,8 @@ class PremiumUpgradeBottomSheet extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => PremiumUpgradeBottomSheet(
-        message: message ??
+        message:
+            message ??
             'You have used your free AI searches for today. Upgrade to Ofertix Premium.',
         dailyLimit: dailyLimit,
         used: used,
@@ -104,26 +109,39 @@ class PremiumUpgradeBottomSheet extends StatelessWidget {
           ],
           if (resetsAt != null && resetsAt!.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              'Resets: $resetsAt',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text('Resets: $resetsAt', style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.orange,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+          if (StoreFlags.premiumPurchasesEnabled)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.orange,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
+                onPressed: () async {
+                  try {
+                    await PurchaseService().buyPremium();
+                    if (context.mounted) Navigator.of(context).pop();
+                  } catch (error) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(ErrorHandler.message(error))),
+                    );
+                  }
+                },
+                child: Text('profile.upgradePremium'.tr()),
               ),
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('profile.upgradePremium'.tr()),
+            )
+          else
+            Text(
+              'Premium checkout is not set up for this build.',
+              style: theme.textTheme.bodyMedium,
             ),
-          ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text('common.maybeLater'.tr()),

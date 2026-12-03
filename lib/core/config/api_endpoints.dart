@@ -196,6 +196,12 @@ class ApiEndpoints {
   static const String profileAvatar = '/profiles/me/avatar';
   static const String profiles = '/profiles';
   static String profileReviews(String uid) => '/profiles/$uid/reviews';
+  static String profileReels(String uid) => '/profiles/$uid/reels';
+  static String profileSellItems(String uid) => '/profiles/$uid/sell-items';
+  static String profileFollow(String uid) => '/profiles/$uid/follow';
+  static const String adsBanners = '/ads/banners';
+  static const String adminAds = '/admin/ads';
+  static String adminAd(String id) => '/admin/ads/${Uri.encodeComponent(id)}';
   static const String adminDashboard = '/admin/dashboard';
   static const String setupPublic = '/setup/public';
   static const String setupAdmin = '/setup/admin';
@@ -211,6 +217,24 @@ class ApiEndpoints {
   /// Signed-in price alerts. JSON body uses camelCase.
   static const String priceAlerts = '/api/price-alerts';
   static String priceAlert(String alertId) => '/api/price-alerts/$alertId';
+
+  /// Account lifecycle. The API owns the user record; Auth deletion stays on device.
+  static const String accountDelete = '/api/account/delete';
+  static const String accountExport = '/api/account/export';
+
+  /// Hide another person from reels and the marketplace.
+  static const String moderationBlocks = '/api/moderation/blocks';
+  static String moderationBlock(String userId) =>
+      '/api/moderation/blocks/$userId';
+
+  /// Store receipt check. Premium stays hidden until a product id is configured.
+  static const String premiumGoogle = '/api/premium/google';
+  static const String premiumApple = '/api/premium/apple';
+  static const String favorites = '/api/favorites';
+  static const String watchlist = '/api/watchlist';
+  static const String deviceFcmToken = '/api/devices/fcm-token';
+  static const String cashback = '/api/cashback';
+  static const String adminReview = '/admin/review';
 
   // --- Backward-compatible Uri getters -------------------------------------
   static Uri productsUri({String? countryCode, int? limit}) =>

@@ -1,54 +1,36 @@
 import 'dart:convert';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/config/api_endpoints.dart';
 import '../models/product.dart';
 import 'auth_service.dart';
-import 'firebase_service.dart';
+import 'saved_items_api.dart';
 
 /// Watchlist service with split guest/auth behavior:
 ///
-/// - **Authenticated users** → Firestore `watchlist/{uid}_{productId}`
-/// - **Guest users** → SharedPreferences local storage only (no Firestore writes)
+/// - **Authenticated users** → `GET/POST /api/watchlist`
+/// - **Guest users** → SharedPreferences on this device
 ///
-/// After login, call [migrateLocalToFirestore] once to move locally-saved items
-/// into the authenticated user's Firestore watchlist.
+/// After login, call [migrateLocalToFirestore] once to copy local rows
+/// through the API. The method name is kept for existing login call sites.
 class WatchlistService {
   WatchlistService._();
 
   static final WatchlistService instance = WatchlistService._();
 
-  final FirebaseFirestore _firestore = FirebaseService.instance.firestore;
   final AuthService _auth = AuthService.instance;
+  final SavedItemsApi _api = SavedItemsApi.instance;
 
   // SharedPreferences key for guest-local watchlist (v1 to allow future migration).
   static const String _localKey = 'ofertix_local_watchlist_v1';
-
-  CollectionReference<Map<String, dynamic>> get _collection =>
-      _firestore.collection('watchlist');
 
   // ─── Auth helpers ─────────────────────────────────────────────────────────
 
   bool get _isAuthenticated {
     final uid = _auth.currentUserId;
     return uid != null && uid.trim().isNotEmpty;
-  }
-
-  String? get _uid => _auth.currentUserId?.trim();
-
-  String _docId(String userId, String productId) {
-    final safe = productId
-        .trim()
-        .replaceAll('/', '_')
-        .replaceAll('\\', '_')
-        .replaceAll('#', '_')
-        .replaceAll('?', '_')
-        .replaceAll('[', '_')
-        .replaceAll(']', '_')
-        .replaceAll('*', '_');
-    return '${userId}_$safe';
   }
 
   // ─── Local (guest) storage ─────────────────────────────────────────────────
@@ -126,8 +108,10 @@ class WatchlistService {
 
     if (_isAuthenticated) {
       try {
-        final doc = await _collection.doc(_docId(_uid!, cleanId)).get();
-        return doc.exists;
+        final items = await _api.list(ApiEndpoints.watchlist);
+        return items.any(
+          (item) => (item['productId'] ?? item['id'])?.toString() == cleanId,
+        );
       } catch (_) {
         return false;
       }
@@ -154,37 +138,10 @@ class WatchlistService {
 
     if (_isAuthenticated) {
       try {
-        await _collection.doc(_docId(_uid!, cleanId)).set({
-          'userId': _uid,
-          'productId': cleanId,
-          'id': product.id,
-          'name': product.name,
-          'description': product.description,
-          'image': product.image,
-          'store': product.store,
-          'category': product.category,
-          'affiliateUrl': product.affiliateUrl,
-          'country': product.country,
-          'currency': product.currency,
-          'oldPrice': product.oldPrice,
-          'newPrice': product.newPrice,
-          'discount': product.discount,
-          'isOnline': product.isOnline,
-          'isHot': product.isHot,
-          'isTrending': product.isTrending,
-          'featured': product.featured,
-          'sponsored': product.sponsored,
-          'views': product.views,
-          'clicks': product.clicks,
-          'sales': product.sales,
-          'lat': product.lat,
-          'lng': product.lng,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        await _api.save(ApiEndpoints.watchlist, cleanId);
         return true;
       } catch (e) {
-        debugPrint('[WatchlistService.addWatch] uid=$_uid pid=$cleanId err=$e');
+        debugPrint('[WatchlistService.addWatch] pid=$cleanId err=$e');
         return false;
       }
     } else {
@@ -198,10 +155,10 @@ class WatchlistService {
 
     if (_isAuthenticated) {
       try {
-        await _collection.doc(_docId(_uid!, cleanId)).delete();
+        await _api.remove(ApiEndpoints.watchlist, cleanId);
         return true;
       } catch (e) {
-        debugPrint('[WatchlistService.removeWatch] uid=$_uid pid=$cleanId err=$e');
+        debugPrint('[WatchlistService.removeWatch] pid=$cleanId err=$e');
         return false;
       }
     } else {
@@ -213,15 +170,10 @@ class WatchlistService {
   Future<List<Product>> getWatchlistOnce() async {
     if (_isAuthenticated) {
       try {
-        final snapshot = await _collection
-            .where('userId', isEqualTo: _uid)
-            .orderBy('createdAt', descending: true)
-            .get();
-        return snapshot.docs.map((doc) {
-          final data = doc.data();
-          final pid = data['productId']?.toString() ??
-              data['id']?.toString() ??
-              doc.id;
+        final items = await _api.list(ApiEndpoints.watchlist);
+        return items.map((data) {
+          final pid =
+              data['productId']?.toString() ?? data['id']?.toString() ?? '';
           return Product.fromMap(data, pid);
         }).toList();
       } catch (_) {
@@ -234,8 +186,7 @@ class WatchlistService {
 
   // ─── Post-login migration ──────────────────────────────────────────────────
 
-  /// Moves locally-saved guest watchlist items into the authenticated
-  /// user's Firestore watchlist, then clears local storage.
+  /// Copies locally-saved guest rows to `POST /api/watchlist`.
   ///
   /// Call this once immediately after a successful login or registration.
   /// Safe to call even if there are no local items — exits early.
@@ -249,35 +200,7 @@ class WatchlistService {
       try {
         final id = m['id']?.toString() ?? '';
         if (id.isEmpty) continue;
-        await _collection.doc(_docId(_uid!, id)).set({
-          'userId': _uid,
-          'productId': id,
-          'id': id,
-          'name': m['name'] ?? '',
-          'description': '',
-          'image': m['image'] ?? '',
-          'store': m['store'] ?? '',
-          'category': m['category'] ?? '',
-          'affiliateUrl': m['affiliateUrl'] ?? '',
-          'country': m['country'] ?? '',
-          'currency': m['currency'] ?? 'EUR',
-          'oldPrice': m['oldPrice'] ?? 0,
-          'newPrice': m['newPrice'] ?? 0,
-          'discount': m['discount'] ?? 0,
-          'isOnline': m['isOnline'] ?? true,
-          'isHot': m['isHot'] ?? false,
-          'isTrending': m['isTrending'] ?? false,
-          'featured': false,
-          'sponsored': false,
-          'views': 0,
-          'clicks': 0,
-          'sales': 0,
-          'lat': 0.0,
-          'lng': 0.0,
-          'migratedFromGuest': true,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        await _api.save(ApiEndpoints.watchlist, id);
         migrated++;
       } catch (_) {
         // Never block login for a failed watchlist migration.

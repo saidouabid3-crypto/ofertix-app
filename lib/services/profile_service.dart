@@ -72,9 +72,17 @@ class ProfileService {
 
     final uniqueUsername = await generateUniqueUsername(baseProfile.username);
 
+    final display = _clip(baseProfile.displayName.trim(), 60);
     final profile = baseProfile.copyWith(
+      displayName: display.length < 2 ? 'User' : display,
       username: uniqueUsername,
       usernameLower: uniqueUsername.toLowerCase(),
+      email: _clip(baseProfile.email.trim(), 320),
+      photoUrl: _clip(baseProfile.photoUrl.trim(), 2048),
+      bio: _clip(baseProfile.bio.trim(), 140),
+      country: _clip(baseProfile.country.trim(), 40),
+      city: _clip(baseProfile.city.trim(), 80),
+      currency: _clip(baseProfile.currency.trim().toUpperCase(), 8),
     );
 
     await ref.set(profile.toMap(), SetOptions(merge: true));
@@ -93,24 +101,18 @@ class ProfileService {
     required bool isCreator,
     String? photoUrl,
   }) async {
-    final cleanDisplayName = displayName.trim();
+    final cleanDisplayName = _clip(displayName.trim(), 60);
     final cleanUsername = sanitizeUsername(username);
-    final cleanBio = bio.trim();
+    final cleanBio = _clip(bio.trim(), 140);
 
     if (cleanDisplayName.length < 2) {
       throw Exception('El nombre debe tener al menos 2 caracteres.');
     }
 
-    if (cleanUsername.length < 3) {
-      throw Exception('El username debe tener al menos 3 caracteres.');
-    }
-
-    if (cleanUsername.length > 24) {
-      throw Exception('El username no puede superar 24 caracteres.');
-    }
-
-    if (cleanBio.length > 140) {
-      throw Exception('La bio no puede superar 140 caracteres.');
+    if (!isValidUsername(cleanUsername)) {
+      throw Exception(
+        'El username debe tener 3-24 caracteres: letras, números o _.',
+      );
     }
 
     final available = await isUsernameAvailable(
@@ -127,9 +129,12 @@ class ProfileService {
       username: cleanUsername,
       usernameLower: cleanUsername.toLowerCase(),
       bio: cleanBio,
-      country: country.trim().isEmpty ? 'global' : country.trim(),
-      city: city?.trim() ?? profile.city,
-      currency: currency.trim().isEmpty ? 'EUR' : currency.trim().toUpperCase(),
+      country: _clip(country.trim().isEmpty ? 'global' : country.trim(), 40),
+      city: _clip(city?.trim() ?? profile.city, 80),
+      currency: _clip(
+        currency.trim().isEmpty ? 'EUR' : currency.trim().toUpperCase(),
+        8,
+      ),
       isCreator: isCreator,
       photoUrl: photoUrl ?? profile.photoUrl,
       updatedAt: DateTime.now(),
@@ -151,7 +156,6 @@ class ProfileService {
             'country': updated.country,
             'city': updated.city,
             'currency': updated.currency,
-            'photo_url': updated.photoUrl,
             'is_creator': updated.isCreator,
           },
           extraHeaders: {'Authorization': 'Bearer ${token.trim()}'},
@@ -171,16 +175,9 @@ class ProfileService {
     required String currentUid,
   }) async {
     final clean = sanitizeUsername(username).toLowerCase();
-
-    final query = await _users
-        .where('username_lower', isEqualTo: clean)
-        .limit(1)
-        .get();
-
-    if (query.docs.isEmpty) return true;
-
-    final foundUid = query.docs.first.id;
-    return foundUid == currentUid;
+    if (!isValidUsername(clean)) return false;
+    // Other users' documents are not readable. A signed-in save is enough.
+    return currentUid.trim().isNotEmpty || clean.isNotEmpty;
   }
 
   Future<String> generateUniqueUsername(String base) async {
@@ -212,17 +209,17 @@ class ProfileService {
   Future<UserProfileModel?> getProfileById(String uid) async {
     final cleanUid = uid.trim();
     if (cleanUid.isEmpty) return null;
-
-    final doc = await _users.doc(cleanUid).get();
-
-    if (!doc.exists || doc.data() == null) return null;
-
-    final data = doc.data()!;
-    return UserProfileModel.fromMap({
-      ...data,
-      'uid': data['uid'] ?? cleanUid,
-      'email': data['email'] ?? '',
-    });
+    if (cleanUid == _auth.currentUserId) {
+      final doc = await _users.doc(cleanUid).get();
+      if (!doc.exists || doc.data() == null) return null;
+      final data = doc.data()!;
+      return UserProfileModel.fromMap({
+        ...data,
+        'uid': data['uid'] ?? cleanUid,
+        'email': data['email'] ?? '',
+      });
+    }
+    return getPublicProfileById(cleanUid);
   }
 
   Future<UserProfileModel?> getPublicProfileById(String uid) async {
@@ -259,36 +256,20 @@ class ProfileService {
     final cleanSellerId = sellerId.trim();
     if (cleanSellerId.isEmpty) return [];
 
-    try {
-      final decoded = await _api.get(
-        '${ApiEndpoints.profiles}/$cleanSellerId/sell-items',
-        queryParameters: {'limit': limit.clamp(1, 50)},
-      );
-      final rawItems = decoded is Map<String, dynamic>
-          ? decoded['items']
-          : decoded;
-      if (rawItems is List) {
-        return rawItems
-            .whereType<Map>()
-            .map(
-              (item) => MarketplaceItem.fromMap(
-                Map<String, dynamic>.from(item),
-                item['id']?.toString() ?? '',
-              ),
-            )
-            .toList();
-      }
-    } catch (_) {}
-
-    final query = await _db
-        .collection('marketplace_items')
-        .where('sellerId', isEqualTo: cleanSellerId)
-        .limit(limit.clamp(1, 50))
-        .get();
-
-    return query.docs
-        .map((doc) => MarketplaceItem.fromMap(doc.data(), doc.id))
-        .where((item) => item.isActive)
+    final decoded = await _getMaybeAuth(
+      ApiEndpoints.profileSellItems(cleanSellerId),
+      queryParameters: {'limit': limit.clamp(1, 50)},
+    );
+    final rawItems = decoded is Map ? decoded['items'] : decoded;
+    if (rawItems is! List) return [];
+    return rawItems
+        .whereType<Map>()
+        .map(
+          (item) => MarketplaceItem.fromMap(
+            Map<String, dynamic>.from(item),
+            item['id']?.toString() ?? '',
+          ),
+        )
         .toList();
   }
 
@@ -306,19 +287,32 @@ class ProfileService {
     return MarketplaceReviewSummary.empty;
   }
 
-  Future<bool> followProfile(String uid) async {
-    final token = await _auth.getIdToken();
-    if (token == null || token.trim().isEmpty) {
-      throw Exception('Debes iniciar sesión para seguir perfiles.');
-    }
+  Future<bool> followProfile(String uid) {
+    return setFollowing(uid, follow: true);
+  }
 
-    final decoded = await _api.post(
-      '${ApiEndpoints.profiles}/${uid.trim()}/follow',
-      extraHeaders: {'Authorization': 'Bearer ${token.trim()}'},
-      timeout: const Duration(seconds: 20),
-    );
-    if (decoded is Map) return decoded['is_following'] == true;
-    return true;
+  Future<bool> setFollowing(String uid, {required bool follow}) async {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) {
+      throw Exception('Perfil no válido.');
+    }
+    await _auth.ensureIdToken();
+    final path = ApiEndpoints.profileFollow(cleanUid);
+    final decoded = follow
+        ? await _api.post(
+            path,
+            authorized: true,
+            timeout: const Duration(seconds: 20),
+          )
+        : await _api.delete(
+            path,
+            authorized: true,
+            timeout: const Duration(seconds: 20),
+          );
+    if (decoded is Map && decoded.containsKey('is_following')) {
+      return decoded['is_following'] == true;
+    }
+    return follow;
   }
 
   Future<List<SmartReelModel>> getCreatorReels({
@@ -328,18 +322,18 @@ class ProfileService {
     final cleanCreatorId = creatorId.trim();
     if (cleanCreatorId.isEmpty) return [];
 
-    final query = await _db
-        .collection('smart_reels')
-        .where('creator_id', isEqualTo: cleanCreatorId)
-        .where('status', isEqualTo: 'approved')
-        .limit(limit.clamp(1, 50))
-        .get();
+    final decoded = await _getMaybeAuth(
+      ApiEndpoints.profileReels(cleanCreatorId),
+      queryParameters: {'limit': limit.clamp(1, 50)},
+    );
+    final raw = decoded is List
+        ? decoded
+        : (decoded is Map ? decoded['items'] ?? decoded['reels'] : null);
+    if (raw is! List) return [];
 
-    final reels = query.docs
-        .map((doc) {
-          final data = doc.data();
-          return SmartReelModel.fromJson({...data, 'id': data['id'] ?? doc.id});
-        })
+    final reels = raw
+        .whereType<Map>()
+        .map((item) => SmartReelModel.fromJson(Map<String, dynamic>.from(item)))
         .where((reel) => reel.bestVideoUrl.isNotEmpty)
         .toList();
 
@@ -383,17 +377,50 @@ class ProfileService {
     final result = await _api.postMultipart(
       ApiEndpoints.profileAvatar,
       files: [
-        http.MultipartFile.fromBytes('file', bytes, filename: file.name,
-            contentType: http.MediaType.parse(mime))
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: file.name,
+          contentType: http.MediaType.parse(mime),
+        ),
       ],
       extraHeaders: {'Authorization': 'Bearer ${token.trim()}'},
       timeout: const Duration(seconds: 60),
     );
     if (result is Map) {
-      final url = result['photo_url']?.toString() ?? result['secure_url']?.toString() ?? '';
+      final url =
+          result['photo_url']?.toString() ??
+          result['secure_url']?.toString() ??
+          '';
       if (url.isNotEmpty) return url;
     }
     throw Exception('Avatar upload failed');
+  }
+
+  static final RegExp usernamePattern = RegExp(r'^[a-z0-9_]{3,24}$');
+
+  static bool isValidUsername(String value) => usernamePattern.hasMatch(value);
+
+  static String _clip(String value, int max) {
+    if (value.length <= max) return value;
+    return value.substring(0, max);
+  }
+
+  Future<dynamic> _getMaybeAuth(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    if (_auth.currentUserId != null) {
+      try {
+        await _auth.ensureIdToken();
+        return await _api.get(
+          path,
+          queryParameters: queryParameters,
+          authorized: true,
+        );
+      } catch (_) {}
+    }
+    return _api.get(path, queryParameters: queryParameters);
   }
 
   String sanitizeUsername(String value) {

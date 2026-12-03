@@ -19,6 +19,12 @@ class AppRoutes {
   static const String alerts = '/alerts';
   static const String profile = '/profile';
   static const String settings = '/settings';
+  static const String privacy = '/privacy';
+  static const String terms = '/terms';
+  static const String about = '/about';
+  static const String communityRules = '/community-rules';
+  static const String passwordReset = '/password-reset';
+  static const String deleteAccount = '/delete-account';
   static const String rewards = '/rewards';
   static const String cashback = '/cashback';
   static const String trending = '/trending';

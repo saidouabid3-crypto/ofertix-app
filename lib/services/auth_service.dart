@@ -4,6 +4,7 @@ import '../core/errors/app_exception.dart';
 import 'api_service.dart';
 import 'fcm_token_service.dart';
 import 'firebase_service.dart';
+import 'push_identity_service.dart';
 
 class AuthService {
   AuthService._();
@@ -39,6 +40,7 @@ class AuthService {
     if (uid != null) {
       // Fire-and-forget — never blocks login flow.
       FcmTokenService.instance.registerForUser(uid);
+      PushIdentityService.instance.login(uid);
     }
 
     return credential;
@@ -59,6 +61,7 @@ class AuthService {
     if (uid != null) {
       // Fire-and-forget — never blocks registration flow.
       FcmTokenService.instance.registerForUser(uid);
+      PushIdentityService.instance.login(uid);
     }
 
     return credential;
@@ -66,7 +69,7 @@ class AuthService {
 
   Future<void> logout() async {
     ApiService.instance.clearToken();
-
+    await PushIdentityService.instance.login(null);
     await _auth.signOut();
   }
 
