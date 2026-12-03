@@ -1,67 +1,82 @@
 import 'package:flutter/material.dart';
 
+/// Ofertix retail palette.
+///
+/// Orange is the accent: brand mark, discount badge, primary button, selected
+/// tab, and links. Prices and titles use ink. Page canvas is a neutral gray.
 class AppColors {
-  // Primary palette
-  static const Color primary = Color.fromARGB(255, 255, 103, 1);
-  static const Color secondary = Color.fromARGB(255, 253, 169, 1);
-  static const Color teal = Color.fromARGB(255, 255, 124, 1);
-  static const Color emerald = Color.fromARGB(255, 255, 154, 2);
+  static const Color brand = Color(0xFFFF6A00);
+  static const Color brandPressed = Color(0xFFE85D04);
+  static const Color brandSoft = Color(0xFFFFF1E6);
 
-  // Core brand
-  static const Color orange = Color(0xFFFF8A00);
-  static const Color orange2 = Color(0xFFFF6B00);
-  static const Color redOrange = Color(0xFFFF3D1F);
-  static const Color yellow = Color.fromARGB(255, 255, 109, 18);
-  static const Color red = Color(0xFFFF3B30);
-  static const Color green = Color(0xFF22C55E);
+  static const Color ink = Color(0xFF14181F);
+  static const Color secondaryText = Color(0xFF5C6570);
+  static const Color mutedText = Color(0xFF8B939C);
+  static const Color line = Color(0xFFE6E8EC);
+  static const Color canvas = Color(0xFFF6F7F8);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color good = Color(0xFF0E9F6E);
+  static const Color danger = Color(0xFFE11D48);
 
-  // Dark backgrounds
-  static const Color background = Color(0xFF071318);
-  static const Color background2 = Color(0xFF0B1F26);
-  static const Color dark = Color(0xFF061015);
+  static const Color canvasDark = Color(0xFF0E1116);
+  static const Color surfaceDark = Color(0xFF171B22);
+  static const Color surfaceDark2 = Color(0xFF1E242C);
+  static const Color lineDark = Color(0xFF2A303A);
+  static const Color textDark = Color(0xFFF4F5F7);
+  static const Color mutedDark = Color(0xFFA0A7B0);
 
-  // Cards and surfaces
-  static const Color card = Color(0xFF10232B);
-  static const Color card2 = Color(0xFF17313A);
-  static const Color glass = Color(0xCC10232B);
+  // Names kept so existing screens pick up the new palette.
+  static const Color primary = brand;
+  static const Color secondary = brand;
+  static const Color teal = brand;
+  static const Color emerald = brand;
+  static const Color orange = brand;
+  static const Color orange2 = brandPressed;
+  static const Color redOrange = brandPressed;
+  static const Color yellow = brand;
+  static const Color red = danger;
+  static const Color green = good;
 
-  // UI elements
-  static const Color border = Color(0x1AFFFFFF);
+  static const Color background = canvasDark;
+  static const Color background2 = surfaceDark;
+  static const Color dark = canvasDark;
+  static const Color card = surfaceDark;
+  static const Color card2 = surfaceDark2;
+  static const Color glass = Color(0xCC171B22);
+  static const Color border = Color(0x332A303A);
   static const Color white = Color(0xFFFFFFFF);
-  static const Color text = Color(0xFFF8FAFC);
-  static const Color gray = Color(0xFFA7B0B8);
-  static const Color muted = Color(0xFF6B7A86);
-  static const Color input = Color(0xFF122A33);
-  static const Color inputBorder = Color(0x2634F5C5);
+  static const Color text = textDark;
+  static const Color gray = mutedDark;
+  static const Color muted = mutedText;
+  static const Color input = surfaceDark2;
+  static const Color inputBorder = lineDark;
 
-  // Light theme surfaces
-  static const Color lightBackground = Color(0xFFF7FAFC);
-  static const Color lightBackground2 = Color(0xFFFFFFFF);
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightCard2 = Color(0xFFF0F6F8);
-  static const Color lightGlass = Color(0xEFFFFFFF);
-  static const Color lightBorder = Color(0xFFE2E8F0);
-  static const Color lightGray = Color(0xFF94A3B8);
-  static const Color lightText = Color(0xFF0F172A);
+  static const Color lightBackground = canvas;
+  static const Color lightBackground2 = surface;
+  static const Color lightSurface = surface;
+  static const Color lightCard = surface;
+  static const Color lightCard2 = canvas;
+  static const Color lightGlass = Color(0xF2FFFFFF);
+  static const Color lightBorder = line;
+  static const Color lightGray = secondaryText;
+  static const Color lightText = ink;
 
-  // Gradients
   static const LinearGradient orangeGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF8A00), Color(0xFFFF3D1F)],
+    colors: [brand, brandPressed],
   );
   static const LinearGradient darkGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF0B1F26), Color(0xFF071318)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [surfaceDark, canvasDark],
   );
   static const LinearGradient primaryGradient = orangeGradient;
   static const LinearGradient logoGradient = orangeGradient;
   static const LinearGradient lightGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFFFFF), Color(0xFFF1F5F9)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [surface, canvas],
   );
 }
 
@@ -72,65 +87,186 @@ class AppThemeColors {
       Theme.of(context).brightness == Brightness.dark;
 
   static Color background(BuildContext context) =>
-      isDark(context) ? AppColors.background : AppColors.lightBackground;
+      isDark(context) ? AppColors.canvasDark : AppColors.canvas;
 
   static Color surface(BuildContext context) =>
-      isDark(context) ? AppColors.card : AppColors.lightCard;
+      isDark(context) ? AppColors.surfaceDark : AppColors.surface;
 
   static Color surfaceSoft(BuildContext context) =>
-      isDark(context) ? AppColors.card2 : AppColors.lightCard2;
+      isDark(context) ? AppColors.surfaceDark2 : AppColors.canvas;
 
   static Color text(BuildContext context) =>
-      isDark(context) ? AppColors.text : AppColors.lightText;
+      isDark(context) ? AppColors.textDark : AppColors.ink;
 
   static Color muted(BuildContext context) =>
-      isDark(context) ? AppColors.gray : AppColors.lightGray;
+      isDark(context) ? AppColors.mutedDark : AppColors.secondaryText;
 
   static Color border(BuildContext context) =>
-      isDark(context) ? AppColors.border : AppColors.lightBorder;
+      isDark(context) ? AppColors.lineDark : AppColors.line;
 
   static Color shadow(BuildContext context) =>
-      Colors.black.withValues(alpha: isDark(context) ? 0.32 : 0.06);
+      Colors.black.withValues(alpha: isDark(context) ? 0.28 : 0.04);
 
   static LinearGradient pageGradient(BuildContext context) =>
       isDark(context) ? AppColors.darkGradient : AppColors.lightGradient;
 }
 
 class AppTheme {
-  static ThemeData darkTheme = ThemeData.dark().copyWith(
-    scaffoldBackgroundColor: AppColors.background,
+  static const String fontFamily = 'PlusJakartaSans';
 
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
+  static ThemeData get lightTheme => _theme(Brightness.light);
+  static ThemeData get darkTheme => _theme(Brightness.dark);
 
-      elevation: 0,
+  static ThemeData _theme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: AppColors.brand,
+      onPrimary: AppColors.white,
+      secondary: AppColors.brand,
+      onSecondary: AppColors.white,
+      error: AppColors.danger,
+      onError: AppColors.white,
+      surface: isDark ? AppColors.surfaceDark : AppColors.surface,
+      onSurface: isDark ? AppColors.textDark : AppColors.ink,
+    );
+    final textTheme = _textTheme(scheme);
+    final radius = BorderRadius.circular(12);
 
-      centerTitle: true,
-    ),
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      fontFamily: fontFamily,
+      scaffoldBackgroundColor: isDark ? AppColors.canvasDark : AppColors.canvas,
+      colorScheme: scheme,
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      dividerColor: isDark ? AppColors.lineDark : AppColors.line,
+      splashFactory: InkSparkle.splashFactory,
+      appBarTheme: AppBarTheme(
+        backgroundColor: isDark ? AppColors.canvasDark : AppColors.canvas,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: textTheme.titleLarge,
+        iconTheme: IconThemeData(color: scheme.onSurface),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.brand,
+          foregroundColor: AppColors.white,
+          disabledBackgroundColor: AppColors.brand.withValues(alpha: 0.4),
+          disabledForegroundColor: AppColors.white,
+          elevation: 0,
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: textTheme.labelLarge?.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          minimumSize: const Size(64, 48),
+          side: BorderSide(color: isDark ? AppColors.lineDark : AppColors.line),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.brand,
+          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? AppColors.surfaceDark : AppColors.surface,
+        hintStyle: textTheme.bodyMedium?.copyWith(
+          color: isDark ? AppColors.mutedDark : AppColors.mutedText,
+          fontWeight: FontWeight.w500,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: isDark ? AppColors.lineDark : AppColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: isDark ? AppColors.lineDark : AppColors.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: const BorderSide(color: AppColors.brand, width: 1.4),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surface,
+        selectedColor: isDark ? AppColors.textDark : AppColors.ink,
+        disabledColor: isDark ? AppColors.surfaceDark2 : AppColors.canvas,
+        labelStyle: textTheme.labelLarge!,
+        secondaryLabelStyle: textTheme.labelLarge!.copyWith(
+          color: isDark ? AppColors.canvasDark : AppColors.white,
+        ),
+        side: BorderSide(color: isDark ? AppColors.lineDark : AppColors.line),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? AppColors.surfaceDark2 : AppColors.ink,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: AppColors.white),
+        shape: RoundedRectangleBorder(borderRadius: radius),
+      ),
+      dividerTheme: DividerThemeData(
+        color: isDark ? AppColors.lineDark : AppColors.line,
+        thickness: 1,
+        space: 1,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.brand,
+      ),
+    );
+  }
 
-    colorScheme: const ColorScheme.dark(
-      primary: AppColors.orange,
+  static TextTheme _textTheme(ColorScheme scheme) {
+    TextStyle style(
+      double size,
+      FontWeight weight, {
+      double height = 1.35,
+      double letterSpacing = 0,
+      Color? color,
+    }) {
+      return TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        fontWeight: weight,
+        height: height,
+        letterSpacing: letterSpacing,
+        color: color ?? scheme.onSurface,
+      );
+    }
 
-      secondary: AppColors.orange,
+    final muted = scheme.brightness == Brightness.dark
+        ? AppColors.mutedDark
+        : AppColors.secondaryText;
 
-      surface: AppColors.card,
-    ),
-  );
-
-  static ThemeData lightTheme = ThemeData.light().copyWith(
-    scaffoldBackgroundColor: AppColors.lightBackground,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      foregroundColor: AppColors.lightText,
-      elevation: 0,
-      centerTitle: true,
-    ),
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.orange,
-
-      secondary: AppColors.orange,
-
-      surface: AppColors.lightCard,
-    ),
-  );
+    return TextTheme(
+      displaySmall: style(28, FontWeight.w800, height: 1.15, letterSpacing: -0.6),
+      headlineMedium: style(22, FontWeight.w700, height: 1.2, letterSpacing: -0.4),
+      titleLarge: style(17, FontWeight.w700, height: 1.25, letterSpacing: -0.3),
+      titleMedium: style(15, FontWeight.w600, height: 1.3),
+      bodyLarge: style(15, FontWeight.w500, height: 1.45),
+      bodyMedium: style(14, FontWeight.w500, height: 1.45),
+      bodySmall: style(12, FontWeight.w500, height: 1.35, color: muted),
+      labelLarge: style(13, FontWeight.w600, height: 1.2),
+      labelMedium: style(12, FontWeight.w600, height: 1.2),
+      labelSmall: style(11, FontWeight.w600, height: 1.2, color: muted),
+    );
+  }
 }

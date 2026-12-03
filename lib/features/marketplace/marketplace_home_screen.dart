@@ -265,7 +265,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF050D11) : AppColors.lightBackground;
+    final bg = AppThemeColors.background(context);
     final displayed = _displayed();
 
     return Scaffold(
@@ -284,7 +284,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: _Header(isDark: isDark),
+                child: _Header(onSell: _openSell),
               ),
             ),
 
@@ -402,7 +402,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                   16,
                   0,
                   16,
-                  MediaQuery.of(context).padding.bottom + 90,
+                  24,
                 ),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -435,8 +435,11 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: _EmptyState(
-                  icon: Icons.search_off_rounded,
+                  icon: Icons.storefront_outlined,
                   title: 'mkt.noResults'.tr(),
+                  subtitle: 'marketplace.sellFirst'.tr(),
+                  actionLabel: 'marketplace.sell'.tr(),
+                  onAction: _openSell,
                 ),
               )
             // ── Listing grid ───────────────────────────────────────────────
@@ -446,7 +449,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                   16,
                   0,
                   16,
-                  MediaQuery.of(context).padding.bottom + 90,
+                  24,
                 ),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -474,48 +477,29 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
 // ─── Header ──────────────────────────────────────────────────────────────────
 
 class _Header extends StatelessWidget {
-  final bool isDark;
-  const _Header({required this.isDark});
+  final VoidCallback onSell;
+  const _Header({required this.onSell});
 
   @override
   Widget build(BuildContext context) {
-    final text = isDark ? AppColors.text : AppColors.lightText;
-    final muted = isDark ? AppColors.gray : AppColors.lightGray;
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.orange,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.orange.withValues(alpha: 0.22),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.storefront_rounded,
-            color: Colors.white,
-            size: 22,
-          ),
-        ),
-        const SizedBox(width: 11),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'marketplace.title'.tr(),
+                'common.sell'.tr(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: text,
-                  fontSize: 19,
+                  fontSize: 26,
                   fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                   height: 1.05,
                 ),
               ),
@@ -526,13 +510,19 @@ class _Header extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: muted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
                 ),
               ),
             ],
           ),
+        ),
+        const SizedBox(width: 12),
+        ElevatedButton.icon(
+          onPressed: onSell,
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text('marketplace.sell'.tr()),
         ),
       ],
     );
@@ -556,26 +546,16 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = isDark ? const Color(0xFF0E1B22) : AppColors.lightCard;
-    final border = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : AppColors.lightBorder;
-    final hint = isDark ? AppColors.gray : AppColors.lightGray;
+    final fill = AppThemeColors.surface(context);
+    final border = AppThemeColors.border(context);
+    final hint = AppThemeColors.muted(context);
 
     return Container(
       height: 44,
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: border),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-        ],
       ),
       child: TextField(
         controller: controller,
@@ -637,17 +617,17 @@ class _CategoryChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? AppColors.orange : inactiveFill,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? AppThemeColors.text(context) : inactiveFill,
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.orange : inactiveBorder,
+            color: selected ? AppThemeColors.text(context) : inactiveBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: selected
-                ? Colors.white
+                ? AppThemeColors.background(context)
                 : (isDark ? AppColors.gray : AppColors.lightGray),
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
             fontSize: 12,
@@ -876,12 +856,14 @@ class _ErrorBanner extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   const _EmptyState({
     required this.icon,
     required this.title,
+    this.subtitle,
     this.actionLabel,
     this.onAction,
   });
@@ -898,17 +880,34 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 52, color: AppColors.orange),
-            const SizedBox(height: 14),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppThemeColors.surface(context),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppThemeColors.border(context)),
+              ),
+              child: Icon(icon, size: 32, color: AppColors.brand),
+            ),
+            const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: text,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
               ),
             ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted, fontSize: 14, height: 1.4),
+              ),
+            ],
             if (actionLabel != null) ...[
               const SizedBox(height: 12),
               ElevatedButton.icon(
@@ -1008,10 +1007,11 @@ class MarketplaceListingCard extends StatelessWidget {
                           item.formattedPrice,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.orange,
-                            fontSize: 13.5,
+                          style: TextStyle(
+                            color: text,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
                             height: 1.05,
                           ),
                         ),

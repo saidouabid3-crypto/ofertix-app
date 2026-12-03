@@ -31,12 +31,13 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
 
-  static const List<String> _trendingFallback = [
-    'iPhone', 'Gaming Laptop', 'AirPods', 'Smart TV', 'Nike', 'PlayStation', 'Smartwatch',
-  ];
-
-  static const List<String> _categoryChips = [
-    '🔥 Trending', '📱 Tech', '🎮 Gaming', '👟 Fashion', '🏠 Home', '💄 Beauty', '🛒 Market',
+  static const List<String> _categoryKeys = [
+    'categories.fashion',
+    'categories.electronics',
+    'categories.home',
+    'categories.sports',
+    'categories.beauty',
+    'categories.phones',
   ];
 
   SearchProvider? _provider;
@@ -83,7 +84,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Consumer<SearchProvider>(
         builder: (context, provider, _) {
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: AppThemeColors.background(context),
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
@@ -96,59 +97,46 @@ class _SearchScreenState extends State<SearchScreen> {
                           children: [
                             IconButton(
                               onPressed: () => Navigator.pop(context),
-                              icon: const Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: Colors.white,
+                              icon: Icon(
+                                Icons.arrow_back_rounded,
+                                color: AppThemeColors.text(context),
                               ),
                             ),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: AppColors.orange.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
+                            const SizedBox(width: 4),
+                            Expanded(
                               child: Text(
-                                'search.smartTitle'.tr(),
-                                style: const TextStyle(
-                                  color: AppColors.orange,
-                                  fontWeight: FontWeight.w900,
+                                'search.headlineTitle'.tr(),
+                                style: TextStyle(
+                                  color: AppThemeColors.text(context),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.4,
                                 ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Text(
-                          'search.headlineTitle'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 34,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        // ── Search bar ───────────────────────────────────────
                         AISearchBar(
                           controller: _controller,
+                          hintText: 'home.searchHint'.tr(),
                           onSubmitted: (v) => _doSearch(context, v),
                           onAiTap: () => _doSearch(context, _controller.text),
                         ),
                         const SizedBox(height: 14),
-
-                        // ── Category chips ───────────────────────────────────
                         SizedBox(
-                          height: 46,
+                          height: 36,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _categoryChips.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 10),
-                            itemBuilder: (_, i) => CategoryChip(
-                              category: _categoryChips[i],
-                            ),
+                            itemCount: _categoryKeys.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: 8),
+                            itemBuilder: (_, i) {
+                              final label = _categoryKeys[i].tr();
+                              return CategoryChip(
+                                category: label,
+                                onTap: () => _onChipTap(context, label),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(height: 22),
@@ -157,8 +145,8 @@ class _SearchScreenState extends State<SearchScreen> {
                         if (provider.suggestions.isNotEmpty) ...[
                           Text(
                             'search.suggestions'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppThemeColors.text(context),
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
@@ -186,8 +174,8 @@ class _SearchScreenState extends State<SearchScreen> {
                             children: [
                               Text(
                                 'search.recentSearches'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: AppThemeColors.text(context),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
                                 ),
@@ -197,8 +185,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                 onPressed: provider.clearRecentSearches,
                                 child: Text(
                                   'search.clearRecent'.tr(),
-                                  style: const TextStyle(
-                                    color: AppColors.gray,
+                                  style: TextStyle(
+                                    color: AppThemeColors.muted(context),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -219,43 +207,6 @@ class _SearchScreenState extends State<SearchScreen> {
                             }).toList(),
                           ),
                           const SizedBox(height: 20),
-                        ]
-
-                        // ── Trending fallback ────────────────────────────────
-                        else if (provider.results.isEmpty &&
-                            !provider.isLoading &&
-                            provider.suggestions.isEmpty) ...[
-                          Row(
-                            children: [
-                              Text(
-                                'search.trendingSearches'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                '${_trendingFallback.length} hot',
-                                style: const TextStyle(color: AppColors.gray),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: _trendingFallback.map((s) {
-                              return _SearchChip(
-                                label: s,
-                                icon: Icons.local_fire_department_rounded,
-                                color: AppColors.redOrange,
-                                onTap: () => _onChipTap(context, s),
-                              );
-                            }).toList(),
-                          ),
-                          const SizedBox(height: 24),
                         ],
 
                         // ── Filter bar ───────────────────────────────────────
@@ -264,13 +215,13 @@ class _SearchScreenState extends State<SearchScreen> {
                           const SizedBox(height: 14),
                         ],
 
-                        // ── Results header ───────────────────────────────────
+                        if (provider.results.isNotEmpty)
                         Row(
                           children: [
                             Text(
                               'search.resultsHeader'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppThemeColors.text(context),
                                 fontSize: 26,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -280,8 +231,8 @@ class _SearchScreenState extends State<SearchScreen> {
                               Text(
                                 'search.resultsFound'
                                     .tr(namedArgs: {'total': provider.results.length.toString()}),
-                                style: const TextStyle(
-                                  color: AppColors.gray,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12,
                                 ),
@@ -311,14 +262,14 @@ class _SearchScreenState extends State<SearchScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.wifi_off_rounded,
-                                  color: AppColors.gray, size: 44),
+                              Icon(Icons.wifi_off_rounded,
+                                  color: AppThemeColors.muted(context), size: 44),
                               const SizedBox(height: 14),
                               Text(
                                 'search.searchFailed'.tr(),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppColors.gray,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
                                   fontSize: 15,
                                   height: 1.5,
                                 ),
@@ -339,14 +290,14 @@ class _SearchScreenState extends State<SearchScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.search_off_rounded,
-                                  color: AppColors.gray, size: 44),
+                              Icon(Icons.search_off_rounded,
+                                  color: AppThemeColors.muted(context), size: 44),
                               const SizedBox(height: 14),
                               Text(
                                 'search.noResultsTitle'.tr(),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: AppThemeColors.text(context),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -355,8 +306,8 @@ class _SearchScreenState extends State<SearchScreen> {
                               Text(
                                 'search.noResultsSubtitle'.tr(),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppColors.gray,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
                                   fontSize: 14,
                                   height: 1.5,
                                 ),
@@ -373,15 +324,47 @@ class _SearchScreenState extends State<SearchScreen> {
                       hasScrollBody: false,
                       child: Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(40),
-                          child: Text(
-                            'search.placeholderSmart'.tr(),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.gray,
-                              fontSize: 15,
-                              height: 1.5,
-                            ),
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  color: AppThemeColors.surface(context),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: AppThemeColors.border(context),
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.search_rounded,
+                                  color: AppColors.brand,
+                                  size: 32,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'search.headlineTitle'.tr(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: AppThemeColors.text(context),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'search.placeholderSmart'.tr(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: AppThemeColors.muted(context),
+                                  fontSize: 14,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -415,7 +398,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           crossAxisCount: 2,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio: 0.68,
+                          childAspectRatio: 0.64,
                         ),
                       ),
                     ),
@@ -451,9 +434,9 @@ class _SearchChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: AppThemeColors.surface(context),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: AppThemeColors.border(context)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -466,7 +449,7 @@ class _SearchChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -568,7 +551,7 @@ class _FilterChip extends StatelessWidget {
         ? Colors.red.withValues(alpha: 0.12)
         : active
             ? AppColors.orange.withValues(alpha: 0.18)
-            : AppColors.card;
+            : AppThemeColors.surface(context);
     final fg = danger
         ? Colors.red
         : active
@@ -583,7 +566,7 @@ class _FilterChip extends StatelessWidget {
           color: bg,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: active ? AppColors.orange.withValues(alpha: 0.40) : Colors.white.withValues(alpha: 0.06),
+            color: active ? AppColors.orange.withValues(alpha: 0.40) : AppThemeColors.border(context),
           ),
         ),
         child: Row(

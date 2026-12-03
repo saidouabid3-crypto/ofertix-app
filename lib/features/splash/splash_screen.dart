@@ -1,7 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../core/theme/app_theme.dart';
 import '../../services/settings_service.dart';
 import '../onboarding/onboarding_repository.dart';
 import 'startup_route.dart';
@@ -17,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
     _openNext();
   }
 
@@ -43,41 +43,58 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 120,
-              height: 120,
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.orange,
-                borderRadius: BorderRadius.circular(32),
+                color: AppColors.brand,
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(
-                Icons.local_offer_rounded,
-                color: Colors.white,
-                size: 62,
+              child: const Text(
+                'O',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
               ),
             ),
-            const SizedBox(height: 32),
-            const Text(
+            const SizedBox(height: 20),
+            Text(
               'Ofertix',
               style: TextStyle(
-                color: Colors.white,
-                fontSize: 42,
-                fontWeight: FontWeight.w900,
+                color: text,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
               ),
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'AI Shopping Revolution',
-              style: TextStyle(color: AppColors.gray, fontSize: 18),
+            const SizedBox(height: 8),
+            Text(
+              'splash.tagline'.tr(),
+              style: TextStyle(
+                color: muted,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(height: 45),
-            const CircularProgressIndicator(color: AppColors.orange),
+            const SizedBox(height: 28),
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           ],
         ),
       ),

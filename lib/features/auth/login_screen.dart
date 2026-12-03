@@ -18,7 +18,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final AuthRepository _authRepository = AuthRepository.instance;
+  AuthRepository get _authRepository => AuthRepository.instance;
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -100,8 +100,8 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: EdgeInsets.fromLTRB(24, 18, 24, 28),
             children: [
               _TopBar(
-                title: 'Welcome Back',
-                subtitle: 'Login to continue with Ofertix',
+                title: 'auth.welcomeBack'.tr(),
+                subtitle: 'auth.loginSubtitle'.tr(),
                 ui: ui,
               ),
 
@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               _Input(
                 controller: emailController,
-                hint: 'Email',
+                hint: 'auth.email'.tr(),
                 icon: Icons.email_rounded,
                 keyboardType: TextInputType.emailAddress,
                 ui: ui,
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               _Input(
                 controller: passwordController,
-                hint: 'Password',
+                hint: 'auth.password'.tr(),
                 icon: Icons.lock_rounded,
                 obscureText: obscurePassword,
                 ui: ui,
@@ -145,13 +145,13 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(height: 28),
 
               _GradientSubmitButton(
-                text: isLoading ? 'Loading...' : 'Login',
+                text: isLoading ? 'auth.signingIn'.tr() : 'auth.signIn'.tr(),
                 icon: Icons.login_rounded,
                 onTap: isLoading ? null : login,
               ),
 
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => Navigator.pushNamed(
                     context,
@@ -167,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'auto.auth_login_screen.no_account'.tr(),
+                    'auth.noAccount'.tr(),
                     style: TextStyle(color: ui.muted),
                   ),
                   TextButton(
@@ -178,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       );
                     },
                     child: Text(
-                      'auto.auth_login_screen.create_one'.tr(),
+                      'auth.createOne'.tr(),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w900,
@@ -219,18 +219,12 @@ class _AuthFormUi {
 
     return _AuthFormUi(
       isDark: isDark,
-      background: isDark ? AppColors.background : Color(0xFFF7FAFC),
-      card: isDark ? AppColors.card : Colors.white,
-      text: isDark ? AppColors.white : Color(0xFF071318),
-      muted: isDark ? AppColors.gray : Color(0xFF667085),
-      border: isDark ? Colors.white10 : Color(0xFFE3EDF0),
-      gradient: isDark
-          ? AppColors.darkGradient
-          : LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFFFFF), Color(0xFFF7FAFC), Color(0xFFEFF8F5)],
-            ),
+      background: AppThemeColors.background(context),
+      card: AppThemeColors.surface(context),
+      text: AppThemeColors.text(context),
+      muted: AppThemeColors.muted(context),
+      border: AppThemeColors.border(context),
+      gradient: AppThemeColors.pageGradient(context),
     );
   }
 }
@@ -250,7 +244,7 @@ class _TopBar extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            margin: EdgeInsets.only(right: 10),
+            margin: const EdgeInsetsDirectional.only(end: 10),
             decoration: BoxDecoration(
               color: ui.card,
               borderRadius: BorderRadius.circular(16),
@@ -259,9 +253,9 @@ class _TopBar extends StatelessWidget {
             child: IconButton(
               onPressed: () => Navigator.pop(context),
               icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
+                Icons.arrow_back_rounded,
                 color: ui.text,
-                size: 18,
+                size: 20,
               ),
             ),
           ),
@@ -273,9 +267,9 @@ class _TopBar extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: ui.text,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
                 ),
               ),
               SizedBox(height: 4),
@@ -304,24 +298,21 @@ class _LogoBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: 112,
-        height: 112,
-        padding: EdgeInsets.all(18),
+        width: 72,
+        height: 72,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(34),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.28),
-              blurRadius: 34,
-              offset: Offset(0, 16),
-            ),
-          ],
+          color: AppColors.brand,
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: Image.asset(
-          'assets/images/logo.png',
-          errorBuilder: (_, __, ___) =>
-              Icon(Icons.local_offer_rounded, color: Colors.white, size: 54),
+        child: const Text(
+          'O',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+            height: 1,
+          ),
         ),
       ),
     );
@@ -362,15 +353,15 @@ class _Input extends StatelessWidget {
         filled: true,
         fillColor: ui.card,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: ui.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: ui.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
@@ -395,9 +386,10 @@ class _GradientSubmitButton extends StatelessWidget {
       height: 58,
       child: Container(
         decoration: BoxDecoration(
-          gradient: onTap == null ? null : AppColors.primaryGradient,
-          color: onTap == null ? AppColors.gray : null,
-          borderRadius: BorderRadius.circular(24),
+          color: onTap == null
+              ? AppColors.brand.withValues(alpha: 0.4)
+              : AppColors.brand,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
@@ -405,7 +397,7 @@ class _GradientSubmitButton extends StatelessWidget {
             shadowColor: Colors.transparent,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
           onPressed: onTap,
