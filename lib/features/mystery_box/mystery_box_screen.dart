@@ -8,6 +8,7 @@ import '../../core/security/safe_url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../models/mystery_box_model.dart';
+import '../../core/errors/app_exception.dart';
 import '../../services/mystery_box_service.dart';
 
 class MysteryBoxScreen extends StatefulWidget {
@@ -42,6 +43,15 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
     super.dispose();
   }
 
+  String _unavailable(Object error) {
+    final status = error is NetworkException ? error.statusCode : null;
+    final text = error.toString().toLowerCase();
+    if (status == 503 || text.contains('503') || text.contains('turned off')) {
+      return 'Mystery box rewards are not available.';
+    }
+    return error.toString();
+  }
+
   Future<void> _load() async {
     setState(() {
       loading = true;
@@ -58,7 +68,7 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
       if (!mounted) return;
       setState(() {
         loading = false;
-        error = e.toString();
+        error = _unavailable(e);
       });
     }
   }
@@ -82,7 +92,7 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
       setState(() => opening = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(_unavailable(e))));
     }
   }
 

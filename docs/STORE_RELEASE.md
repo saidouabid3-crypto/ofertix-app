@@ -47,3 +47,24 @@ Create the app in OneSignal, set `ONESIGNAL_APP_ID`, and set `ONESIGNAL_REST_API
 ## Crashlytics and Analytics
 
 Both initialize with Firebase. Crash reports are collected in release builds. Analytics events go to Firebase Analytics, not a Firestore collection.
+
+## API the store build calls
+
+These match `ofertix-api` branch `cursor/launch-readiness-3a81`:
+
+| Action | Method and path |
+| --- | --- |
+| Google Play receipt | `POST /api/premium/google` `{productId, purchaseToken}` |
+| App Store receipt | `POST /api/premium/apple` `{productId, receiptData}` |
+| Export account | `GET /api/account/export` |
+| Delete account | `POST /api/account/delete` |
+| Block a person | `POST /api/moderation/blocks` `{userId, reason}` |
+| List blocks | `GET /api/moderation/blocks` |
+| Favorites | `GET/POST /api/favorites`, `DELETE /api/favorites/{productId}` |
+| Watchlist | `GET/POST /api/watchlist`, `DELETE /api/watchlist/{productId}` |
+| Push token | `POST /api/devices/fcm-token` `{token, platform}` |
+| Offer click | `POST /events/offer-click` — open `affiliateUrl` when it is present |
+| Cashback | `GET /api/cashback` — 503 means not available |
+| Admin review | `GET /admin/review?queue=coupons\|stores\|user-deals`, `POST /admin/review/{queue}/{id}` `{action}` |
+
+A 503 from premium, mystery box, or cashback is shown as not available. The phone does not invent a cashback balance. Premium stays hidden until `IAP_PREMIUM_PRODUCT_ID` is set and the API has the store credentials.

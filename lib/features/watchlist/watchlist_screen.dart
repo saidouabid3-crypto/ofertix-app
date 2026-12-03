@@ -13,7 +13,7 @@ enum _WatchlistStatus { loading, loaded, empty, error }
 ///
 /// The [productIds] and [onToggleWatch] parameters are kept for backward
 /// compatibility with existing call sites but are no longer used — the screen
-/// loads the real watchlist directly from Firestore via [WatchlistService].
+/// loads the real watchlist from `GET /api/watchlist` via [WatchlistService].
 class WatchlistScreen extends StatefulWidget {
   final Set<String> productIds;
   final void Function(String) onToggleWatch;

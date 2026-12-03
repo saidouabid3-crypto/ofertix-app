@@ -31,7 +31,6 @@ class AffiliateService {
 
     String finalUrl = normalized;
     try {
-      await ApiService.instance.trackClick(productId: productId, store: store);
       final affiliateUrl = await ApiService.instance.createAffiliateLink(
         productId: productId,
         originalUrl: normalized,
@@ -63,7 +62,6 @@ class AffiliateService {
 
     String finalUrl = normalized;
     try {
-      await ApiService.instance.trackClick(productId: productId, store: store);
       final affiliateUrl = await ApiService.instance.createAffiliateLink(
         productId: productId,
         originalUrl: normalized,

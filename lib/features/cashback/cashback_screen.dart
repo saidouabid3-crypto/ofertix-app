@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/config/api_endpoints.dart';
+import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/api_service.dart';
 
 class CashbackScreen extends StatelessWidget {
   const CashbackScreen({super.key});
@@ -80,10 +83,7 @@ class CashbackScreen extends StatelessWidget {
                               size: 42,
                             ),
                             Spacer(),
-                            Icon(
-                              Icons.payments_rounded,
-                              color: Colors.white,
-                            ),
+                            Icon(Icons.payments_rounded, color: Colors.white),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -95,14 +95,7 @@ class CashbackScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          '0.00€',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 52,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
+                        const _CashbackStatus(),
                         const SizedBox(height: 20),
                         Text(
                           'cashback.earnHint'.tr(),
@@ -146,18 +139,9 @@ class CashbackScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        _howStep(
-                          '1.',
-                          'cashback.step1'.tr(),
-                        ),
-                        _howStep(
-                          '2.',
-                          'cashback.step2'.tr(),
-                        ),
-                        _howStep(
-                          '3.',
-                          'cashback.step3'.tr(),
-                        ),
+                        _howStep('1.', 'cashback.step1'.tr()),
+                        _howStep('2.', 'cashback.step2'.tr()),
+                        _howStep('3.', 'cashback.step3'.tr()),
                       ],
                     ),
                   ),
@@ -249,6 +233,51 @@ class CashbackScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks GET /api/cashback. A 503 means the feature is off. The phone
+/// never computes a balance.
+class _CashbackStatus extends StatefulWidget {
+  const _CashbackStatus();
+
+  @override
+  State<_CashbackStatus> createState() => _CashbackStatusState();
+}
+
+class _CashbackStatusState extends State<_CashbackStatus> {
+  late final Future<String> _label = _load();
+
+  Future<String> _load() async {
+    try {
+      final response = await ApiService.instance.get(ApiEndpoints.cashback);
+      if (response is Map) {
+        final amount = response['balance'] ?? response['amount'];
+        if (amount != null && amount.toString().trim().isNotEmpty) {
+          return amount.toString();
+        }
+      }
+    } on NetworkException catch (error) {
+      if (error.statusCode == 503) return 'Cashback is not available.';
+    } catch (_) {}
+    return 'Cashback is not available.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String>(
+      future: _label,
+      builder: (context, snapshot) {
+        return Text(
+          snapshot.data ?? '…',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+          ),
+        );
+      },
     );
   }
 }

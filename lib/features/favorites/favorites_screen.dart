@@ -11,8 +11,7 @@ enum _FavStatus { loading, loaded, empty, error }
 
 /// Self-contained favorites screen backed by [FavoriteService].
 ///
-/// Reads directly from the `favorites` Firestore collection (filtered by the
-/// current user's UID) instead of relying on a pre-populated ID set.
+/// Reads `GET /api/favorites` for a signed-in user, or this device for a guest.
 /// Mirrors the same pattern used by [WatchlistScreen].
 class FavoritesScreen extends StatefulWidget {
   // Legacy params kept for backward compatibility with any existing call sites

@@ -8,22 +8,24 @@ class PriceHistoryService {
     required String productId,
     required double price,
   }) async {
-    await FirebaseService.products()
-        .doc(productId)
-        .collection('price_history')
-        .add({'price': price, 'date': DateTime.now().toIso8601String()});
+    // The API price job owns history. Client writes are rejected.
+    if (productId.trim().isEmpty || price.isNaN) return;
   }
 
   Future<List<PriceHistoryModel>> getHistory(String productId) async {
-    final snapshot = await FirebaseService.products()
-        .doc(productId)
-        .collection('price_history')
-        .orderBy('date', descending: true)
-        .limit(60)
-        .get();
+    try {
+      final snapshot = await FirebaseService.products()
+          .doc(productId)
+          .collection('price_history')
+          .orderBy('date', descending: true)
+          .limit(60)
+          .get();
 
-    return snapshot.docs
-        .map((doc) => PriceHistoryModel.fromMap(doc.data()))
-        .toList();
+      return snapshot.docs
+          .map((doc) => PriceHistoryModel.fromMap(doc.data()))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 }

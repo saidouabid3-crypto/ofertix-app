@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/config/api_endpoints.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
+import 'saved_items_api.dart';
 
 /// Blocks another member on the server and remembers the id on this phone
 /// so their reels and listings disappear immediately.
@@ -22,6 +23,22 @@ class BlockService {
     _loaded = true;
     final prefs = await SharedPreferences.getInstance();
     _ids.addAll(prefs.getStringList(_key) ?? const []);
+    final uid = _auth.currentUserId;
+    if (uid == null || uid.trim().isEmpty) return;
+    try {
+      await _auth.ensureIdToken();
+      final response = await _api.get(
+        ApiEndpoints.moderationBlocks,
+        authorized: true,
+      );
+      final remote = SavedItemsApi.itemsFrom(response)
+          .map((item) => (item['userId'] ?? '').toString().trim())
+          .where((id) => id.isNotEmpty);
+      _ids
+        ..clear()
+        ..addAll(remote);
+      await prefs.setStringList(_key, _ids.toList());
+    } catch (_) {}
   }
 
   Future<bool> isBlocked(String userId) async {

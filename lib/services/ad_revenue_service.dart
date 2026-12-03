@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../core/config/api_endpoints.dart';
 import 'api_service.dart';
 
@@ -41,30 +39,17 @@ class AdRevenueService {
   static final AdRevenueService instance = AdRevenueService._();
 
   final ApiService _api = ApiService.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<void> trackImpression(String slot) async {
     try {
       await _api.post(ApiEndpoints.adsImpression, body: {'slot': slot});
-    } catch (_) {
-      await _firestore.collection('ad_events').add({
-        'slot': slot,
-        'type': 'impression',
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }
+    } catch (_) {}
   }
 
   Future<void> trackClick(String slot) async {
     try {
       await _api.post(ApiEndpoints.adsClick, body: {'slot': slot});
-    } catch (_) {
-      await _firestore.collection('ad_events').add({
-        'slot': slot,
-        'type': 'click',
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }
+    } catch (_) {}
   }
 
   Future<AdRevenueEstimate> estimate({
@@ -74,16 +59,20 @@ class AdRevenueService {
   }) async {
     try {
       final response = await _api.get(
-        ApiEndpoints.adsRevenueEstimateFor(slot: slot, impressions: impressions, rpm: rpm),
+        ApiEndpoints.adsRevenueEstimateFor(
+          slot: slot,
+          impressions: impressions,
+          rpm: rpm,
+        ),
       );
       return AdRevenueEstimate.fromMap(Map<String, dynamic>.from(response));
     } catch (_) {
       return AdRevenueEstimate(
         slot: slot,
-        impressions: impressions,
+        impressions: 0,
         clicks: 0,
-        rpm: rpm,
-        estimatedRevenue: (impressions / 1000) * rpm,
+        rpm: 0,
+        estimatedRevenue: 0,
       );
     }
   }

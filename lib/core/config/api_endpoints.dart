@@ -222,7 +222,13 @@ class ApiEndpoints {
       '/api/moderation/blocks/$userId';
 
   /// Store receipt check. Premium stays hidden until a product id is configured.
-  static const String purchaseVerify = '/api/purchases/verify';
+  static const String premiumGoogle = '/api/premium/google';
+  static const String premiumApple = '/api/premium/apple';
+  static const String favorites = '/api/favorites';
+  static const String watchlist = '/api/watchlist';
+  static const String deviceFcmToken = '/api/devices/fcm-token';
+  static const String cashback = '/api/cashback';
+  static const String adminReview = '/admin/review';
 
   // --- Backward-compatible Uri getters -------------------------------------
   static Uri productsUri({String? countryCode, int? limit}) =>

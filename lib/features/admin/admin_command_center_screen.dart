@@ -13,6 +13,7 @@ import 'admin_product_duplicates_screen.dart';
 import 'admin_product_quality_screen.dart';
 import 'admin_provider.dart';
 import 'admin_reports_screen.dart';
+import 'admin_review_screen.dart';
 import 'admin_system_health_screen.dart';
 import 'admin_users_screen.dart';
 
@@ -50,6 +51,7 @@ class _AdminBodyState extends State<_AdminBody> {
     'admin.systemHealth',
     'admin.logs',
     'admin.publicCatalog.title',
+    'Review',
   ];
 
   static const _icons = [
@@ -64,6 +66,7 @@ class _AdminBodyState extends State<_AdminBody> {
     Icons.monitor_heart_rounded,
     Icons.history_rounded,
     Icons.tune_rounded,
+    Icons.rule_rounded,
   ];
 
   @override
@@ -90,7 +93,11 @@ class _AdminBodyState extends State<_AdminBody> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_rounded, color: AppColors.orange, size: 64),
+                const Icon(
+                  Icons.lock_rounded,
+                  color: AppColors.orange,
+                  size: 64,
+                ),
                 const SizedBox(height: 20),
                 Text(
                   'admin.accessDenied'.tr(),
@@ -126,6 +133,7 @@ class _AdminBodyState extends State<_AdminBody> {
       const AdminSystemHealthScreen(),
       const AdminLogsScreen(),
       const AdminPublicCatalogScreen(),
+      const AdminReviewScreen(),
     ];
 
     return Scaffold(
@@ -144,13 +152,21 @@ class _AdminBodyState extends State<_AdminBody> {
                 color: AppColors.orange.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.admin_panel_settings_rounded, color: AppColors.orange, size: 20),
+              child: const Icon(
+                Icons.admin_panel_settings_rounded,
+                color: AppColors.orange,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
                 'admin.title'.tr(),
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
@@ -165,7 +181,14 @@ class _AdminBodyState extends State<_AdminBody> {
               color: AppColors.green.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(99),
             ),
-            child: const Text('LIVE', style: TextStyle(color: AppColors.green, fontWeight: FontWeight.w900, fontSize: 12)),
+            child: const Text(
+              'LIVE',
+              style: TextStyle(
+                color: AppColors.green,
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+              ),
+            ),
           ),
         ],
       ),
@@ -185,13 +208,21 @@ class _AdminBodyState extends State<_AdminBody> {
                   child: GestureDetector(
                     onTap: () => setState(() => _index = i),
                     child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.orange.withValues(alpha: 0.15) : Colors.transparent,
+                        color: selected
+                            ? AppColors.orange.withValues(alpha: 0.15)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: selected
-                            ? Border.all(color: AppColors.orange.withValues(alpha: 0.4), width: 1.5)
+                            ? Border.all(
+                                color: AppColors.orange.withValues(alpha: 0.4),
+                                width: 1.5,
+                              )
                             : null,
                       ),
                       child: Icon(
@@ -209,10 +240,7 @@ class _AdminBodyState extends State<_AdminBody> {
           Expanded(
             child: ChangeNotifierProvider.value(
               value: provider,
-              child: IndexedStack(
-                index: _index,
-                children: pages,
-              ),
+              child: IndexedStack(index: _index, children: pages),
             ),
           ),
         ],

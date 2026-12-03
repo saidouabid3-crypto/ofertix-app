@@ -87,18 +87,39 @@ class PurchaseService {
     return purchase;
   }
 
+  static Map<String, dynamic> verificationBody({
+    required String productId,
+    required String proof,
+    required bool apple,
+  }) {
+    return apple
+        ? {'productId': productId, 'receiptData': proof}
+        : {'productId': productId, 'purchaseToken': proof};
+  }
+
   Future<void> _verify(String productId, PurchaseDetails purchase) async {
     await _auth.ensureIdToken();
-    final source = !kIsWeb && Platform.isIOS ? 'app_store' : 'google_play';
-    await _api.post(
-      ApiEndpoints.purchaseVerify,
-      authorized: true,
-      body: {
-        'productId': productId,
-        'source': source,
-        'purchaseId': purchase.purchaseID ?? '',
-        'verificationData': purchase.verificationData.serverVerificationData,
-      },
-    );
+    final proof = purchase.verificationData.serverVerificationData;
+    final apple = !kIsWeb && Platform.isIOS;
+    try {
+      await _api.post(
+        apple ? ApiEndpoints.premiumApple : ApiEndpoints.premiumGoogle,
+        authorized: true,
+        body: verificationBody(
+          productId: productId,
+          proof: proof,
+          apple: apple,
+        ),
+      );
+    } on NetworkException catch (error) {
+      if (error.statusCode == 503) {
+        throw const NetworkException(
+          'Premium checkout is not available yet.',
+          code: 'premium_unavailable',
+          statusCode: 503,
+        );
+      }
+      rethrow;
+    }
   }
 }

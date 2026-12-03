@@ -197,13 +197,16 @@ class ApiService {
       body: {'productId': productId, 'store': store, 'url': originalUrl},
     );
 
-    if (response is Map) {
-      return (response['affiliateUrl'] ??
-              response['affiliate_url'] ??
-              response['url'])
-          ?.toString();
-    }
+    return preferredAffiliateUrl(response);
+  }
 
+  /// The offer-click route returns `affiliateUrl` when a partner tag is set.
+  /// Open that value. Do not invent a tag on the phone.
+  static String? preferredAffiliateUrl(dynamic response) {
+    if (response is! Map) return null;
+    final affiliate = response['affiliateUrl'] ?? response['affiliate_url'];
+    final text = affiliate?.toString().trim() ?? '';
+    if (text.isNotEmpty) return text;
     return null;
   }
 
