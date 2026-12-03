@@ -103,9 +103,9 @@ class HomeProvider extends ChangeNotifier {
 
   Future<List<LocalStoreModel>> _loadLocalStores(String countryCode) async {
     try {
-      return await _localEngineService.getFeaturedStores(
-        countryCode: countryCode,
-      );
+      return await _localEngineService
+          .getFeaturedStores(countryCode: countryCode)
+          .timeout(const Duration(seconds: 8));
     } catch (_) {
       return const [];
     }

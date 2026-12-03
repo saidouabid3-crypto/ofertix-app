@@ -55,6 +55,36 @@ void main() {
     await tester.pump();
     expect(find.textContaining('catalog is busy'), findsOneWidget);
     expect(find.text('FIRESTORE_QUOTA_EXCEEDED'), findsNothing);
+
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: const [Locale('en')],
+        path: 'assets/lang',
+        assetLoader: const _MemoryLoader(),
+        fallbackLocale: const Locale('en'),
+        startLocale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            return MaterialApp(
+              locale: context.locale,
+              supportedLocales: context.supportedLocales,
+              localizationsDelegates: context.localizationDelegates,
+              home: Builder(
+                builder: (context) {
+                  return Text(
+                    userFacingError(
+                      'TimeoutException after 0:00:12.000000: Future not completed',
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('catalog is busy'), findsOneWidget);
   });
 
   testWidgets('load error offers a retry', (tester) async {
