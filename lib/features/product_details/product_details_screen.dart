@@ -11,8 +11,9 @@ import '../../models/price_truth_result.dart';
 import '../../models/product.dart';
 import '../../services/affiliate_service.dart';
 import '../../services/ai_service.dart';
-import '../../services/alert_service.dart';
+import '../../models/price_alert.dart';
 import '../../services/auth_service.dart';
+import '../../services/price_alerts_api.dart';
 import '../../services/deal_verdict_service.dart';
 import '../../services/favorite_service.dart';
 import '../../services/price_truth_service.dart';
@@ -1154,7 +1155,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             onPressed: _showPriceAlertSheet,
             icon: const Icon(Icons.notifications_rounded),
             label: Text(
-              'product.priceAlert.create'.tr(),
+              'product.priceAlert.priceDrop'.tr(),
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
@@ -1391,10 +1392,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
   @override
   void initState() {
     super.initState();
-    final suggestion = widget.product.newPrice > 0
-        ? widget.product.newPrice.toStringAsFixed(2)
-        : '';
-    _priceController = TextEditingController(text: suggestion);
+    _priceController = TextEditingController();
   }
 
   @override
@@ -1414,16 +1412,21 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
         .replaceAll(r'$', '')
         .replaceAll(',', '.')
         .trim();
-    final targetPrice = double.tryParse(raw);
-
-    if (targetPrice == null || targetPrice <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('product.priceAlert.invalidPrice'.tr()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
+    double? targetPrice;
+    if (raw.isNotEmpty) {
+      targetPrice = double.tryParse(raw);
+      final current = widget.product.newPrice;
+      final tooHigh =
+          current > 0 && targetPrice != null && targetPrice >= current;
+      if (targetPrice == null || targetPrice <= 0 || tooHigh) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('product.priceAlert.invalidPrice'.tr()),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
     }
 
     setState(() => _isSubmitting = true);
@@ -1432,33 +1435,28 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
       final country = await widget.settingsService.getCountry();
       final currency = await widget.settingsService.getCurrency();
 
-      final alertId = await AlertService.instance.createProductAlert(
-        product: widget.product,
-        targetPrice: targetPrice,
-        countryCode: country,
-        currency: currency,
+      await PriceAlertsApi().create(
+        PriceAlertDraft(
+          productId: widget.product.id,
+          productName: widget.product.name,
+          image: widget.product.image,
+          store: widget.product.store,
+          currentPrice: widget.product.newPrice,
+          targetPrice: targetPrice,
+          currency: currency.trim().isEmpty ? _currency : currency,
+          country: country,
+        ),
       );
 
       if (!mounted) return;
-
-      if (alertId != null) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('product.priceAlert.created'.tr()),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('product.priceAlert.error'.tr()),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('product.priceAlert.created'.tr()),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
@@ -1539,6 +1537,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
               style: const TextStyle(color: Colors.white, fontSize: 16),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
+                hintText: 'Optional. Leave empty for any drop.',
                 labelStyle: const TextStyle(color: AppColors.gray),
                 suffixText: _currency,
                 suffixStyle: const TextStyle(

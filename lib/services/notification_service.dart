@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/navigation/app_router.dart';
 import '../core/navigation/app_routes.dart';
+import '../core/notifications/push_product_route.dart';
 import 'fcm_token_service.dart';
 import 'firebase_service.dart';
 
@@ -32,7 +33,15 @@ class NotificationService {
 
     const settings = InitializationSettings(android: androidSettings);
 
-    await _local.initialize(settings);
+    await _local.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (response) {
+        final payload = response.payload ?? '';
+        if (payload.startsWith('product:')) {
+          _openProduct(payload.substring('product:'.length));
+        }
+      },
+    );
 
     await _local
         .resolvePlatformSpecificImplementation<
@@ -41,9 +50,13 @@ class NotificationService {
         ?.createNotificationChannel(_channel);
 
     FirebaseMessaging.onMessage.listen((message) {
+      final productId = productIdFromPushData(
+        Map<String, dynamic>.from(message.data),
+      );
       showLocalNotification(
         title: message.notification?.title ?? 'Ofertix',
         body: message.notification?.body ?? 'New smart deal available',
+        payload: productId == null ? null : 'product:$productId',
       );
     });
 
@@ -64,9 +77,18 @@ class NotificationService {
   }
 
   void _handleMessageTap(RemoteMessage message) {
+    final productId = productIdFromPushData(
+      Map<String, dynamic>.from(message.data),
+    );
+    if (productId != null) {
+      _openProduct(productId);
+      return;
+    }
     final type = message.data['type']?.toString() ?? '';
-    if (type == 'message' || type == 'marketplace_message' ||
-        type == 'reel_message' || type == 'direct_message') {
+    if (type == 'message' ||
+        type == 'marketplace_message' ||
+        type == 'reel_message' ||
+        type == 'direct_message') {
       // Backend sends the canonical conversation_id in FCM data.
       // Pass it as route arguments so the inbox can auto-open that thread.
       final conversationId = message.data['conversationId']?.toString() ?? '';
@@ -85,9 +107,16 @@ class NotificationService {
     }
   }
 
+  void _openProduct(String productId) {
+    final id = productId.trim();
+    if (id.isEmpty) return;
+    AppRouter.navigatorKey.currentState?.pushNamed(AppRoutes.productById(id));
+  }
+
   Future<void> showLocalNotification({
     required String title,
     required String body,
+    String? payload,
   }) async {
     const androidDetails = AndroidNotificationDetails(
       'ofertix_channel',
@@ -106,6 +135,7 @@ class NotificationService {
       title,
       body,
       details,
+      payload: payload,
     );
   }
 

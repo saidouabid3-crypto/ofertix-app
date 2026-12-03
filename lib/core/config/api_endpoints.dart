@@ -204,6 +204,14 @@ class ApiEndpoints {
   static const String scan = '/api/scan';
   static const String scanProduct = '/api/scan/product';
 
+  /// Photo search. Multipart field [imageSearchFileField], form field `country`.
+  static const String imageSearch = '/api/visual-search';
+  static const String imageSearchFileField = 'image';
+
+  /// Signed-in price alerts. JSON body uses camelCase.
+  static const String priceAlerts = '/api/price-alerts';
+  static String priceAlert(String alertId) => '/api/price-alerts/$alertId';
+
   // --- Backward-compatible Uri getters -------------------------------------
   static Uri productsUri({String? countryCode, int? limit}) =>
       ApiConfig.uri(products, {'country': countryCode, 'limit': limit});

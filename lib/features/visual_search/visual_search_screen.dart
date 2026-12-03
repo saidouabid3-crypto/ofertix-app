@@ -1,11 +1,83 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../../core/navigation/app_routes.dart';
+import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
-import '../search/search_screen.dart';
+import '../../models/product.dart';
+import '../../services/image_search_api.dart';
+import '../../services/settings_service.dart';
+import '../../widgets/load_error_view.dart';
+import '../product_details/product_details_screen.dart';
 
-class VisualSearchScreen extends StatelessWidget {
-  const VisualSearchScreen({super.key});
+typedef ImageSearchFn =
+    Future<List<Product>> Function(Uint8List bytes, String filename);
+
+/// Pick or take a photo, upload it, and show matching products.
+class VisualSearchScreen extends StatefulWidget {
+  const VisualSearchScreen({super.key, this.search, this.pickImage});
+
+  /// Test hook. Defaults to [ImageSearchApi].
+  final ImageSearchFn? search;
+
+  /// Test hook. Defaults to the camera or gallery picker.
+  final Future<XFile?> Function(ImageSource source)? pickImage;
+
+  @override
+  State<VisualSearchScreen> createState() => _VisualSearchScreenState();
+}
+
+class _VisualSearchScreenState extends State<VisualSearchScreen> {
+  final ImagePicker _picker = ImagePicker();
+
+  Uint8List? _preview;
+  bool _loading = false;
+  String? _error;
+  List<Product> _results = [];
+  bool _searched = false;
+
+  Future<void> _pick(ImageSource source) async {
+    try {
+      final file = widget.pickImage != null
+          ? await widget.pickImage!(source)
+          : await _picker.pickImage(
+              source: source,
+              maxWidth: 1600,
+              imageQuality: 82,
+            );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _preview = bytes;
+        _loading = true;
+        _error = null;
+        _searched = true;
+        _results = [];
+      });
+      final search = widget.search;
+      final results = search != null
+          ? await search(bytes, file.name)
+          : await ImageSearchApi().search(
+              bytes: bytes,
+              filename: file.name.isEmpty ? 'photo.jpg' : file.name,
+              country: await SettingsService.instance.getCountry(),
+            );
+      if (!mounted) return;
+      setState(() {
+        _results = results;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _searched = true;
+        _error = ErrorHandler.message(e);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,61 +93,151 @@ class VisualSearchScreen extends StatelessWidget {
         foregroundColor: text,
         title: const Text('Visual Search'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Container(
-              height: 220,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: AppColors.orange),
-              ),
-              child: const Icon(
-                Icons.image_search,
-                size: 90,
-                color: AppColors.orange,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Photo matching is not connected yet. Scan a barcode or search by name to find the same kind of deal.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: muted, height: 1.45, fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.orange,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Column(
+              children: [
+                Container(
+                  height: 180,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: AppColors.orange),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: _preview == null
+                      ? const Icon(
+                          Icons.image_search,
+                          size: 72,
+                          color: AppColors.orange,
+                        )
+                      : Image.memory(
+                          _preview!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.image_search,
+                            size: 72,
+                            color: AppColors.orange,
+                          ),
+                        ),
                 ),
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.scan),
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Scan a barcode'),
-              ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.orange,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: _loading
+                            ? null
+                            : () => _pick(ImageSource.camera),
+                        icon: const Icon(Icons.photo_camera_rounded),
+                        label: const Text('Take photo'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _loading
+                            ? null
+                            : () => _pick(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Choose photo'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Camera and photo access are only used to find this product.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => SearchScreen()),
-                  );
-                },
-                icon: const Icon(Icons.search),
-                label: const Text('Search by name'),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(child: _resultsBody(text, muted)),
+        ],
       ),
+    );
+  }
+
+  Widget _resultsBody(Color text, Color muted) {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.orange),
+      );
+    }
+    if (_error != null) {
+      return Center(
+        child: LoadErrorView(
+          message: _error!,
+          onRetry: () => _pick(ImageSource.gallery),
+        ),
+      );
+    }
+    if (!_searched) {
+      return Center(
+        child: Text(
+          'Take or choose a photo to find similar deals.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: muted),
+        ),
+      );
+    }
+    if (_results.isEmpty) {
+      return Center(
+        child: Text(
+          'No matching products for this photo.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: text, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      itemCount: _results.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final product = _results[index];
+        return ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          tileColor: AppThemeColors.surface(context),
+          leading: const Icon(
+            Icons.local_offer_rounded,
+            color: AppColors.orange,
+          ),
+          title: Text(
+            product.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: text, fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(
+            product.newPrice > 0
+                ? '${product.newPrice.toStringAsFixed(2)} ${product.currency}'
+                : product.store,
+            style: TextStyle(color: muted),
+          ),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailsScreen(product: product),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

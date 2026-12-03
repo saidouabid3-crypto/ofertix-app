@@ -1,11 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/price_utils.dart';
+import '../../models/price_alert.dart';
 import 'alerts_provider.dart';
 
 class AlertsScreen extends StatelessWidget {
@@ -56,7 +57,11 @@ class _AlertsBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_rounded, color: AppColors.gray, size: 42),
+            const Icon(
+              Icons.cloud_off_rounded,
+              color: AppColors.gray,
+              size: 42,
+            ),
             const SizedBox(height: 12),
             Text(
               'common.error'.tr(),
@@ -100,7 +105,8 @@ class _AlertsBody extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'auto.alerts_alerts_screen.crea_alertas_desde_los_detalles_del_pr'.tr(),
+                'auto.alerts_alerts_screen.crea_alertas_desde_los_detalles_del_pr'
+                    .tr(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.gray, fontSize: 13),
               ),
@@ -120,10 +126,10 @@ class _AlertsBody extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         itemCount: provider.alerts.length,
         itemBuilder: (context, index) {
-          final doc = provider.alerts[index];
+          final alert = provider.alerts[index];
           return _AlertCard(
-            key: ValueKey(doc.id),
-            doc: doc,
+            key: ValueKey(alert.id),
+            alert: alert,
             provider: provider,
           );
         },
@@ -133,35 +139,35 @@ class _AlertsBody extends StatelessWidget {
 }
 
 class _AlertCard extends StatelessWidget {
-  final QueryDocumentSnapshot<Map<String, dynamic>> doc;
+  final PriceAlert alert;
   final AlertsProvider provider;
 
-  const _AlertCard({super.key, required this.doc, required this.provider});
+  const _AlertCard({super.key, required this.alert, required this.provider});
 
   @override
   Widget build(BuildContext context) {
-    final data = doc.data();
-    final alertId = doc.id;
-
-    final name = (data['productName'] ?? data['name'] ?? data['productId'] ?? '').toString();
-    final image = (data['productImage'] ?? data['image'] ?? '').toString();
-    final store = (data['store'] ?? '').toString();
-    final currency = (data['currency'] ?? 'EUR').toString();
-    final targetPrice = (data['targetPrice'] as num?)?.toDouble() ?? 0;
-    final currentPrice = (data['currentPrice'] ?? data['newPrice'] as num?)?.toDouble() ?? 0;
-    final isActive = data['active'] == true;
-    final isTriggered = data['triggered'] == true;
+    final alertId = alert.id;
+    final name = alert.productName.isNotEmpty
+        ? alert.productName
+        : alert.productId;
+    final image = alert.image;
+    final store = alert.store;
+    final currency = alert.currency;
+    final targetPrice = alert.targetPrice ?? 0;
+    final currentPrice = alert.currentPrice;
+    final isActive = alert.active;
+    final isTriggered = alert.triggered;
 
     final statusLabel = isTriggered
         ? 'alerts.statusTriggered'.tr()
         : isActive
-            ? 'alerts.statusActive'.tr()
-            : 'alerts.statusOff'.tr();
+        ? 'alerts.statusActive'.tr()
+        : 'alerts.statusOff'.tr();
     final statusColor = isTriggered
         ? AppColors.green
         : isActive
-            ? AppColors.orange
-            : AppColors.gray;
+        ? AppColors.orange
+        : AppColors.gray;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -170,90 +176,125 @@ class _AlertCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product image
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 66,
-                height: 66,
-                child: image.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: image,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(color: const Color(0xFF161E24)),
-                        errorWidget: (_, __, ___) => _imageFallback(),
-                      )
-                    : _imageFallback(),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: alert.productId.trim().isEmpty
+            ? null
+            : () => Navigator.pushNamed(
+                context,
+                AppRoutes.productById(alert.productId),
               ),
-            ),
-            const SizedBox(width: 12),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Product image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 66,
+                  height: 66,
+                  child: image.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: image,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) =>
+                              Container(color: const Color(0xFF161E24)),
+                          errorWidget: (_, __, ___) => _imageFallback(),
+                        )
+                      : _imageFallback(),
+                ),
+              ),
+              const SizedBox(width: 12),
 
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Status badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.6,
+              // Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Status badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
+                    const SizedBox(height: 6),
 
-                  // Product name
-                  Text(
-                    name.isNotEmpty ? name : '—',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
-                      height: 1.3,
-                    ),
-                  ),
-
-                  if (store.isNotEmpty) ...[
-                    const SizedBox(height: 3),
+                    // Product name
                     Text(
-                      store.toUpperCase(),
+                      name.isNotEmpty ? name : '—',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.orange,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.0,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                        height: 1.3,
                       ),
                     ),
-                  ],
 
-                  const SizedBox(height: 8),
+                    if (store.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        store.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.orange,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ],
 
-                  // Prices row
-                  Row(
-                    children: [
-                      if (currentPrice > 0) ...[
+                    const SizedBox(height: 8),
+
+                    // Prices row
+                    Row(
+                      children: [
+                        if (currentPrice > 0) ...[
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'product.priceAlert.currentPrice'.tr(),
+                                style: const TextStyle(
+                                  color: AppColors.gray,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                PriceUtils.formatPrice(currentPrice, currency),
+                                style: const TextStyle(
+                                  color: AppColors.gray,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 16),
+                        ],
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'product.priceAlert.currentPrice'.tr(),
+                              'product.priceAlert.targetPrice'.tr(),
                               style: const TextStyle(
                                 color: AppColors.gray,
                                 fontSize: 9.5,
@@ -261,106 +302,73 @@ class _AlertCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              PriceUtils.formatPrice(currentPrice, currency),
+                              alert.targetPrice == null
+                                  ? 'Any drop'
+                                  : PriceUtils.formatPrice(
+                                      targetPrice,
+                                      currency,
+                                    ),
                               style: const TextStyle(
-                                color: AppColors.gray,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
+                                color: AppColors.orange,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(width: 16),
                       ],
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'product.priceAlert.targetPrice'.tr(),
-                            style: const TextStyle(
-                              color: AppColors.gray,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            PriceUtils.formatPrice(targetPrice, currency),
-                            style: const TextStyle(
-                              color: AppColors.orange,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
 
-                  // Last checked timestamp
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.access_time_rounded,
-                        size: 10,
-                        color: AppColors.gray.withValues(alpha: 0.6),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _lastCheckedLabel(data['lastCheckedAt']),
-                        style: TextStyle(
-                          color: AppColors.gray.withValues(alpha: 0.7),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
+                    // Last checked timestamp
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.access_time_rounded,
+                          size: 10,
+                          color: AppColors.gray.withValues(alpha: 0.6),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Text(
+                          _lastCheckedLabel(alert.lastCheckedAt),
+                          style: TextStyle(
+                            color: AppColors.gray.withValues(alpha: 0.7),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Action column
+              Column(
+                children: [
+                  _ActionButton(
+                    icon: Icons.edit_rounded,
+                    color: AppColors.orange,
+                    onTap: () =>
+                        _showEditSheet(context, alertId, targetPrice, currency),
+                  ),
+                  const SizedBox(height: 4),
+                  // Delete button
+                  _ActionButton(
+                    icon: Icons.delete_rounded,
+                    color: AppColors.red,
+                    onTap: () => _confirmDelete(context, alertId),
                   ),
                 ],
               ),
-            ),
-
-            // Action column
-            Column(
-              children: [
-                // Active toggle
-                _SmallToggle(
-                  value: isActive && !isTriggered,
-                  onChanged: (val) => provider.setAlertActive(
-                    alertId: alertId,
-                    active: val,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                // Edit price button
-                _ActionButton(
-                  icon: Icons.edit_rounded,
-                  color: AppColors.orange,
-                  onTap: () => _showEditSheet(context, alertId, targetPrice, currency),
-                ),
-                const SizedBox(height: 4),
-                // Delete button
-                _ActionButton(
-                  icon: Icons.delete_rounded,
-                  color: AppColors.red,
-                  onTap: () => _confirmDelete(context, alertId),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  String _lastCheckedLabel(dynamic value) {
-    if (value == null) return 'alerts.neverChecked'.tr();
-    DateTime? dt;
-    if (value is Timestamp) {
-      dt = value.toDate();
-    } else if (value is String && value.isNotEmpty) {
-      dt = DateTime.tryParse(value);
-    }
+  String _lastCheckedLabel(DateTime? dt) {
     if (dt == null) return 'alerts.neverChecked'.tr();
     final diff = DateTime.now().difference(dt);
     final prefix = 'alerts.lastChecked'.tr();
@@ -408,10 +416,14 @@ class _AlertCard extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'auto.alerts_alerts_screen.eliminar_alerta'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+          ),
         ),
         content: Text(
-          'auto.alerts_alerts_screen.seguro_que_quieres_eliminar_esta_alert'.tr(),
+          'auto.alerts_alerts_screen.seguro_que_quieres_eliminar_esta_alert'
+              .tr(),
           style: const TextStyle(color: AppColors.gray),
         ),
         actions: [
@@ -479,7 +491,9 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
   void initState() {
     super.initState();
     _ctrl = TextEditingController(
-      text: widget.currentTarget > 0 ? widget.currentTarget.toStringAsFixed(2) : '',
+      text: widget.currentTarget > 0
+          ? widget.currentTarget.toStringAsFixed(2)
+          : '',
     );
   }
 
@@ -490,7 +504,11 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
   }
 
   Future<void> _submit() async {
-    final raw = _ctrl.text.replaceAll('€', '').replaceAll(r'$', '').replaceAll(',', '.').trim();
+    final raw = _ctrl.text
+        .replaceAll('€', '')
+        .replaceAll(r'$', '')
+        .replaceAll(',', '.')
+        .trim();
     final price = double.tryParse(raw);
     if (price == null || price <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -530,7 +548,9 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.card,
@@ -554,7 +574,11 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
             const SizedBox(height: 18),
             Row(
               children: [
-                const Icon(Icons.edit_rounded, color: AppColors.orange, size: 22),
+                const Icon(
+                  Icons.edit_rounded,
+                  color: AppColors.orange,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   'product.priceAlert.targetPrice'.tr(),
@@ -570,7 +594,9 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
             TextField(
               controller: _ctrl,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               style: const TextStyle(color: Colors.white, fontSize: 16),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
@@ -588,7 +614,10 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: AppColors.orange, width: 1.4),
+                  borderSide: const BorderSide(
+                    color: AppColors.orange,
+                    width: 1.4,
+                  ),
                 ),
               ),
             ),
@@ -600,7 +629,9 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
-                      side: BorderSide(color: AppColors.gray.withValues(alpha: 0.3)),
+                      side: BorderSide(
+                        color: AppColors.gray.withValues(alpha: 0.3),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -646,28 +677,6 @@ class _EditTargetSheetState extends State<_EditTargetSheet> {
 }
 
 // ─── Shared sub-widgets ───────────────────────────────────────────────────────
-
-class _SmallToggle extends StatelessWidget {
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _SmallToggle({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.scale(
-      scale: 0.72,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: AppColors.orange,
-        inactiveThumbColor: AppColors.gray,
-        inactiveTrackColor: AppColors.gray.withValues(alpha: 0.2),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-    );
-  }
-}
 
 class _ActionButton extends StatelessWidget {
   final IconData icon;

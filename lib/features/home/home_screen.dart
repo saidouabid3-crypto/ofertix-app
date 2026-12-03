@@ -108,6 +108,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             controller: searchController,
                             onTap: openSearch,
                             onSubmitted: (_) => openSearch(),
+                            onPhotoSearch: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.visualSearch,
+                            ),
                           ),
 
                           if (!provider.isLoading &&
@@ -482,11 +486,13 @@ class _CleanSearchBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onTap;
   final ValueChanged<String> onSubmitted;
+  final VoidCallback onPhotoSearch;
 
   const _CleanSearchBar({
     required this.controller,
     required this.onTap,
     required this.onSubmitted,
+    required this.onPhotoSearch,
   });
 
   @override
@@ -525,6 +531,11 @@ class _CleanSearchBar extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Search by photo',
+            onPressed: onPhotoSearch,
+            icon: Icon(Icons.photo_camera_rounded, color: AppColors.orange),
           ),
           GestureDetector(
             onTap: onTap,
