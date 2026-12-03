@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/user_profile_model.dart';
 import 'auth_service.dart';
+import 'profile_service.dart';
 
 class SocialProfileService {
   SocialProfileService._();
@@ -10,9 +11,6 @@ class SocialProfileService {
 
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final AuthService _auth = AuthService.instance;
-
-  CollectionReference<Map<String, dynamic>> get _users =>
-      _db.collection('users');
 
   CollectionReference<Map<String, dynamic>> get _follows =>
       _db.collection('user_follows');
@@ -25,14 +23,8 @@ class SocialProfileService {
 
   String? get currentUserId => _auth.currentUserId;
 
-  Future<UserProfileModel?> getProfileById(String uid) async {
-    if (uid.trim().isEmpty) return null;
-
-    final doc = await _users.doc(uid).get();
-
-    if (!doc.exists || doc.data() == null) return null;
-
-    return UserProfileModel.fromMap({...doc.data()!, 'uid': doc.id});
+  Future<UserProfileModel?> getProfileById(String uid) {
+    return ProfileService.instance.getPublicProfileById(uid);
   }
 
   Future<bool> isFollowing(String creatorId) async {
@@ -59,59 +51,8 @@ class SocialProfileService {
       throw Exception('No puedes seguir tu propio perfil.');
     }
 
-    final followId = _followDocId(followerId: followerId, creatorId: creatorId);
-
-    final followRef = _follows.doc(followId);
-    final creatorRef = _users.doc(creatorId);
-    final followerRef = _users.doc(followerId);
-
-    return _db.runTransaction<bool>((transaction) async {
-      final followSnap = await transaction.get(followRef);
-
-      if (followSnap.exists) {
-        transaction.delete(followRef);
-        transaction.set(creatorRef, {
-          'followers_count': FieldValue.increment(-1),
-          'updated_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-        transaction.set(followerRef, {
-          'following_count': FieldValue.increment(-1),
-          'updated_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-
-        return false;
-      }
-
-      transaction.set(followRef, {
-        'id': followId,
-        'follower_id': followerId,
-        'creator_id': creatorId,
-        'created_at': FieldValue.serverTimestamp(),
-      });
-
-      transaction.set(creatorRef, {
-        'followers_count': FieldValue.increment(1),
-        'updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      transaction.set(followerRef, {
-        'following_count': FieldValue.increment(1),
-        'updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      return true;
-    });
-  }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> creatorReelsStream(
-    String creatorId,
-  ) {
-    return _db
-        .collection('smart_reels')
-        .where('creator_id', isEqualTo: creatorId)
-        .orderBy('created_at', descending: true)
-        .limit(60)
-        .snapshots();
+    final already = await isFollowing(creatorId);
+    return ProfileService.instance.setFollowing(creatorId, follow: !already);
   }
 
   Future<String> openConversation({
@@ -129,10 +70,17 @@ class SocialProfileService {
       throw Exception('Este reel es tuyo.');
     }
 
+    final cleanReelId = reelId.trim();
+    if (cleanReelId.isEmpty || cleanReelId.length > 200) {
+      throw Exception('Este reel no se puede usar para el chat.');
+    }
+    final title = reelTitle.trim().length > 200
+        ? reelTitle.trim().substring(0, 200)
+        : reelTitle.trim();
     final conversationId = _conversationDocId(
       buyerId: buyerId,
       creatorId: creatorId,
-      reelId: reelId,
+      reelId: cleanReelId,
     );
 
     final ref = _conversations.doc(conversationId);
@@ -143,8 +91,8 @@ class SocialProfileService {
         'id': conversationId,
         'buyer_id': buyerId,
         'creator_id': creatorId,
-        'reel_id': reelId,
-        'reel_title': reelTitle,
+        'reel_id': cleanReelId,
+        'reel_title': title,
         'last_message': '',
         'last_message_at': FieldValue.serverTimestamp(),
         'created_at': FieldValue.serverTimestamp(),
@@ -167,9 +115,12 @@ class SocialProfileService {
       throw Exception('Debes iniciar sesión para enviar mensajes.');
     }
 
-    final cleanText = text.trim();
+    final cleanText = text.trim().length > 2000
+        ? text.trim().substring(0, 2000)
+        : text.trim();
 
     if (cleanText.isEmpty) return;
+    if (receiverId.trim().isEmpty || receiverId.trim() == senderId) return;
 
     final messageRef = _messages.doc();
 
@@ -178,18 +129,18 @@ class SocialProfileService {
         'id': messageRef.id,
         'conversation_id': conversationId,
         'sender_id': senderId,
-        'receiver_id': receiverId,
+        'receiver_id': receiverId.trim(),
         'text': cleanText,
         'type': 'text',
         'read': false,
         'created_at': FieldValue.serverTimestamp(),
       });
 
-      transaction.set(_conversations.doc(conversationId), {
+      transaction.update(_conversations.doc(conversationId), {
         'last_message': cleanText,
         'last_message_at': FieldValue.serverTimestamp(),
         'updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      });
     });
   }
 

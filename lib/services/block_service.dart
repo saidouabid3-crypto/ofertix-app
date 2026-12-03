@@ -51,6 +51,25 @@ class BlockService {
     return Set<String>.from(_ids);
   }
 
+  Future<void> refresh() async {
+    _loaded = false;
+    _ids.clear();
+    await _load();
+  }
+
+  Future<void> unblock(String userId) async {
+    final id = userId.trim();
+    if (id.isEmpty) return;
+    await _auth.ensureIdToken();
+    await _api.delete(
+      '${ApiEndpoints.moderationBlocks}/${Uri.encodeComponent(id)}',
+      authorized: true,
+    );
+    _ids.remove(id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_key, _ids.toList());
+  }
+
   Future<void> block(String userId, {String reason = ''}) async {
     final id = userId.trim();
     if (id.isEmpty) return;

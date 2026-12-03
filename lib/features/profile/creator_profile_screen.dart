@@ -174,7 +174,10 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen>
     }
 
     try {
-      final isFollowing = await _profileService.followProfile(widget.creatorId);
+      final isFollowing = await _profileService.setFollowing(
+        widget.creatorId,
+        follow: !following,
+      );
       if (!mounted) return;
       setState(() => following = isFollowing);
     } catch (_) {

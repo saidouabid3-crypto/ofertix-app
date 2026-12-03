@@ -196,6 +196,12 @@ class ApiEndpoints {
   static const String profileAvatar = '/profiles/me/avatar';
   static const String profiles = '/profiles';
   static String profileReviews(String uid) => '/profiles/$uid/reviews';
+  static String profileReels(String uid) => '/profiles/$uid/reels';
+  static String profileSellItems(String uid) => '/profiles/$uid/sell-items';
+  static String profileFollow(String uid) => '/profiles/$uid/follow';
+  static const String adsBanners = '/ads/banners';
+  static const String adminAds = '/admin/ads';
+  static String adminAd(String id) => '/admin/ads/${Uri.encodeComponent(id)}';
   static const String adminDashboard = '/admin/dashboard';
   static const String setupPublic = '/setup/public';
   static const String setupAdmin = '/setup/admin';

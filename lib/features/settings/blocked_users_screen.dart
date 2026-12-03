@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../services/auth_service.dart';
+import '../../services/block_service.dart';
+
+/// People the signed-in user has blocked. Unblock calls
+/// `DELETE /api/moderation/blocks/{userId}`.
+class BlockedUsersScreen extends StatefulWidget {
+  const BlockedUsersScreen({super.key});
+
+  @override
+  State<BlockedUsersScreen> createState() => _BlockedUsersScreenState();
+}
+
+class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
+  bool _loading = true;
+  String? _error;
+  List<String> _ids = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await BlockService.instance.refresh();
+      final ids = await BlockService.instance.blockedIds();
+      if (!mounted) return;
+      setState(() {
+        _ids = ids.toList()..sort();
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = error.toString();
+      });
+    }
+  }
+
+  Future<void> _unblock(String userId) async {
+    try {
+      await BlockService.instance.unblock(userId);
+      if (!mounted) return;
+      setState(() => _ids.remove(userId));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = AuthService.instance.currentUserId != null;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.card,
+        title: const Text(
+          'Blocked users',
+          style: TextStyle(color: Colors.white),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: _body(signedIn),
+    );
+  }
+
+  Widget _body(bool signedIn) {
+    if (!signedIn) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Sign in to manage blocked people.',
+            style: TextStyle(color: AppColors.gray),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.orange),
+      );
+    }
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 12),
+              TextButton(onPressed: _load, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_ids.isEmpty) {
+      return const Center(
+        child: Text(
+          'You have not blocked anyone.',
+          style: TextStyle(color: AppColors.gray),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: _ids.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final id = _ids[index];
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.block_rounded, color: AppColors.gray),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(id, style: const TextStyle(color: Colors.white)),
+              ),
+              TextButton(
+                onPressed: () => _unblock(id),
+                child: const Text('Unblock'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

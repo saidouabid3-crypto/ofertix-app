@@ -66,5 +66,11 @@ These match `ofertix-api` branch `cursor/launch-readiness-3a81`:
 | Offer click | `POST /events/offer-click` — open `affiliateUrl` when it is present |
 | Cashback | `GET /api/cashback` — 503 means not available |
 | Admin review | `GET /admin/review?queue=coupons\|stores\|user-deals`, `POST /admin/review/{queue}/{id}` `{action}` |
+| Banners | `GET /ads/banners?placement=&country=&limit=` |
+| Admin banners | `GET/POST /admin/ads`, `PATCH/DELETE /admin/ads/{id}` |
+| Follow | `POST /profiles/{uid}/follow`, `DELETE /profiles/{uid}/follow` |
+| Seller reels and listings | `GET /profiles/{uid}/reels`, `GET /profiles/{uid}/sell-items` |
+| Avatar | `POST /profiles/me/avatar` |
+| Unblock | `DELETE /api/moderation/blocks/{userId}` |
 
 A 503 from premium, mystery box, or cashback is shown as not available. The phone does not invent a cashback balance. Premium stays hidden until `IAP_PREMIUM_PRODUCT_ID` is set and the API has the store credentials.

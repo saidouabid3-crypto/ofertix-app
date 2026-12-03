@@ -13,6 +13,7 @@ import '../../providers/theme_provider.dart';
 import '../cashback/cashback_screen.dart';
 import '../admin/admin_command_center_screen.dart';
 import '../../services/profile_service.dart';
+import 'blocked_users_screen.dart';
 import 'settings_provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -138,25 +139,25 @@ class SettingsScreen extends StatelessWidget {
                   ),
 
                 if (StoreFlags.includeAdmin)
-                FutureBuilder<bool>(
-                  future: ProfileService.instance.isCurrentUserAdmin(),
-                  builder: (context, snap) {
-                    if (snap.data != true) return const SizedBox.shrink();
-                    return _ActionTile(
-                      title: 'admin.commandCenter'.tr(),
-                      subtitle: 'admin.commandCenterSubtitle'.tr(),
-                      icon: Icons.admin_panel_settings_rounded,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AdminCommandCenterScreen(),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                  FutureBuilder<bool>(
+                    future: ProfileService.instance.isCurrentUserAdmin(),
+                    builder: (context, snap) {
+                      if (snap.data != true) return const SizedBox.shrink();
+                      return _ActionTile(
+                        title: 'admin.commandCenter'.tr(),
+                        subtitle: 'admin.commandCenterSubtitle'.tr(),
+                        icon: Icons.admin_panel_settings_rounded,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminCommandCenterScreen(),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
 
                 _ActionTile(
                   title: 'Privacy Policy',
@@ -180,6 +181,19 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.groups_rounded,
                   onTap: () =>
                       Navigator.pushNamed(context, AppRoutes.communityRules),
+                ),
+                _ActionTile(
+                  title: 'Blocked users',
+                  subtitle: 'Unblock someone you hid',
+                  icon: Icons.block_rounded,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BlockedUsersScreen(),
+                      ),
+                    );
+                  },
                 ),
 
                 _ActionTile(

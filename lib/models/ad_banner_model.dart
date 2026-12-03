@@ -32,8 +32,10 @@ class AdBannerModel {
   factory AdBannerModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
-    final data = doc.data() ?? <String, dynamic>{};
+    return AdBannerModel.fromMap(doc.data() ?? <String, dynamic>{}, id: doc.id);
+  }
 
+  factory AdBannerModel.fromMap(Map<String, dynamic> data, {String? id}) {
     int? asInt(dynamic value) {
       if (value == null) return null;
       if (value is int) return value;
@@ -41,15 +43,19 @@ class AdBannerModel {
     }
 
     return AdBannerModel(
-      id: doc.id,
+      id: id ?? (data['id'] ?? '').toString(),
       title: (data['title'] ?? data['name'] ?? '').toString(),
       description: (data['description'] ?? '').toString(),
-      trackingLink: (data['trackingLink'] ?? data['landingPage'] ?? '')
-          .toString(),
+      trackingLink:
+          (data['trackingLink'] ??
+                  data['trackingUrl'] ??
+                  data['landingPage'] ??
+                  '')
+              .toString(),
       landingPage: data['landingPage']?.toString(),
       creativeName: data['creativeName']?.toString(),
       placement: (data['placement'] ?? 'home_top').toString(),
-      isActive: data['isActive'] == true,
+      isActive: data['isActive'] != false,
       width: asInt(data['width']),
       height: asInt(data['height']),
       priority: asInt(data['priority']) ?? 0,

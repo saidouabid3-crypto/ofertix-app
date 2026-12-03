@@ -1,142 +1,169 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
+import '../core/config/api_endpoints.dart';
 import '../models/ofertix_ad_model.dart';
+import 'api_service.dart';
+import 'auth_service.dart';
 import 'profile_service.dart';
 
+/// Banner admin and the public banner feed.
+///
+/// Display uses `GET /ads/banners`. Edits use `/admin/ads`. Neither path
+/// reads or writes the Firestore `ads` collection.
 class AdminAdsService {
   AdminAdsService._();
 
   static final AdminAdsService instance = AdminAdsService._();
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final ApiService _api = ApiService.instance;
+  final AuthService _auth = AuthService.instance;
   final ProfileService _profileService = ProfileService.instance;
-
-  CollectionReference<Map<String, dynamic>> get _ads =>
-      _firestore.collection('ads');
+  final StreamController<int> _refresh = StreamController<int>.broadcast();
+  int _generation = 0;
 
   Stream<List<OfertixAdModel>> watchAds({OfertixAdPlacement? placement}) {
-    Query<Map<String, dynamic>> query = _ads;
-
-    if (placement != null) {
-      query = query.where(
-        'placement',
-        isEqualTo: OfertixAdModel.placementKey(placement),
-      );
-    }
-
-    // No orderBy here on purpose: it avoids Firebase composite-index errors.
-    return query.snapshots().map((snapshot) {
-      final ads = snapshot.docs.map(OfertixAdModel.fromDoc).toList();
-      ads.sort(_sortAds);
-      return ads;
-    });
+    return _watch(() => _listAdmin(placement: placement));
   }
 
   Stream<List<OfertixAdModel>> watchLiveAds({
     required OfertixAdPlacement placement,
     String countryCode = 'es',
   }) {
-    final placementKey = OfertixAdModel.placementKey(placement);
-    final normalizedCountry = countryCode.trim().toLowerCase();
-
-    return _ads
-        .where('placement', isEqualTo: placementKey)
-        .where('isActive', isEqualTo: true)
-        .snapshots()
-        .map((snapshot) {
-          final ads = snapshot.docs.map(OfertixAdModel.fromDoc).where((ad) {
-            final adCountry = ad.countryCode.trim().toLowerCase();
-            final countryMatches =
-                adCountry == 'global' ||
-                normalizedCountry.isEmpty ||
-                adCountry == normalizedCountry;
-            return ad.isLiveNow && countryMatches;
-          }).toList();
-          ads.sort(_sortAds);
-          return ads.take(20).toList();
-        });
+    return _watch(
+      () => _listPublic(placement: placement, countryCode: countryCode),
+    );
   }
 
   Future<void> createAd(OfertixAdModel ad) async {
     await _assertAdmin();
     _validate(ad);
-    await _ads.add(ad.toFirestore(creating: true));
+    await _auth.ensureIdToken();
+    await _api.post(
+      ApiEndpoints.adminAds,
+      authorized: true,
+      body: ad.toApiBody(creating: true),
+    );
+    _notify();
   }
 
   Future<void> updateAd(OfertixAdModel ad) async {
     await _assertAdmin();
     if (ad.id.trim().isEmpty) throw Exception('Ad id is required.');
     _validate(ad);
-
-    final data = ad.toFirestore(creating: false);
-    data.addAll(ad.clearDateFieldsPatch());
-
-    await _ads.doc(ad.id).set(data, SetOptions(merge: true));
+    await _auth.ensureIdToken();
+    await _api.patch(
+      ApiEndpoints.adminAd(ad.id.trim()),
+      authorized: true,
+      body: ad.toApiBody(creating: false),
+    );
+    _notify();
   }
 
   Future<void> setActive(String adId, bool active) async {
     await _assertAdmin();
-    await _ads.doc(adId).set({
-      'isActive': active,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    await _auth.ensureIdToken();
+    await _api.patch(
+      ApiEndpoints.adminAd(adId.trim()),
+      authorized: true,
+      body: {'isActive': active},
+    );
+    _notify();
   }
 
   Future<void> deleteAd(String adId) async {
     await _assertAdmin();
-
     final cleanId = adId.trim();
-    if (cleanId.isEmpty) {
-      throw Exception('Ad id is required.');
-    }
-
-    await _ads.doc(cleanId).delete();
+    if (cleanId.isEmpty) throw Exception('Ad id is required.');
+    await _auth.ensureIdToken();
+    await _api.delete(ApiEndpoints.adminAd(cleanId), authorized: true);
+    _notify();
   }
 
   Future<void> deleteAds(List<String> adIds) async {
-    await _assertAdmin();
-
     final cleanIds = adIds
         .map((id) => id.trim())
         .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-
-    if (cleanIds.isEmpty) return;
-
-    final batch = _firestore.batch();
-
+        .toSet();
     for (final id in cleanIds) {
-      batch.delete(_ads.doc(id));
+      await deleteAd(id);
     }
-
-    await batch.commit();
   }
 
   Future<void> registerImpression(String adId) async {
     if (adId.trim().isEmpty) return;
     try {
-      await _ads.doc(adId).set({
-        'impressions': FieldValue.increment(1),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    } catch (_) {
-      // Never break the user app because analytics counters failed.
-    }
+      await _api.post(ApiEndpoints.adsImpression, body: {'slot': adId.trim()});
+    } catch (_) {}
   }
 
   Future<void> registerClick(String adId) async {
     if (adId.trim().isEmpty) return;
     try {
-      await _ads.doc(adId).set({
-        'clicks': FieldValue.increment(1),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      await _api.post(ApiEndpoints.adsClick, body: {'slot': adId.trim()});
+    } catch (_) {}
+  }
+
+  Future<List<OfertixAdModel>> _listAdmin({
+    OfertixAdPlacement? placement,
+  }) async {
+    await _auth.ensureIdToken();
+    final response = await _api.get(
+      ApiEndpoints.adminAds,
+      authorized: true,
+      queryParameters: {
+        if (placement != null)
+          'placement': OfertixAdModel.placementKey(placement),
+        'limit': 100,
+      },
+    );
+    return OfertixAdModel.listFromResponse(response);
+  }
+
+  Future<List<OfertixAdModel>> _listPublic({
+    required OfertixAdPlacement placement,
+    required String countryCode,
+  }) async {
+    try {
+      final response = await _api.get(
+        ApiEndpoints.adsBanners,
+        queryParameters: {
+          'placement': OfertixAdModel.placementKey(placement),
+          if (countryCode.trim().isNotEmpty) 'country': countryCode.trim(),
+          'limit': 20,
+        },
+      );
+      return OfertixAdModel.listFromResponse(response);
     } catch (_) {
-      // Never break the user app because analytics counters failed.
+      return const [];
     }
+  }
+
+  Stream<List<OfertixAdModel>> _watch(
+    Future<List<OfertixAdModel>> Function() load,
+  ) {
+    late final StreamController<List<OfertixAdModel>> controller;
+    StreamSubscription<int>? subscription;
+    controller = StreamController<List<OfertixAdModel>>(
+      onListen: () async {
+        Future<void> emit() async {
+          try {
+            final items = await load();
+            if (!controller.isClosed) controller.add(items);
+          } catch (error, stack) {
+            if (!controller.isClosed) controller.addError(error, stack);
+          }
+        }
+
+        await emit();
+        subscription = _refresh.stream.listen((_) => emit());
+      },
+      onCancel: () => subscription?.cancel(),
+    );
+    return controller.stream;
+  }
+
+  void _notify() {
+    if (!_refresh.isClosed) _refresh.add(++_generation);
   }
 
   Future<void> _assertAdmin() async {
@@ -165,10 +192,4 @@ class AdminAdsService {
       throw Exception('End date must be after start date.');
     }
   }
-}
-
-int _sortAds(OfertixAdModel a, OfertixAdModel b) {
-  final byPriority = b.priority.compareTo(a.priority);
-  if (byPriority != 0) return byPriority;
-  return b.updatedAt.compareTo(a.updatedAt);
 }
