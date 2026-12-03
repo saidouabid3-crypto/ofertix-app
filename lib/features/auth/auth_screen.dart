@@ -33,8 +33,8 @@ class AuthScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: ui.text,
                                 fontSize: 28,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.8,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
                               ),
                             ),
                           ),
@@ -44,26 +44,20 @@ class AuthScreen extends StatelessWidget {
                       Spacer(),
 
                       Container(
-                        width: 132,
-                        height: 132,
-                        padding: EdgeInsets.all(22),
+                        width: 72,
+                        height: 72,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(38),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.28),
-                              blurRadius: 36,
-                              offset: Offset(0, 18),
-                            ),
-                          ],
+                          color: AppColors.brand,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          errorBuilder: (_, __, ___) => Icon(
-                            Icons.local_offer_rounded,
+                        child: const Text(
+                          'O',
+                          style: TextStyle(
                             color: Colors.white,
-                            size: 62,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            height: 1,
                           ),
                         ),
                       ),
@@ -175,18 +169,12 @@ class _AuthUi {
 
     return _AuthUi(
       isDark: isDark,
-      background: isDark ? AppColors.background : Color(0xFFF7FAFC),
-      card: isDark ? AppColors.card : Colors.white,
-      text: isDark ? AppColors.white : Color(0xFF071318),
-      muted: isDark ? AppColors.gray : Color(0xFF667085),
-      border: isDark ? Colors.white10 : Color(0xFFE3EDF0),
-      gradient: isDark
-          ? AppColors.darkGradient
-          : LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFFFFF), Color(0xFFF7FAFC), Color(0xFFEFF8F5)],
-            ),
+      background: AppThemeColors.background(context),
+      card: AppThemeColors.surface(context),
+      text: AppThemeColors.text(context),
+      muted: AppThemeColors.muted(context),
+      border: AppThemeColors.border(context),
+      gradient: AppThemeColors.pageGradient(context),
     );
   }
 }
@@ -201,7 +189,7 @@ class _BackButton extends StatelessWidget {
     return Container(
       width: 44,
       height: 44,
-      margin: EdgeInsets.only(right: 10),
+      margin: const EdgeInsetsDirectional.only(end: 10),
       decoration: BoxDecoration(
         color: ui.card,
         borderRadius: BorderRadius.circular(16),
@@ -209,7 +197,7 @@ class _BackButton extends StatelessWidget {
       ),
       child: IconButton(
         onPressed: () => Navigator.pop(context),
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: ui.text, size: 18),
+        icon: Icon(Icons.arrow_back_rounded, color: ui.text, size: 20),
       ),
     );
   }

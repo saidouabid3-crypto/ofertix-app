@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/security/safe_url_launcher.dart';
 import '../../services/block_service.dart';
 import 'package:video_player/video_player.dart';
@@ -639,10 +640,10 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
               child: Row(
                 children: [
                   Text(
-                    'auto.smart_reels_smart_reels_screen.ofertix_reels'.tr(),
+                    'common.feed'.tr(),
                     style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 17,
                       letterSpacing: -0.3,
                       shadows: [Shadow(color: Colors.black54, blurRadius: 10)],
@@ -2384,8 +2385,8 @@ class _EmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
                 ),
               ),
               SizedBox(height: 8),
@@ -2406,8 +2407,8 @@ class _EmptyState extends StatelessWidget {
                   'auto.smart_reels_smart_reels_screen.anadir_reel'.tr(),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
+                  backgroundColor: AppColors.brand,
+                  foregroundColor: Colors.white,
                 ),
               ),
               TextButton(
@@ -2447,8 +2448,8 @@ class _ErrorState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
                 ),
               ),
               SizedBox(height: 18),
@@ -2459,8 +2460,8 @@ class _ErrorState extends StatelessWidget {
                   'auto.smart_reels_smart_reels_screen.reintentar'.tr(),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
+                  backgroundColor: AppColors.brand,
+                  foregroundColor: Colors.white,
                 ),
               ),
             ],

@@ -12,10 +12,13 @@ class LoadingWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(color: AppColors.orange),
+          const CircularProgressIndicator(),
           if (message != null) ...[
             const SizedBox(height: 16),
-            Text(message!, style: const TextStyle(color: AppColors.gray)),
+            Text(
+              message!,
+              style: TextStyle(color: AppThemeColors.muted(context)),
+            ),
           ],
         ],
       ),

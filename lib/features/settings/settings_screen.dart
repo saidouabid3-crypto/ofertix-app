@@ -42,20 +42,20 @@ class SettingsScreen extends StatelessWidget {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               foregroundColor: text,
-              title: const Text('Settings'),
+              title: Text('settings.screenTitle'.tr()),
             ),
             body: ListView(
               padding: const EdgeInsets.all(20),
               children: [
                 _HeaderCard(
-                  title: 'Ofertix Settings',
-                  subtitle: 'Control your shopping experience',
+                  title: 'settings.headerTitle'.tr(),
+                  subtitle: 'settings.headerSubtitle'.tr(),
                   icon: Icons.settings_rounded,
                 ),
 
                 const SizedBox(height: 28),
 
-                const _SectionTitle('Language'),
+                _SectionTitle('settings.language'.tr()),
 
                 ...AppLanguages.supported.map((lang) {
                   final selected = provider.language == lang['code'];
@@ -77,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
 
                 const SizedBox(height: 28),
 
-                const _SectionTitle('Country'),
+                _SectionTitle('settings.country'.tr()),
 
                 ...AppCountries.supported.map((country) {
                   final selected = provider.country == country['code'];
@@ -98,11 +98,11 @@ class SettingsScreen extends StatelessWidget {
 
                 const SizedBox(height: 28),
 
-                const _SectionTitle('Preferences'),
+                _SectionTitle('settings.preferences'.tr()),
 
                 _SwitchTile(
-                  title: 'Dark Mode',
-                  subtitle: 'Use premium dark theme',
+                  title: 'settings.darkMode'.tr(),
+                  subtitle: 'settings.darkModeSubtitle'.tr(),
                   value: isDark,
                   icon: Icons.dark_mode_rounded,
                   onChanged: (value) async {
@@ -112,8 +112,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
 
                 _SwitchTile(
-                  title: 'Notifications',
-                  subtitle: 'Deals, price drops and AI alerts',
+                  title: 'settings.notifications'.tr(),
+                  subtitle: 'settings.notificationsSubtitle'.tr(),
                   value: provider.notificationsEnabled,
                   icon: Icons.notifications_active_rounded,
                   onChanged: provider.changeNotifications,
@@ -121,12 +121,12 @@ class SettingsScreen extends StatelessWidget {
 
                 const SizedBox(height: 28),
 
-                const _SectionTitle('Business'),
+                _SectionTitle('settings.business'.tr()),
 
                 if (StoreFlags.showExperimental)
                   _ActionTile(
-                    title: 'Cashback Wallet',
-                    subtitle: 'Check your cashback balance',
+                    title: 'settings.cashback'.tr(),
+                    subtitle: 'settings.cashbackSubtitle'.tr(),
                     icon: Icons.savings_rounded,
                     onTap: () {
                       Navigator.push(
@@ -160,31 +160,31 @@ class SettingsScreen extends StatelessWidget {
                   ),
 
                 _ActionTile(
-                  title: 'Privacy Policy',
+                  title: 'settings.privacy'.tr(),
                   subtitle: Environment.privacyPolicyUrl.isEmpty
-                      ? 'Draft included in the app'
-                      : 'Opens the hosted policy',
+                      ? 'settings.privacyDraft'.tr()
+                      : 'settings.privacyHosted'.tr(),
                   icon: Icons.privacy_tip_rounded,
                   onTap: () => Navigator.pushNamed(context, AppRoutes.privacy),
                 ),
                 _ActionTile(
-                  title: 'Terms of Use',
+                  title: 'settings.terms'.tr(),
                   subtitle: Environment.termsUrl.isEmpty
-                      ? 'Draft included in the app'
-                      : 'Opens the hosted terms',
+                      ? 'settings.termsDraft'.tr()
+                      : 'settings.termsHosted'.tr(),
                   icon: Icons.gavel_rounded,
                   onTap: () => Navigator.pushNamed(context, AppRoutes.terms),
                 ),
                 _ActionTile(
-                  title: 'Community rules',
-                  subtitle: 'What you can post',
+                  title: 'settings.community'.tr(),
+                  subtitle: 'settings.communitySubtitle'.tr(),
                   icon: Icons.groups_rounded,
                   onTap: () =>
                       Navigator.pushNamed(context, AppRoutes.communityRules),
                 ),
                 _ActionTile(
-                  title: 'Blocked users',
-                  subtitle: 'Unblock someone you hid',
+                  title: 'settings.blocked'.tr(),
+                  subtitle: 'settings.blockedSubtitle'.tr(),
                   icon: Icons.block_rounded,
                   onTap: () {
                     Navigator.push(
@@ -197,8 +197,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
 
                 _ActionTile(
-                  title: 'About Ofertix',
-                  subtitle: 'Version and support',
+                  title: 'settings.about'.tr(),
+                  subtitle: 'settings.aboutSubtitle'.tr(),
                   icon: Icons.info_rounded,
                   onTap: () => Navigator.pushNamed(context, AppRoutes.about),
                 ),
@@ -229,21 +229,13 @@ class _HeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.orange, Color(0xFF7C3AED)],
-        ),
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.orange.withValues(alpha: 0.25),
-            blurRadius: 40,
-            offset: const Offset(0, 18),
-          ),
-        ],
+        color: AppThemeColors.surface(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppThemeColors.border(context)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white, size: 52),
+          Icon(icon, color: AppColors.brand, size: 28),
           const SizedBox(width: 18),
           Expanded(
             child: Column(
@@ -251,16 +243,20 @@ class _HeaderCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
+                  style: TextStyle(
+                    color: AppThemeColors.text(context),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: Colors.white70, height: 1.4),
+                  style: TextStyle(
+                    color: AppThemeColors.muted(context),
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -285,8 +281,8 @@ class _SectionTitle extends StatelessWidget {
         title,
         style: TextStyle(
           color: text,
-          fontSize: 25,
-          fontWeight: FontWeight.w900,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -310,42 +306,32 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = selected
-        ? AppColors.orange
-        : AppThemeColors.surface(context);
-    final titleColor = selected ? Colors.white : AppThemeColors.text(context);
-    final subtitleColor = selected
-        ? Colors.white70
-        : AppThemeColors.muted(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
+    final surface = AppThemeColors.surface(context);
+    final titleColor = AppThemeColors.text(context);
+    final subtitleColor = AppThemeColors.muted(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
         color: surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: selected ? AppColors.orange : AppThemeColors.border(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected ? AppColors.brand : AppThemeColors.border(context),
+          ),
         ),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: ListTile(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
         onTap: onTap,
-        leading: Icon(icon, color: selected ? Colors.white : AppColors.orange),
+        leading: Icon(icon, color: selected ? AppColors.brand : AppThemeColors.muted(context)),
         title: Text(
           title,
-          style: TextStyle(color: titleColor, fontWeight: FontWeight.w900),
+          style: TextStyle(color: titleColor, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(subtitle, style: TextStyle(color: subtitleColor)),
         trailing: selected
-            ? const Icon(Icons.check_circle, color: Colors.white)
+            ? const Icon(Icons.check_circle, color: AppColors.brand)
             : null,
+      ),
       ),
     );
   }
@@ -368,25 +354,18 @@ class _SwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final text = AppThemeColors.text(context);
     final muted = AppThemeColors.muted(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
         color: AppThemeColors.surface(context),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppThemeColors.border(context)),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: SwitchListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppThemeColors.border(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
         value: value,
         activeThumbColor: AppColors.orange,
         onChanged: onChanged,
@@ -396,6 +375,7 @@ class _SwitchTile extends StatelessWidget {
           style: TextStyle(color: text, fontWeight: FontWeight.w900),
         ),
         subtitle: Text(subtitle, style: TextStyle(color: muted)),
+      ),
       ),
     );
   }
@@ -416,25 +396,18 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final text = AppThemeColors.text(context);
     final muted = AppThemeColors.muted(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
         color: AppThemeColors.surface(context),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppThemeColors.border(context)),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: ListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppThemeColors.border(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
         onTap: onTap,
         leading: Icon(icon, color: AppColors.orange),
         title: Text(
@@ -444,8 +417,9 @@ class _ActionTile extends StatelessWidget {
         subtitle: Text(subtitle, style: TextStyle(color: muted)),
         trailing: Icon(
           Icons.chevron_right,
-          color: isDark ? Colors.white54 : AppColors.lightGray,
+          color: AppThemeColors.muted(context),
         ),
+      ),
       ),
     );
   }

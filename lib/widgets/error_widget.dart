@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
@@ -15,16 +16,19 @@ class AppErrorWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 56),
+            Icon(Icons.error_outline, color: AppColors.danger, size: 40),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.gray),
+              style: TextStyle(
+                color: AppThemeColors.text(context),
+                fontWeight: FontWeight.w600,
+              ),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 20),
-              ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+              OutlinedButton(onPressed: onRetry, child: Text('common.retry'.tr())),
             ],
           ],
         ),

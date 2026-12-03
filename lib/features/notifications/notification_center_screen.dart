@@ -28,9 +28,9 @@ class _NotificationView extends StatelessWidget {
     final unread = provider.unreadCount;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppThemeColors.background(context),
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppThemeColors.background(context),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
@@ -242,8 +242,8 @@ class _NotificationCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       n.body,
-                      style: const TextStyle(
-                        color: AppColors.gray,
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
                         fontSize: 13,
                         height: 1.4,
                       ),
@@ -336,7 +336,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: AppColors.gray, size: 64),
+            Icon(icon, color: AppThemeColors.muted(context), size: 64),
             const SizedBox(height: 20),
             Text(
               title,
@@ -351,8 +351,8 @@ class _EmptyState extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 message,
-                style: const TextStyle(
-                  color: AppColors.gray,
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
                   fontSize: 14,
                   height: 1.5,
                 ),
@@ -380,9 +380,9 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: AppColors.gray,
+              color: AppThemeColors.muted(context),
               size: 48,
             ),
             const SizedBox(height: 16),
@@ -398,7 +398,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               message,
-              style: const TextStyle(color: AppColors.gray, fontSize: 12),
+              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
