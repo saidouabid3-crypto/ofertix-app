@@ -1476,5 +1476,12 @@
   "home.feedStale": "تعذر التحديث. نعرض آخر العروض التي تم تحميلها.",
   "home.retry": "إعادة المحاولة",
   "community.submittedForReview": "تم الإرسال. يظهر هنا بعد الموافقة.",
-  "community.approvedOnly": "تُعرض فقط عروض المجتمع الموافق عليها."
+  "community.approvedOnly": "تُعرض فقط عروض المجتمع الموافق عليها.",
+  "home.offlineCache": "لا يوجد اتصال. نعرض آخر العروض المحفوظة على هذا الهاتف.",
+  "launch.deleteAccount": "حذف الحساب",
+  "launch.forgotPassword": "هل نسيت كلمة المرور؟",
+  "launch.resetPassword": "إعادة تعيين كلمة المرور",
+  "launch.communityRules": "قواعد المجتمع",
+  "launch.privacy": "سياسة الخصوصية",
+  "launch.terms": "شروط الاستخدام"
 }

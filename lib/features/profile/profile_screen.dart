@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/api_config.dart';
+import '../../core/config/store_flags.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../services/profile_service.dart';
@@ -36,10 +37,12 @@ class ProfileScreen extends StatelessWidget {
             );
           }
 
-          final user     = provider.user;
-          final profile  = provider.profile;
-          final isDark   = Theme.of(context).brightness == Brightness.dark;
-          final bg       = isDark ? const Color(0xFF050D11) : AppColors.lightBackground;
+          final user = provider.user;
+          final profile = provider.profile;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final bg = isDark
+              ? const Color(0xFF050D11)
+              : AppColors.lightBackground;
           final textColor = isDark ? AppColors.text : AppColors.lightText;
 
           final displayName = profile?.displayName.trim().isNotEmpty == true
@@ -49,7 +52,8 @@ class ProfileScreen extends StatelessWidget {
               : 'profile.guestUser'.tr();
 
           final locationParts = [
-            if (profile?.city.trim().isNotEmpty == true) profile!.city.trim().toUpperCase(),
+            if (profile?.city.trim().isNotEmpty == true)
+              profile!.city.trim().toUpperCase(),
             (profile?.country ?? provider.country).trim().toUpperCase(),
           ].where((s) => s.isNotEmpty).toList();
 
@@ -57,12 +61,15 @@ class ProfileScreen extends StatelessWidget {
               ? locationParts.join(' · ')
               : 'GLOBAL';
 
-          final currencyLabel = (profile?.currency ?? provider.currency).trim().toUpperCase();
-          final pillLabel     = '$locationLabel · $currencyLabel';
+          final currencyLabel = (profile?.currency ?? provider.currency)
+              .trim()
+              .toUpperCase();
+          final pillLabel = '$locationLabel · $currencyLabel';
 
-          final isVerified = profile?.isVerified == true || profile?.sellerVerified == true;
-          final rating     = profile?.ratingAverage ?? 0.0;
-          final hasRating  = (profile?.ratingCount ?? 0) > 0;
+          final isVerified =
+              profile?.isVerified == true || profile?.sellerVerified == true;
+          final rating = profile?.ratingAverage ?? 0.0;
+          final hasRating = (profile?.ratingCount ?? 0) > 0;
 
           return Scaffold(
             backgroundColor: bg,
@@ -80,7 +87,11 @@ class ProfileScreen extends StatelessWidget {
               ),
               actions: [
                 IconButton(
-                  icon: Icon(Icons.settings_rounded, color: textColor, size: 22),
+                  icon: Icon(
+                    Icons.settings_rounded,
+                    color: textColor,
+                    size: 22,
+                  ),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const SettingsScreen()),
@@ -91,22 +102,25 @@ class ProfileScreen extends StatelessWidget {
             ),
             body: ListView(
               padding: EdgeInsets.fromLTRB(
-                16, 12, 16, MediaQuery.of(context).padding.bottom + 40,
+                16,
+                12,
+                16,
+                MediaQuery.of(context).padding.bottom + 40,
               ),
               children: [
                 // ── Header card ──────────────────────────────────────────────
                 _HeaderCard(
-                  displayName:     displayName,
-                  username:        profile?.username ?? '',
-                  avatarUrl:       profile?.photoUrl ?? '',
-                  pillLabel:       pillLabel,
-                  isVerified:      isVerified,
-                  rating:          rating,
-                  hasRating:       hasRating,
-                  reelsCount:      profile?.reelsCount ?? 0,
-                  sellItemsCount:  profile?.sellItemsCount ?? 0,
-                  followersCount:  profile?.followersCount ?? 0,
-                  isDark:          isDark,
+                  displayName: displayName,
+                  username: profile?.username ?? '',
+                  avatarUrl: profile?.photoUrl ?? '',
+                  pillLabel: pillLabel,
+                  isVerified: isVerified,
+                  rating: rating,
+                  hasRating: hasRating,
+                  reelsCount: profile?.reelsCount ?? 0,
+                  sellItemsCount: profile?.sellItemsCount ?? 0,
+                  followersCount: profile?.followersCount ?? 0,
+                  isDark: isDark,
                   onEdit: profile == null
                       ? null
                       : () async {
@@ -126,14 +140,14 @@ class ProfileScreen extends StatelessWidget {
                   onViewPublic: user == null
                       ? null
                       : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => CreatorProfileScreen(
-                                creatorId: user.uid,
-                                baseUrl: ApiConfig.baseUrl,
-                              ),
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CreatorProfileScreen(
+                              creatorId: user.uid,
+                              baseUrl: ApiConfig.baseUrl,
                             ),
                           ),
+                        ),
                 ),
                 const SizedBox(height: 22),
 
@@ -190,87 +204,110 @@ class ProfileScreen extends StatelessWidget {
                 _SectionCard(
                   isDark: isDark,
                   tiles: [
-                    _SectionTile(
-                      icon: Icons.workspace_premium_rounded,
-                      title: 'profile.rewards'.tr(),
-                      isDark: isDark,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const RewardsScreen()),
+                    if (StoreFlags.showExperimental)
+                      _SectionTile(
+                        icon: Icons.workspace_premium_rounded,
+                        title: 'profile.rewards'.tr(),
+                        isDark: isDark,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RewardsScreen(),
+                          ),
+                        ),
                       ),
-                    ),
+                    if (user != null)
+                      _SectionTile(
+                        icon: Icons.delete_forever_rounded,
+                        title: 'launch.deleteAccount'.tr(),
+                        isDark: isDark,
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.deleteAccount,
+                        ),
+                      ),
                     _SectionTile(
                       icon: Icons.settings_rounded,
                       title: 'profile.settings'.tr(),
                       isDark: isDark,
                       onTap: () => Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsScreen(),
+                        ),
                       ),
                     ),
                     _SectionTile(
                       icon: Icons.help_outline_rounded,
                       title: 'Ayuda y soporte',
                       isDark: isDark,
-                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Ayuda y soporte — próximamente')),
-                      ),
+                      onTap: () =>
+                          Navigator.pushNamed(context, AppRoutes.about),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
 
                 // ── Admin ────────────────────────────────────────────────────
-                FutureBuilder<bool>(
-                  future: ProfileService.instance.isCurrentUserAdmin(),
-                  builder: (ctx, snap) {
-                    if (snap.data != true) return const SizedBox.shrink();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            _SectionLabel(label: 'Admin', isDark: isDark),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.orange.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: AppColors.orange.withValues(alpha: 0.4),
+                if (StoreFlags.includeAdmin)
+                  FutureBuilder<bool>(
+                    future: ProfileService.instance.isCurrentUserAdmin(),
+                    builder: (ctx, snap) {
+                      if (snap.data != true) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _SectionLabel(label: 'Admin', isDark: isDark),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.orange.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: AppColors.orange.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'ADMIN ONLY',
+                                  style: TextStyle(
+                                    color: AppColors.orange,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
-                              child: const Text(
-                                'ADMIN ONLY',
-                                style: TextStyle(
-                                  color: AppColors.orange,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _SectionCard(
+                            isDark: isDark,
+                            tiles: [
+                              _SectionTile(
+                                icon: Icons.admin_panel_settings_rounded,
+                                title: 'admin.title'.tr(),
+                                isDark: isDark,
+                                onTap: () => Navigator.pushNamed(
+                                  ctx,
+                                  AppRoutes.adminCommandCenter,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        _SectionCard(
-                          isDark: isDark,
-                          tiles: [
-                            _SectionTile(
-                              icon: Icons.admin_panel_settings_rounded,
-                              title: 'admin.title'.tr(),
-                              isDark: isDark,
-                              onTap: () => Navigator.pushNamed(
-                                ctx, AppRoutes.adminCommandCenter,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    );
-                  },
-                ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      );
+                    },
+                  ),
 
                 // ── Cerrar sesión ────────────────────────────────────────────
                 const SizedBox(height: 4),
@@ -327,7 +364,9 @@ class _HeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark ? const Color(0xFF0D1A20) : AppColors.lightCard;
-    final border = isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.lightBorder;
+    final border = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : AppColors.lightBorder;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -355,14 +394,19 @@ class _HeaderCard extends StatelessWidget {
             ),
             child: CircleAvatar(
               radius: 46,
-              backgroundColor: isDark ? const Color(0xFF13262E) : AppColors.lightCard2,
+              backgroundColor: isDark
+                  ? const Color(0xFF13262E)
+                  : AppColors.lightCard2,
               backgroundImage: avatarUrl.startsWith('http')
                   ? CachedNetworkImageProvider(avatarUrl)
                   : null,
               child: avatarUrl.startsWith('http')
                   ? null
-                  : Icon(Icons.person_rounded,
-                      color: isDark ? AppColors.gray : AppColors.lightGray, size: 46),
+                  : Icon(
+                      Icons.person_rounded,
+                      color: isDark ? AppColors.gray : AppColors.lightGray,
+                      size: 46,
+                    ),
             ),
           ),
           const SizedBox(height: 14),
@@ -424,8 +468,11 @@ class _HeaderCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isVerified) ...[
-                const Icon(Icons.check_circle_rounded,
-                    color: AppColors.green, size: 16),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.green,
+                  size: 16,
+                ),
                 const SizedBox(width: 5),
                 Text(
                   'Verificado',
@@ -456,8 +503,11 @@ class _HeaderCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.star_rounded,
-                    color: Color(0xFFFFC857), size: 16),
+                const Icon(
+                  Icons.star_rounded,
+                  color: Color(0xFFFFC857),
+                  size: 16,
+                ),
               ],
             ],
           ),
@@ -526,7 +576,11 @@ class _StatBox extends StatelessWidget {
   final int value;
   final bool isDark;
 
-  const _StatBox({required this.label, required this.value, required this.isDark});
+  const _StatBox({
+    required this.label,
+    required this.value,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -604,8 +658,11 @@ class _ActionButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                color: isDark ? AppColors.text : AppColors.lightText, size: 16),
+            Icon(
+              icon,
+              color: isDark ? AppColors.text : AppColors.lightText,
+              size: 16,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -675,8 +732,13 @@ class _SectionCard extends StatelessWidget {
           for (var i = 0; i < tiles.length; i++) ...[
             tiles[i],
             if (i < tiles.length - 1)
-              Divider(height: 1, thickness: 1, color: divider,
-                  indent: 54, endIndent: 0),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: divider,
+                indent: 54,
+                endIndent: 0,
+              ),
           ],
         ],
       ),
@@ -760,8 +822,11 @@ class _LogoutButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.logout_rounded,
-                color: AppColors.red.withValues(alpha: 0.90), size: 19),
+            Icon(
+              Icons.logout_rounded,
+              color: AppColors.red.withValues(alpha: 0.90),
+              size: 19,
+            ),
             const SizedBox(width: 8),
             Text(
               'auto.profile_profile_screen.logout'.tr(),

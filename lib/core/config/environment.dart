@@ -12,6 +12,13 @@ class Environment {
   static const String amazonTagFromDefine = String.fromEnvironment(
     'AMAZON_AFFILIATE_TAG',
   );
+  static const String privacyPolicyUrlFromDefine = String.fromEnvironment(
+    'PRIVACY_POLICY_URL',
+  );
+  static const String termsUrlFromDefine = String.fromEnvironment('TERMS_URL');
+  static const String supportEmailFromDefine = String.fromEnvironment(
+    'SUPPORT_EMAIL',
+  );
 
   static String _read(String key, String fromDefine) {
     final defined = fromDefine.trim();
@@ -34,4 +41,12 @@ class Environment {
 
   static String get amazonTag =>
       _read('AMAZON_AFFILIATE_TAG', amazonTagFromDefine);
+
+  static String get privacyPolicyUrl =>
+      _read('PRIVACY_POLICY_URL', privacyPolicyUrlFromDefine);
+
+  static String get termsUrl => _read('TERMS_URL', termsUrlFromDefine);
+
+  static String get supportEmail =>
+      _read('SUPPORT_EMAIL', supportEmailFromDefine);
 }

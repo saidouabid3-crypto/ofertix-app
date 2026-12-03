@@ -1476,5 +1476,12 @@
   "home.feedStale": "No se pudo actualizar. Mostramos las últimas ofertas cargadas.",
   "home.retry": "Reintentar",
   "community.submittedForReview": "Enviado. Aparecerá aquí cuando un moderador lo apruebe.",
-  "community.approvedOnly": "Solo se muestran las ofertas de la comunidad ya aprobadas."
+  "community.approvedOnly": "Solo se muestran las ofertas de la comunidad ya aprobadas.",
+  "home.offlineCache": "Sin conexión. Mostramos las últimas ofertas guardadas en el teléfono.",
+  "launch.deleteAccount": "Eliminar cuenta",
+  "launch.forgotPassword": "¿Olvidaste la contraseña?",
+  "launch.resetPassword": "Restablecer contraseña",
+  "launch.communityRules": "Normas de la comunidad",
+  "launch.privacy": "Política de privacidad",
+  "launch.terms": "Términos de uso"
 }

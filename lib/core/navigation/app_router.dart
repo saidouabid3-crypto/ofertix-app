@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config/api_config.dart';
+import '../../core/config/store_flags.dart';
+import '../../core/config/environment.dart';
+import '../../features/legal/about_screen.dart';
+import '../../features/legal/community_rules_screen.dart';
+import '../../features/legal/legal_copy.dart';
+import '../../features/legal/legal_screen.dart';
+import '../../features/auth/password_reset_screen.dart';
+import '../../features/profile/delete_account_screen.dart';
 
 import '../../features/splash/splash_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -92,9 +100,49 @@ class AppRouter {
         return _page(ProfileScreen());
       case AppRoutes.settings:
         return _page(SettingsScreen());
+      case AppRoutes.privacy:
+        return _page(
+          LegalScreen(
+            title: 'Privacy Policy',
+            url: Environment.privacyPolicyUrl,
+            draft: LegalCopy.privacy,
+          ),
+        );
+      case AppRoutes.terms:
+        return _page(
+          LegalScreen(
+            title: 'Terms of Use',
+            url: Environment.termsUrl,
+            draft: LegalCopy.terms,
+          ),
+        );
+      case AppRoutes.about:
+        return _page(const AboutScreen());
+      case AppRoutes.communityRules:
+        return _page(const CommunityRulesScreen());
+      case AppRoutes.passwordReset:
+        return _page(const PasswordResetScreen());
+      case AppRoutes.deleteAccount:
+        return _page(const DeleteAccountScreen());
       case AppRoutes.rewards:
+        if (!StoreFlags.showExperimental) {
+          return _page(
+            const RouteFallbackScreen(
+              title: 'Not available',
+              message: 'Rewards are not part of this version.',
+            ),
+          );
+        }
         return _page(RewardsScreen());
       case AppRoutes.cashback:
+        if (!StoreFlags.showExperimental) {
+          return _page(
+            const RouteFallbackScreen(
+              title: 'Not available',
+              message: 'Cashback is not part of this version.',
+            ),
+          );
+        }
         return _page(CashbackScreen());
       case AppRoutes.trending:
         return _page(TrendingScreen());
@@ -114,6 +162,14 @@ class AppRouter {
       case AppRoutes.aiDealBrain:
         return _page(AIDealBrainScreen());
       case AppRoutes.mysteryBox:
+        if (!StoreFlags.showExperimental) {
+          return _page(
+            const RouteFallbackScreen(
+              title: 'Not available',
+              message: 'Mystery box is not part of this version.',
+            ),
+          );
+        }
         return _page(MysteryBoxScreen());
 
       case AppRoutes.localNearby:
@@ -137,10 +193,16 @@ class AppRouter {
         return _page(const CreateStoreScreen());
       case AppRoutes.merchantAddOffer:
         return _page(const CreateOfferScreen());
-      case AppRoutes.adminLocalReview:
-        return _page(const AdminOfferReviewScreen());
       case AppRoutes.adminCommandCenter:
+        if (!StoreFlags.includeAdmin) {
+          return _page(const RouteFallbackScreen());
+        }
         return _page(const AdminCommandCenterScreen());
+      case AppRoutes.adminLocalReview:
+        if (!StoreFlags.includeAdmin) {
+          return _page(const RouteFallbackScreen());
+        }
+        return _page(const AdminOfferReviewScreen());
 
       case AppRoutes.notifications:
         return _page(const NotificationCenterScreen());

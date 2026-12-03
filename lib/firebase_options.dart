@@ -67,7 +67,7 @@ class DefaultFirebaseOptions {
     projectId: 'ofertix-435a6',
     databaseURL: 'https://ofertix-435a6-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'ofertix-435a6.firebasestorage.app',
-    iosBundleId: 'com.example.ofertix',
+    iosBundleId: 'com.ofertix.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -77,7 +77,7 @@ class DefaultFirebaseOptions {
     projectId: 'ofertix-435a6',
     databaseURL: 'https://ofertix-435a6-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'ofertix-435a6.firebasestorage.app',
-    iosBundleId: 'com.example.ofertix',
+    iosBundleId: 'com.ofertix.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

@@ -150,6 +150,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 onTap: isLoading ? null : login,
               ),
 
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.passwordReset,
+                  ),
+                  child: Text('launch.forgotPassword'.tr()),
+                ),
+              ),
+
               SizedBox(height: 24),
 
               Row(

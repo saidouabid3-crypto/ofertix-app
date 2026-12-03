@@ -64,6 +64,8 @@ Video upload uses `POST /smart-reels/upload`. The old `/api/reels/upload-video` 
 
 Photo search uploads to `POST /api/visual-search` (multipart field `image`, form fields `country` and `limit`). JPEG, PNG, and WebP only, 5 MB max. A 503 means photo search is not configured. Price alerts use `GET` and `POST /api/price-alerts` and `DELETE /api/price-alerts/{id}` with the Firebase token. The JSON body is `productId`, `currency`, `countryCode`, and optional `targetPrice`. A price-drop push opens the product from the `productId` field.
 
+Store signing, privacy URLs, and OneSignal are documented in [docs/STORE_RELEASE.md](docs/STORE_RELEASE.md).
+
 ## What still needs the owner
 
 - Confirm the Firebase project, Apple/Google sign-in, and push credentials for store builds.

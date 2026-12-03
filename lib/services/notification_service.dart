@@ -6,6 +6,7 @@ import '../core/navigation/app_routes.dart';
 import '../core/notifications/push_product_route.dart';
 import 'fcm_token_service.dart';
 import 'firebase_service.dart';
+import 'settings_service.dart';
 
 class NotificationService {
   NotificationService._();
@@ -118,6 +119,8 @@ class NotificationService {
     required String body,
     String? payload,
   }) async {
+    final allowed = await SettingsService.instance.notificationsEnabled();
+    if (!allowed) return;
     const androidDetails = AndroidNotificationDetails(
       'ofertix_channel',
       'Ofertix Notifications',

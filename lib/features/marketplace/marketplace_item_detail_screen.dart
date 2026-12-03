@@ -6,7 +6,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/security/safe_url_launcher.dart';
+import '../../services/block_service.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
@@ -382,6 +384,34 @@ class _MarketplaceItemDetailScreenState
               .toList(),
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(context, AppRoutes.communityRules);
+            },
+            child: const Text('Rules'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await BlockService.instance.block(
+                  _item.sellerId,
+                  reason: 'listing',
+                );
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Seller blocked.')),
+                );
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Could not block this seller.')),
+                );
+              }
+            },
+            child: const Text('Block'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('common.cancel'.tr()),

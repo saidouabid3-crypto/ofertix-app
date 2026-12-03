@@ -10,6 +10,7 @@ class SettingsProvider extends ChangeNotifier {
   String country = 'ES';
   String currency = 'EUR';
   bool darkMode = true;
+  bool notificationsEnabled = true;
 
   bool isLoading = true;
 
@@ -28,6 +29,7 @@ class SettingsProvider extends ChangeNotifier {
     country = await _repository.getCountry();
     currency = await _repository.getCurrency();
     darkMode = await _repository.getTheme();
+    notificationsEnabled = await _repository.notificationsEnabled();
 
     isLoading = false;
     notifyListeners();
@@ -48,6 +50,12 @@ class SettingsProvider extends ChangeNotifier {
 
     await _repository.saveCountry(country: countryCode, currency: currencyCode);
 
+    notifyListeners();
+  }
+
+  Future<void> changeNotifications(bool value) async {
+    notificationsEnabled = value;
+    await _repository.saveNotifications(value);
     notifyListeners();
   }
 

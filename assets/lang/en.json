@@ -1476,5 +1476,12 @@
   "home.feedStale": "Couldn't refresh. Showing the last deals we loaded.",
   "home.retry": "Try again",
   "community.submittedForReview": "Submitted. It shows here after a moderator approves it.",
-  "community.approvedOnly": "Only approved community deals are shown."
+  "community.approvedOnly": "Only approved community deals are shown.",
+  "home.offlineCache": "You're offline. Showing the last deals saved on this phone.",
+  "launch.deleteAccount": "Delete account",
+  "launch.forgotPassword": "Forgot password?",
+  "launch.resetPassword": "Reset password",
+  "launch.communityRules": "Community rules",
+  "launch.privacy": "Privacy Policy",
+  "launch.terms": "Terms of Use"
 }

@@ -212,6 +212,18 @@ class ApiEndpoints {
   static const String priceAlerts = '/api/price-alerts';
   static String priceAlert(String alertId) => '/api/price-alerts/$alertId';
 
+  /// Account lifecycle. The API owns the user record; Auth deletion stays on device.
+  static const String accountDelete = '/api/account/delete';
+  static const String accountExport = '/api/account/export';
+
+  /// Hide another person from reels and the marketplace.
+  static const String moderationBlocks = '/api/moderation/blocks';
+  static String moderationBlock(String userId) =>
+      '/api/moderation/blocks/$userId';
+
+  /// Store receipt check. Premium stays hidden until a product id is configured.
+  static const String purchaseVerify = '/api/purchases/verify';
+
   // --- Backward-compatible Uri getters -------------------------------------
   static Uri productsUri({String? countryCode, int? limit}) =>
       ApiConfig.uri(products, {'country': countryCode, 'limit': limit});

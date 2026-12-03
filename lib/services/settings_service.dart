@@ -10,6 +10,7 @@ class SettingsService {
   static const String _currencyKey = 'selected_currency';
   static const String _languageKey = 'selected_language';
   static const String _themeKey = 'selected_theme';
+  static const String _notificationsKey = 'notifications_enabled';
   static const String _firstLaunchKey = 'first_launch';
   static const String _marketConfirmedKey = 'market_confirmed';
   static const String _marketSourceKey = 'market_source';
@@ -62,6 +63,16 @@ class SettingsService {
   Future<void> setDarkMode(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themeKey, enabled);
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsKey, enabled);
+  }
+
+  Future<bool> notificationsEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_notificationsKey) ?? true;
   }
 
   Future<bool> isDarkMode() async {

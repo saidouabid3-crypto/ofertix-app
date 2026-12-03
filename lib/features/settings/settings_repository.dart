@@ -17,6 +17,10 @@ class SettingsRepository {
     return SettingsService.instance.isDarkMode();
   }
 
+  Future<bool> notificationsEnabled() {
+    return SettingsService.instance.notificationsEnabled();
+  }
+
   Future<void> saveLanguage(String language) {
     return SettingsService.saveLanguage(language);
   }
@@ -30,5 +34,9 @@ class SettingsRepository {
 
   Future<void> saveTheme(bool dark) {
     return SettingsService.saveTheme(dark);
+  }
+
+  Future<void> saveNotifications(bool enabled) {
+    return SettingsService.instance.setNotificationsEnabled(enabled);
   }
 }
