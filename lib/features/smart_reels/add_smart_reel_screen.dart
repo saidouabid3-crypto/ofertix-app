@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/security/link_validator.dart';
 import '../../services/smart_reel_service.dart';
 
 class AddSmartReelScreen extends StatefulWidget {
@@ -276,11 +277,20 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
                     TextFormField(
                       controller: affiliateController,
                       style: TextStyle(color: Colors.white),
+                      keyboardType: TextInputType.url,
                       decoration: _inputDecoration(
                         label: 'Link de compra',
                         hint: 'https://...',
                         icon: Icons.link_rounded,
                       ),
+                      validator: (value) {
+                        final text = (value ?? '').trim();
+                        if (text.isEmpty) return null;
+                        if (!LinkValidator.isSafeHttpUrl(text)) {
+                          return 'Usa un enlace http o https válido';
+                        }
+                        return null;
+                      },
                     ),
                     SizedBox(height: 22),
                     SizedBox(
@@ -392,7 +402,6 @@ class _HeroUploadCard extends StatelessWidget {
               SizedBox(height: 6),
               Text(
                 'auto.smart_reels_add_smart_reel_screen.recomendado_vertical_maximo_60_segundo'
-                    .tr()
                     .tr(),
                 style: TextStyle(
                   color: Colors.white60,

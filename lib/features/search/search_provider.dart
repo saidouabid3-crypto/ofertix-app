@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/config/api_endpoints.dart';
+import '../../core/json/json_readers.dart';
 import '../../models/product.dart';
 import '../../services/api_service.dart';
 import '../../services/country_service.dart';
@@ -67,7 +69,8 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final country = countryCode ?? await CountryService.instance.getCurrentCountry();
+      final country =
+          countryCode ?? await CountryService.instance.getCurrentCountry();
 
       final body = <String, dynamic>{
         'query': q,
@@ -80,25 +83,23 @@ class SearchProvider extends ChangeNotifier {
       };
 
       final response = await ApiService.instance.post(
-        '/api/products/search',
+        ApiEndpoints.productSearch,
         body: body,
       );
 
-      if (response is Map) {
-        final data = Map<String, dynamic>.from(response);
-
-        // Products
-        final rawProducts = data['products'];
-        if (rawProducts is List) {
-          results = rawProducts
-              .map((e) {
-                final m = Map<String, dynamic>.from(e as Map);
-                return Product.fromMap(m, m['id']?.toString() ?? '');
-              })
-              .toList();
-        } else {
-          results = [];
+      final data = JsonReaders.asMap(response);
+      if (data != null) {
+        final parsed = <Product>[];
+        for (final entry in JsonReaders.asList(data['products'])) {
+          final map = JsonReaders.asMap(entry);
+          if (map == null) continue;
+          try {
+            parsed.add(Product.fromMap(map, map['id']?.toString() ?? ''));
+          } catch (_) {
+            continue;
+          }
         }
+        results = parsed;
 
         // Suggestions
         final rawSugg = data['suggestions'];

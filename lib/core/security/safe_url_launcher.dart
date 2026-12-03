@@ -3,12 +3,14 @@ import 'link_validator.dart';
 
 class SafeUrlLauncher {
   static Future<bool> open(String url) async {
-    if (!LinkValidator.isSafeUrl(url)) return false;
+    final trimmed = url.trim();
+    if (!LinkValidator.isSafeHttpUrl(trimmed)) return false;
 
-    final uri = Uri.parse(url);
-
-    if (!await canLaunchUrl(uri)) return false;
-
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+    final uri = Uri.parse(trimmed);
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
   }
 }

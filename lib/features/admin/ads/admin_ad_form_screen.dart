@@ -97,7 +97,8 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('auto.admin_ads_admin_ad_form_screen.for_image_ads_paste_the_image_url_or_a'.tr()
+            content: Text(
+              'auto.admin_ads_admin_ad_form_screen.for_image_ads_paste_the_image_url_or_a'
                   .tr(),
             ),
           ),
@@ -121,7 +122,8 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('auto.admin_ads_admin_ad_form_screen.video_uploaded_to_cloudinary_review_pr'.tr()
+          content: Text(
+            'auto.admin_ads_admin_ad_form_screen.video_uploaded_to_cloudinary_review_pr'
                 .tr(),
           ),
         ),
@@ -182,7 +184,8 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('auto.admin_ads_admin_ad_form_screen.affiliate_html_extracted_review_and_sa'.tr()
+        content: Text(
+          'auto.admin_ads_admin_ad_form_screen.affiliate_html_extracted_review_and_sa'
               .tr(),
         ),
       ),
@@ -245,7 +248,8 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('auto.admin_ads_admin_ad_form_screen.preview'.tr(),
+              Text(
+                'auto.admin_ads_admin_ad_form_screen.preview'.tr(),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 22,
@@ -415,7 +419,8 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _extractFromHtml,
                         icon: Icon(Icons.auto_fix_high_rounded),
-                        label: Text('auto.admin_ads_admin_ad_form_screen.extract_links'.tr()
+                        label: Text(
+                          'auto.admin_ads_admin_ad_form_screen.extract_links'
                               .tr(),
                         ),
                       ),
@@ -484,7 +489,8 @@ class _UploadActions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('auto.admin_ads_admin_ad_form_screen.media_upload'.tr(),
+          Text(
+            'auto.admin_ads_admin_ad_form_screen.media_upload'.tr(),
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
           ),
           SizedBox(height: 10),
@@ -497,7 +503,8 @@ class _UploadActions extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: onUploadImage,
                     icon: Icon(Icons.image_rounded),
-                    label: Text('auto.admin_ads_admin_ad_form_screen.upload_image'.tr(),
+                    label: Text(
+                      'auto.admin_ads_admin_ad_form_screen.upload_image'.tr(),
                     ),
                   ),
                 ),
@@ -507,7 +514,8 @@ class _UploadActions extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onUploadVideo,
                       icon: Icon(Icons.video_library_rounded),
-                      label: Text('auto.admin_ads_admin_ad_form_screen.upload_video'.tr(),
+                      label: Text(
+                        'auto.admin_ads_admin_ad_form_screen.upload_video'.tr(),
                       ),
                     ),
                   ),
@@ -545,7 +553,8 @@ class _ScheduleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('auto.admin_ads_admin_ad_form_screen.schedule'.tr(),
+          Text(
+            'auto.admin_ads_admin_ad_form_screen.schedule'.tr(),
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
           ),
           SizedBox(height: 10),

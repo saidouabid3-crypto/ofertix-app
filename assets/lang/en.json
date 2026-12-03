@@ -1471,5 +1471,10 @@
   "profile.editUsernameChars": "Letters, numbers or underscore only.",
   "profile.editBioMax": "Maximum 140 characters.",
   "profile.saving": "Saving...",
-  "profile.saveProfile": "Save profile"
+  "profile.saveProfile": "Save profile",
+  "home.feedError": "Couldn't load deals. Check your connection and try again.",
+  "home.feedStale": "Couldn't refresh. Showing the last deals we loaded.",
+  "home.retry": "Try again",
+  "community.submittedForReview": "Submitted. It shows here after a moderator approves it.",
+  "community.approvedOnly": "Only approved community deals are shown."
 }

@@ -1,8 +1,10 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../services/settings_service.dart';
+import '../onboarding/onboarding_repository.dart';
+import 'startup_route.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -16,11 +18,27 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    Timer(const Duration(seconds: 2), () {
-      if (!mounted) return;
+    _openNext();
+  }
 
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
-    });
+  Future<void> _openNext() async {
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+
+    final settings = SettingsService.instance;
+    final destination = resolveStartupDestination(
+      onboardingCompleted: await OnboardingRepository().isCompleted(),
+      firstLaunch: await settings.isFirstLaunch(),
+      hasSavedCountry: await settings.hasSavedCountry(),
+    );
+    if (!mounted) return;
+
+    final route = switch (destination) {
+      StartupDestination.onboarding => AppRoutes.onboarding,
+      StartupDestination.country => AppRoutes.countrySelection,
+      StartupDestination.home => AppRoutes.home,
+    };
+    Navigator.pushReplacementNamed(context, route);
   }
 
   @override

@@ -27,6 +27,14 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	
+	<key>NSCameraUsageDescription</key>
+	<string>Ofertix usa la cámara para escanear códigos de barras y fotos de productos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ofertix usa tus fotos para publicar anuncios y buscar productos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ofertix usa el micrófono para buscar ofertas con la voz.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Ofertix convierte tu voz en una búsqueda de ofertas.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Necesitamos tu ubicación para mostrarte las ofertas de las tiendas físicas más cercanas a ti.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

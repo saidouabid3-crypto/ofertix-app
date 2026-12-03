@@ -24,122 +24,129 @@ class AuthScreen extends StatelessWidget {
                 child: IntrinsicHeight(
                   child: Column(
                     children: [
-                Row(
-                  children: [
-                    if (Navigator.canPop(context)) _BackButton(ui: ui),
-                    Expanded(
-                      child: Text('auto.auth_auth_screen.ofertix_account'.tr(),
-                        style: TextStyle(
-                          color: ui.text,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.8,
+                      Row(
+                        children: [
+                          if (Navigator.canPop(context)) _BackButton(ui: ui),
+                          Expanded(
+                            child: Text(
+                              'auto.auth_auth_screen.ofertix_account'.tr(),
+                              style: TextStyle(
+                                color: ui.text,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      Spacer(),
+
+                      Container(
+                        width: 132,
+                        height: 132,
+                        padding: EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryGradient,
+                          borderRadius: BorderRadius.circular(38),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.28),
+                              blurRadius: 36,
+                              offset: Offset(0, 18),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          errorBuilder: (_, __, ___) => Icon(
+                            Icons.local_offer_rounded,
+                            color: Colors.white,
+                            size: 62,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
 
-                Spacer(),
+                      SizedBox(height: 34),
 
-                Container(
-                  width: 132,
-                  height: 132,
-                  padding: EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(38),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.28),
-                        blurRadius: 36,
-                        offset: Offset(0, 18),
+                      Text(
+                        'auto.auth_auth_screen.ahorra_mas_con_ofertix'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: ui.text,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1.1,
+                          height: 1.05,
+                        ),
+                      ),
+
+                      SizedBox(height: 12),
+
+                      Text(
+                        'auto.auth_auth_screen.crea_una_cuenta_para_guardar_favoritos'
+                            .tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: ui.muted,
+                          fontSize: 15,
+                          height: 1.55,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+
+                      SizedBox(height: 34),
+
+                      _FeatureCard(ui: ui),
+
+                      Spacer(),
+
+                      _GradientButton(
+                        text: 'auth.registerButton'.tr(),
+                        icon: Icons.person_add_rounded,
+                        onTap: () {
+                          Navigator.pushNamed(context, AppRoutes.register);
+                        },
+                      ),
+
+                      SizedBox(height: 12),
+
+                      _OutlineButton(
+                        text: 'auth.loginButton'.tr(),
+                        icon: Icons.login_rounded,
+                        ui: ui,
+                        onTap: () {
+                          Navigator.pushNamed(context, AppRoutes.login);
+                        },
+                      ),
+
+                      SizedBox(height: 14),
+
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pushReplacementNamed(
+                            context,
+                            AppRoutes.home,
+                          );
+                        },
+                        child: Text(
+                          'auto.auth_auth_screen.continuar_como_invitado'.tr(),
+                          style: TextStyle(
+                            color: ui.muted,
+                            fontWeight: FontWeight.w900,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
                       ),
                     ],
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    errorBuilder: (_, __, ___) => Icon(
-                      Icons.local_offer_rounded,
-                      color: Colors.white,
-                      size: 62,
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 34),
-
-                Text('auto.auth_auth_screen.ahorra_mas_con_ofertix'.tr(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: ui.text,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.1,
-                    height: 1.05,
-                  ),
-                ),
-
-                SizedBox(height: 12),
-
-                Text('auto.auth_auth_screen.crea_una_cuenta_para_guardar_favoritos'.tr()
-                      .tr(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: ui.muted,
-                    fontSize: 15,
-                    height: 1.55,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-
-                SizedBox(height: 34),
-
-                _FeatureCard(ui: ui),
-
-                Spacer(),
-
-                _GradientButton(
-                  text: 'auth.registerButton'.tr(),
-                  icon: Icons.person_add_rounded,
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.register);
-                  },
-                ),
-
-                SizedBox(height: 12),
-
-                _OutlineButton(
-                  text: 'auth.loginButton'.tr(),
-                  icon: Icons.login_rounded,
-                  ui: ui,
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.login);
-                  },
-                ),
-
-                SizedBox(height: 14),
-
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacementNamed(context, AppRoutes.home);
-                  },
-                  child: Text('auto.auth_auth_screen.continuar_como_invitado'.tr(),
-                    style: TextStyle(
-                      color: ui.muted,
-                      fontWeight: FontWeight.w900,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-                    ],
-                  ),          // Column
-                ),            // IntrinsicHeight
-              ),              // ConstrainedBox
-            ),                // SingleChildScrollView
-          ),                  // LayoutBuilder
-        ),                    // SafeArea
-      ),                      // Container (body)
+                  ), // Column
+                ), // IntrinsicHeight
+              ), // ConstrainedBox
+            ), // SingleChildScrollView
+          ), // LayoutBuilder
+        ), // SafeArea
+      ), // Container (body)
     );
   }
 }

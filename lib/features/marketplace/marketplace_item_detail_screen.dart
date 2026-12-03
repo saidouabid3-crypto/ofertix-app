@@ -6,7 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../core/security/safe_url_launcher.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
@@ -425,12 +425,9 @@ class _MarketplaceItemDetailScreenState
   Future<void> _openMaps() async {
     final city = _item.city.trim().isNotEmpty ? _item.city.trim() : null;
     if (city == null) return;
-    final uri = Uri.parse(
+    await SafeUrlLauncher.open(
       'https://maps.google.com/?q=${Uri.encodeComponent(city)}',
     );
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
   }
 
   // ─── Fullscreen gallery ────────────────────────────────────────────────────

@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/validation/input_validators.dart';
 import '../../models/coupon_model.dart';
 import '../../services/community_service.dart';
 import '../../services/coupon_service.dart';
 import '../../widgets/coupon_ticket_card.dart';
+import '../../widgets/load_error_view.dart';
 
 class CouponsScreen extends StatefulWidget {
   CouponsScreen({super.key});
@@ -20,6 +23,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
   final _community = CommunityService.instance;
 
   bool loading = true;
+  String? errorMessage;
   List<CouponModel> coupons = [];
 
   @override
@@ -29,11 +33,17 @@ class _CouponsScreenState extends State<CouponsScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => loading = true);
+    setState(() {
+      loading = true;
+      errorMessage = null;
+    });
     try {
       final items = await _service.listCoupons();
       if (!mounted) return;
       setState(() => coupons = items);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => errorMessage = ErrorHandler.message(e));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -77,11 +87,24 @@ class _CouponsScreenState extends State<CouponsScreen> {
       ),
       body: loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : errorMessage != null && coupons.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
+                LoadErrorView(
+                  message: errorMessage!,
+                  retryLabel: 'home.retry'.tr(),
+                  onRetry: _load,
+                ),
+              ],
+            )
           : RefreshIndicator(
               onRefresh: _load,
               child: coupons.isEmpty
                   ? Center(
-                      child: Text('auto.coupons_coupons_screen.no_coupons_yet'.tr(),
+                      child: Text(
+                        'auto.coupons_coupons_screen.no_coupons_yet'.tr(),
                       ),
                     )
                   : ListView.builder(
@@ -98,7 +121,8 @@ class _CouponsScreenState extends State<CouponsScreen> {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('auto.coupons_coupons_screen.coupon_copied'.tr()
+                                content: Text(
+                                  'auto.coupons_coupons_screen.coupon_copied'
                                       .tr(),
                                 ),
                               ),
@@ -148,6 +172,17 @@ class _CreateCouponSheetState extends State<_CreateCouponSheet> {
 
   Future<void> _save() async {
     if (saving) return;
+    final problem = InputValidators.couponDraft(
+      title: title.text,
+      code: code.text,
+      store: store.text,
+    );
+    if (problem != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(problem)));
+      return;
+    }
     setState(() => saving = true);
     try {
       await CouponService.instance.createCoupon(
@@ -178,7 +213,8 @@ class _CreateCouponSheetState extends State<_CreateCouponSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('auto.coupons_coupons_screen.add_coupon'.tr(),
+            Text(
+              'auto.coupons_coupons_screen.add_coupon'.tr(),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
             ),
             SizedBox(height: 14),

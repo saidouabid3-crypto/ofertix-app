@@ -1,3 +1,5 @@
+import '../core/errors/app_exception.dart';
+import '../core/json/json_readers.dart';
 import '../core/network/api_client.dart';
 import '../models/user_generated_deal_model.dart';
 import 'auth_service.dart';
@@ -14,6 +16,8 @@ class UserDealService {
   final AuthService _auth = AuthService.instance;
   final ProfileService _profile = ProfileService.instance;
 
+  /// Public catalogue. The API returns approved deals only unless an
+  /// admin asks for another status with a Firebase token.
   Future<List<UserGeneratedDealModel>> listDeals({
     String? country,
     String? city,
@@ -28,15 +32,9 @@ class UserDealService {
       },
     );
 
-    final raw = decoded is Map ? decoded['items'] : decoded;
-    if (raw is! List) return [];
-
-    return raw
-        .whereType<Map>()
-        .map(
-          (e) => UserGeneratedDealModel.fromJson(Map<String, dynamic>.from(e)),
-        )
-        .toList();
+    return JsonReaders.asMapList(
+      decoded,
+    ).map(UserGeneratedDealModel.fromJson).toList();
   }
 
   Future<UserGeneratedDealModel> createDeal({
@@ -57,8 +55,10 @@ class UserDealService {
     final creatorId = profile?.uid ?? user?.uid ?? 'mobile_user';
     final creatorName = profile?.displayName ?? user?.displayName ?? 'User';
 
+    await _auth.ensureIdToken();
     final decoded = await _api.post(
       ApiEndpoints.userDeals,
+      authorized: true,
       body: {
         'title': title,
         'description': description,
@@ -76,8 +76,13 @@ class UserDealService {
       },
     );
 
-    return UserGeneratedDealModel.fromJson(
-      Map<String, dynamic>.from(decoded as Map),
-    );
+    final map = JsonReaders.asMap(decoded);
+    if (map == null) {
+      throw const NetworkException(
+        'The server returned an unexpected deal.',
+        code: 'bad_payload',
+      );
+    }
+    return UserGeneratedDealModel.fromJson(map);
   }
 }

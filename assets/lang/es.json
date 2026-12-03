@@ -1471,5 +1471,10 @@
   "profile.editUsernameChars": "Usa letras, números o guion bajo.",
   "profile.editBioMax": "Máximo 140 caracteres.",
   "profile.saving": "Guardando...",
-  "profile.saveProfile": "Guardar perfil"
+  "profile.saveProfile": "Guardar perfil",
+  "home.feedError": "No se pudieron cargar las ofertas. Revisa tu conexión e inténtalo de nuevo.",
+  "home.feedStale": "No se pudo actualizar. Mostramos las últimas ofertas cargadas.",
+  "home.retry": "Reintentar",
+  "community.submittedForReview": "Enviado. Aparecerá aquí cuando un moderador lo apruebe.",
+  "community.approvedOnly": "Solo se muestran las ofertas de la comunidad ya aprobadas."
 }

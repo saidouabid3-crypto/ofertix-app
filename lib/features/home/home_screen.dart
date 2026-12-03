@@ -8,6 +8,7 @@ import '../../models/product.dart';
 import '../../models/ofertix_ad_model.dart';
 import '../../services/home_feed_service.dart';
 import '../../widgets/daily_ai_hunt_section.dart';
+import '../../widgets/load_error_view.dart';
 import '../../widgets/product_grid_card.dart';
 import '../../widgets/ofertix_ad_slot.dart';
 import '../product_details/product_details_screen.dart';
@@ -108,6 +109,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: openSearch,
                             onSubmitted: (_) => openSearch(),
                           ),
+
+                          if (!provider.isLoading &&
+                              provider.errorMessage != null) ...[
+                            const SizedBox(height: 14),
+                            LoadErrorView(
+                              message: products.isEmpty
+                                  ? provider.errorMessage!
+                                  : 'home.feedStale'.tr(),
+                              retryLabel: 'home.retry'.tr(),
+                              onRetry: () =>
+                                  provider.initialize(isRefresh: true),
+                            ),
+                          ],
 
                           SizedBox(height: 14),
 

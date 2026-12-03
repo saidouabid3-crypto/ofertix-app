@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../core/security/safe_url_launcher.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/ofertix_ad_model.dart';
@@ -85,10 +85,7 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
       await _service.registerClick(ad.id);
     }
 
-    final uri = Uri.tryParse(ad.trackingUrl.trim());
-    if (uri == null || !uri.hasScheme) return;
-
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await SafeUrlLauncher.open(ad.trackingUrl);
   }
 
   @override
@@ -420,7 +417,8 @@ class _AdTextBlock extends StatelessWidget {
             _AdBadge(dark: dark),
             const SizedBox(width: 7),
             Expanded(
-              child: Text('auto_sweep.widgets_ofertix_ad_slot.patrocinado'.tr(),
+              child: Text(
+                'auto_sweep.widgets_ofertix_ad_slot.patrocinado'.tr(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

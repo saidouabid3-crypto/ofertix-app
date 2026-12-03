@@ -73,5 +73,10 @@
   "rewards.missionSearch": "Cerca 5 prodotti",
   "rewards.missionOpenDeal": "Apri un'offerta affiliata",
   "rewards.missionInvite": "Invita un amico",
-  "rewards.missionDailyLogin": "Bonus accesso giornaliero"
+  "rewards.missionDailyLogin": "Bonus accesso giornaliero",
+  "home.feedError": "Impossibile caricare le offerte. Controlla la connessione e riprova.",
+  "home.feedStale": "Aggiornamento non riuscito. Mostriamo le ultime offerte caricate.",
+  "home.retry": "Riprova",
+  "community.submittedForReview": "Inviato. Comparirà qui dopo l'approvazione.",
+  "community.approvedOnly": "Sono mostrate solo le offerte della community approvate."
 }

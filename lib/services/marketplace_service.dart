@@ -9,6 +9,8 @@ import 'package:image_picker/image_picker.dart';
 import '../core/config/api_config.dart';
 import '../core/config/api_endpoints.dart';
 import '../core/errors/app_exception.dart';
+import '../core/json/json_readers.dart';
+import '../core/network/locale_resolver.dart';
 import '../models/marketplace_conversation.dart';
 import '../models/marketplace_item.dart';
 import '../models/marketplace_review.dart';
@@ -35,9 +37,7 @@ class MarketplaceService {
           'initial_message': initialMessage.trim(),
       },
     );
-    return MarketplaceConversation.fromMap(
-      Map<String, dynamic>.from(response as Map),
-    );
+    return MarketplaceConversation.fromMap(_requireMap(response));
   }
 
   Future<List<MarketplaceConversation>> fetchInbox({int limit = 30}) async {
@@ -48,16 +48,9 @@ class MarketplaceService {
       queryParameters: {'limit': limit.clamp(1, 50)},
       extraHeaders: {'Authorization': 'Bearer $token'},
     );
-    final raw = response is List
-        ? response
-        : response['items'] as List? ?? const [];
-    final items = raw
-        .whereType<Map>()
-        .map(
-          (entry) =>
-              MarketplaceConversation.fromMap(Map<String, dynamic>.from(entry)),
-        )
-        .toList();
+    final items = JsonReaders.asMapList(
+      response,
+    ).map(MarketplaceConversation.fromMap).toList();
     if (kDebugMode) {
       debugPrint('[Marketplace16E] inbox_fetch count=${items.length}');
     }
@@ -75,7 +68,7 @@ class MarketplaceService {
       queryParameters: {'limit': limit.clamp(1, 100)},
       extraHeaders: {'Authorization': 'Bearer $token'},
     );
-    final map = Map<String, dynamic>.from(response as Map);
+    final map = _requireMap(response);
     final rawConversation = map['conversation'];
     if (rawConversation is! Map) {
       throw const NetworkException(
@@ -124,9 +117,7 @@ class MarketplaceService {
         extraHeaders: {'Authorization': 'Bearer $token'},
         body: {'text': clean},
       );
-      final message = MarketplaceMessage.fromMap(
-        Map<String, dynamic>.from(response as Map),
-      );
+      final message = MarketplaceMessage.fromMap(_requireMap(response));
       if (kDebugMode) {
         debugPrint(
           '[Marketplace16E] send_message id=$conversationId status=success',
@@ -194,9 +185,7 @@ class MarketplaceService {
           if (message.trim().isNotEmpty) 'message': message.trim(),
         },
       );
-      final offer = MarketplaceMessage.fromMap(
-        Map<String, dynamic>.from(response as Map),
-      );
+      final offer = MarketplaceMessage.fromMap(_requireMap(response));
       if (kDebugMode) {
         debugPrint(
           '[Marketplace16E] send_offer id=$conversationId '
@@ -217,10 +206,8 @@ class MarketplaceService {
 
   Future<MarketplaceItem> fetchItemById(String itemId) async {
     final response = await _api.get(ApiEndpoints.marketplaceItem(itemId));
-    return MarketplaceItem.fromMap(
-      Map<String, dynamic>.from(response as Map),
-      response['id']?.toString() ?? itemId,
-    );
+    final map = _requireMap(response);
+    return MarketplaceItem.fromMap(map, map['id']?.toString() ?? itemId);
   }
 
   Future<List<MarketplaceItem>> fetchSimilarItems(
@@ -231,13 +218,12 @@ class MarketplaceService {
       ApiEndpoints.marketplaceItemSimilar(itemId),
       queryParameters: {'limit': limit.clamp(1, 12)},
     );
-    final rawList = response is Map
-        ? (response['items'] as List? ?? const [])
-        : (response is List ? response : const []);
+    final rawList = JsonReaders.asList(response);
     final items = <MarketplaceItem>[];
     for (final e in rawList) {
       try {
-        final map = Map<String, dynamic>.from(e as Map);
+        final map = JsonReaders.asMap(e);
+        if (map == null) continue;
         items.add(MarketplaceItem.fromMap(map, map['id']?.toString() ?? ''));
       } catch (_) {
         continue;
@@ -269,9 +255,7 @@ class MarketplaceService {
 
     final response = await _api.get(endpoint);
 
-    final rawList = response is List
-        ? response
-        : response['items'] as List? ?? const [];
+    final rawList = JsonReaders.asList(response);
 
     if (kDebugMode) {
       debugPrint('[Marketplace16A] api_success raw_count=${rawList.length}');
@@ -286,7 +270,8 @@ class MarketplaceService {
     final items = <MarketplaceItem>[];
     for (final e in rawList) {
       try {
-        final map = Map<String, dynamic>.from(e as Map);
+        final map = JsonReaders.asMap(e);
+        if (map == null) continue;
         final id = e['id']?.toString() ?? '';
         final item = MarketplaceItem.fromMap(map, id);
         items.add(item);
@@ -363,7 +348,8 @@ class MarketplaceService {
         authorized: true,
         extraHeaders: {'Authorization': 'Bearer $token'},
       );
-      final itemId = response['id']?.toString() ?? '';
+      final map = _requireMap(response);
+      final itemId = map['id']?.toString() ?? '';
       if (kDebugMode) {
         debugPrint('[SellCreate] status=200');
         debugPrint('[SellCreate] body=${jsonEncode(response)}');
@@ -375,10 +361,7 @@ class MarketplaceService {
           cause: 'response.id was empty',
         );
       }
-      return MarketplaceItem.fromMap(
-        Map<String, dynamic>.from(response as Map),
-        itemId,
-      );
+      return MarketplaceItem.fromMap(map, itemId);
     } catch (e) {
       if (kDebugMode) {
         final status = _statusCode(e);
@@ -403,10 +386,8 @@ class MarketplaceService {
       authorized: true,
       extraHeaders: {'Authorization': 'Bearer $token'},
     );
-    final item = MarketplaceItem.fromMap(
-      Map<String, dynamic>.from(response as Map),
-      response['id']?.toString() ?? itemId,
-    );
+    final map = _requireMap(response);
+    final item = MarketplaceItem.fromMap(map, map['id']?.toString() ?? itemId);
     if (kDebugMode) {
       debugPrint('[Sell16A] item edited id=${item.id} status=${item.status}');
     }
@@ -432,10 +413,8 @@ class MarketplaceService {
       authorized: true,
       extraHeaders: {'Authorization': 'Bearer $token'},
     );
-    final item = MarketplaceItem.fromMap(
-      Map<String, dynamic>.from(response as Map),
-      response['id']?.toString() ?? itemId,
-    );
+    final map = _requireMap(response);
+    final item = MarketplaceItem.fromMap(map, map['id']?.toString() ?? itemId);
     if (kDebugMode) {
       debugPrint('[Sell16A] item archived id=${item.id}');
     }
@@ -449,10 +428,8 @@ class MarketplaceService {
       authorized: true,
       extraHeaders: {'Authorization': 'Bearer $token'},
     );
-    final item = MarketplaceItem.fromMap(
-      Map<String, dynamic>.from(response as Map),
-      response['id']?.toString() ?? itemId,
-    );
+    final map = _requireMap(response);
+    final item = MarketplaceItem.fromMap(map, map['id']?.toString() ?? itemId);
     if (kDebugMode) {
       debugPrint('[Sell16A] item marked sold id=${item.id}');
     }
@@ -513,9 +490,7 @@ class MarketplaceService {
         'comment': comment,
       },
     );
-    return MarketplaceReview.fromMap(
-      Map<String, dynamic>.from(response as Map),
-    );
+    return MarketplaceReview.fromMap(_requireMap(response));
   }
 
   /// Fetch authenticated seller's own items (pending + approved + rejected + hidden).
@@ -534,17 +509,14 @@ class MarketplaceService {
         queryParameters: {'limit': limit},
         extraHeaders: {'Authorization': 'Bearer $token'},
       );
-      final list = response is List
-          ? response
-          : response['items'] as List? ?? const [];
-      final items = list
-          .map(
-            (e) => MarketplaceItem.fromMap(
-              Map<String, dynamic>.from(e as Map),
-              e['id']?.toString() ?? '',
-            ),
-          )
-          .toList();
+      final items = <MarketplaceItem>[];
+      for (final map in JsonReaders.asMapList(response)) {
+        try {
+          items.add(MarketplaceItem.fromMap(map, map['id']?.toString() ?? ''));
+        } catch (_) {
+          continue;
+        }
+      }
       if (kDebugMode) {
         final ids = items.take(5).map((i) => i.id).join(',');
         debugPrint('[MyListings] status=200  count=${items.length}  ids=$ids');
@@ -595,6 +567,7 @@ class MarketplaceService {
       }
 
       final request = http.MultipartRequest('POST', uri)
+        ..headers.addAll(LocaleResolver.instance.headers)
         ..headers['Authorization'] = 'Bearer $token'
         ..files.add(
           await http.MultipartFile.fromPath(
@@ -616,7 +589,9 @@ class MarketplaceService {
       }
 
       if (response.statusCode == 200) {
-        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        final decoded = jsonDecode(response.body);
+        final body = JsonReaders.asMap(decoded);
+        if (body == null) return (url: null, error: 'UPLOAD_FAILED');
         // ApiEnvelopeMiddleware wraps responses as {success, data, error}.
         // After the backend pre-envelopes, the URL is at body['data']['url'].
         // Support both shapes for robustness.
@@ -672,6 +647,17 @@ class MarketplaceService {
       body: {'userId': userId, 'reason': reason},
       authorized: true,
     );
+  }
+
+  Map<String, dynamic> _requireMap(dynamic response) {
+    final map = JsonReaders.asMap(response);
+    if (map == null) {
+      throw const NetworkException(
+        'The server returned an unexpected response.',
+        code: 'bad_payload',
+      );
+    }
+    return map;
   }
 
   static int? _statusCode(Object error) {

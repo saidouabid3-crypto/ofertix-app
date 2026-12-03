@@ -45,6 +45,7 @@ import '../../features/product_details/product_details_loader_screen.dart';
 
 import 'app_routes.dart';
 import 'app_shell.dart';
+import 'route_fallback_screen.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -73,9 +74,7 @@ class AppRouter {
       case AppRoutes.deals:
         return _page(DealsScreen());
       case AppRoutes.dealFeed:
-        return _page(
-          SmartReelsScreen(baseUrl: ApiConfig.baseUrl),
-        );
+        return _page(SmartReelsScreen(baseUrl: ApiConfig.baseUrl));
       case AppRoutes.sell:
         return _page(const MarketplaceHomeScreen());
 
@@ -120,7 +119,17 @@ class AppRouter {
       case AppRoutes.localNearby:
         return _page(const NearbyOffersScreen());
       case AppRoutes.localStore:
-        final storeId = settings.arguments is String ? settings.arguments as String : '';
+        final storeId = settings.arguments is String
+            ? (settings.arguments as String).trim()
+            : '';
+        if (storeId.isEmpty) {
+          return _page(
+            const RouteFallbackScreen(
+              title: 'Store',
+              message: 'This store link is missing an id.',
+            ),
+          );
+        }
         return _page(StoreDetailsScreen(storeId: storeId));
       case AppRoutes.merchantDashboard:
         return _page(const MerchantDashboardScreen());
@@ -139,16 +148,22 @@ class AppRouter {
         final initialConvId = settings.arguments is String
             ? settings.arguments as String
             : null;
-        return _page(MarketplaceMessagesScreen(initialConversationId: initialConvId));
+        return _page(
+          MarketplaceMessagesScreen(initialConversationId: initialConvId),
+        );
 
       default:
-        if (settings.name != null && settings.name!.startsWith('${AppRoutes.product}/')) {
-          final productId = settings.name!.replaceFirst('${AppRoutes.product}/', '');
+        if (settings.name != null &&
+            settings.name!.startsWith('${AppRoutes.product}/')) {
+          final productId = settings.name!.replaceFirst(
+            '${AppRoutes.product}/',
+            '',
+          );
           if (productId.isNotEmpty) {
             return _page(ProductDetailsLoaderScreen(productId: productId));
           }
         }
-        return _page(SplashScreen());
+        return _page(const RouteFallbackScreen());
     }
   }
 

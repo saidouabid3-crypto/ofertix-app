@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../core/errors/error_handler.dart';
 import '../../models/home_feed.dart';
 import '../../models/product.dart';
 import '../../models/local_store_model.dart';
@@ -69,18 +70,26 @@ class HomeProvider extends ChangeNotifier {
         _homeFeedService.markSeen(p.id);
       }
     } catch (e) {
-      errorMessage = e.toString();
-      final fallback = await _repository
-          .getProducts(countryCode: country)
-          .first;
-      products = fallback;
-      _buildFallbackDisplaySections(fallback);
-      nearbyProducts = _filterNearbyProducts(fallback);
-      localStores = await _loadLocalStores(country);
+      errorMessage = ErrorHandler.message(e);
+      try {
+        final fallback = await _repository
+            .getProducts(countryCode: country)
+            .first
+            .timeout(const Duration(seconds: 20));
+        if (fallback.isNotEmpty) {
+          products = fallback;
+          _buildFallbackDisplaySections(fallback);
+          nearbyProducts = _filterNearbyProducts(fallback);
+          errorMessage = null;
+        }
+        localStores = await _loadLocalStores(country);
+      } catch (_) {
+        // Keep deals already on screen when a refresh cannot reach the API.
+      }
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
 
   Future<List<LocalStoreModel>> _loadLocalStores(String countryCode) async {
@@ -267,5 +276,4 @@ class HomeProvider extends ChangeNotifier {
         .toString()
         .replaceFirst(RegExp(r'/$'), '');
   }
-
 }
