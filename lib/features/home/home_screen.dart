@@ -11,7 +11,9 @@ import '../../models/product.dart';
 import '../../models/ofertix_ad_model.dart';
 import '../../services/home_feed_service.dart';
 import '../../widgets/daily_ai_hunt_section.dart';
+import '../../core/errors/user_facing_error.dart';
 import '../../widgets/load_error_view.dart';
+import '../../widgets/skeleton_box.dart';
 import '../../widgets/product_grid_card.dart';
 import '../../widgets/ofertix_ad_slot.dart';
 import '../product_details/product_details_screen.dart';
@@ -40,10 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String _homeMessage(String raw) {
-    if (raw.startsWith('home.')) return raw.tr();
-    return raw;
-  }
+  String _homeMessage(String raw) => userFacingError(raw);
 
   Future<void> openProduct(Product product) async {
     // Track seen before opening so the next feed refresh demotes it
@@ -948,20 +947,21 @@ class _LoadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppThemeColors.surface(context),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppThemeColors.border(context)),
       ),
-      child: Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(
-            color: AppColors.orange,
-            strokeWidth: 2,
-          ),
-        ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: SkeletonBox(radius: 16)),
+          SizedBox(height: 10),
+          SkeletonBox(width: 110, height: 12),
+          SizedBox(height: 8),
+          SkeletonBox(width: 64, height: 12),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/api_endpoints.dart';
+import '../../core/errors/error_handler.dart';
 import '../../core/json/json_readers.dart';
 import '../../models/product.dart';
 import '../../services/api_service.dart';
@@ -14,6 +15,7 @@ class SearchProvider extends ChangeNotifier {
   // ── State ──────────────────────────────────────────────────────────────────
   bool isLoading = false;
   bool isError = false;
+  String? errorMessage;
   List<Product> results = [];
   List<String> suggestions = [];
   Map<String, dynamic>? detectedIntent;
@@ -65,6 +67,7 @@ class SearchProvider extends ChangeNotifier {
 
     isLoading = true;
     isError = false;
+    errorMessage = null;
     _lastQuery = q;
     notifyListeners();
 
@@ -82,10 +85,9 @@ class SearchProvider extends ChangeNotifier {
         'sort': sortMode,
       };
 
-      final response = await ApiService.instance.post(
-        ApiEndpoints.productSearch,
-        body: body,
-      );
+      final response = await ApiService.instance
+          .post(ApiEndpoints.productSearch, body: body)
+          .timeout(const Duration(seconds: 12));
 
       final data = JsonReaders.asMap(response);
       if (data != null) {
@@ -118,8 +120,9 @@ class SearchProvider extends ChangeNotifier {
         suggestions = [];
         detectedIntent = null;
       }
-    } catch (_) {
+    } catch (error) {
       isError = true;
+      errorMessage = ErrorHandler.message(error);
       results = [];
       suggestions = [];
       detectedIntent = null;
@@ -130,6 +133,11 @@ class SearchProvider extends ChangeNotifier {
   }
 
   // ── Re-run with current filters ───────────────────────────────────────────
+
+  Future<void> retry({String? countryCode}) async {
+    if (_lastQuery.isEmpty) return;
+    await search(_lastQuery, countryCode: countryCode);
+  }
 
   Future<void> reapplyFilters({String? countryCode}) async {
     if (_lastQuery.isEmpty) return;

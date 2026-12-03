@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../models/product.dart';
+import '../../core/errors/user_facing_error.dart';
 import '../../widgets/ai_search_bar.dart';
 import '../../widgets/category_chip.dart';
+import '../../widgets/load_error_view.dart';
 import '../../widgets/product_grid_card.dart';
+import '../../widgets/skeleton_box.dart';
 import '../product_details/product_details_screen.dart';
 import 'search_provider.dart';
 
@@ -86,7 +89,11 @@ class _SearchScreenState extends State<SearchScreen> {
           return Scaffold(
             backgroundColor: AppThemeColors.background(context),
             body: SafeArea(
-              child: CustomScrollView(
+              child: RefreshIndicator(
+                color: AppColors.brand,
+                onRefresh: () => provider.retry(),
+                child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
@@ -246,9 +253,18 @@ class _SearchScreenState extends State<SearchScreen> {
 
                   // ── Loading ─────────────────────────────────────────────
                   if (provider.isLoading)
-                    const SliverFillRemaining(
-                      child: Center(
-                        child: CircularProgressIndicator(color: AppColors.orange),
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(18, 8, 18, 24),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          children: [
+                            SkeletonBox(height: 72, radius: 16),
+                            SizedBox(height: 12),
+                            SkeletonBox(height: 72, radius: 16),
+                            SizedBox(height: 12),
+                            SkeletonBox(height: 72, radius: 16),
+                          ],
+                        ),
                       ),
                     )
 
@@ -256,27 +272,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   else if (provider.isError)
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(40),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.wifi_off_rounded,
-                                  color: AppThemeColors.muted(context), size: 44),
-                              const SizedBox(height: 14),
-                              Text(
-                                'search.searchFailed'.tr(),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: AppThemeColors.muted(context),
-                                  fontSize: 15,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ],
-                          ),
+                      child: LoadErrorView(
+                        message: userFacingError(
+                          provider.errorMessage ?? 'search.searchFailed',
                         ),
+                        retryLabel: 'home.retry'.tr(),
+                        onRetry: () => provider.retry(),
                       ),
                     )
 
@@ -403,6 +404,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           );

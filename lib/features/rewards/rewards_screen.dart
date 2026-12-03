@@ -2,312 +2,184 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/user_facing_error.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/load_error_view.dart';
+import '../../widgets/skeleton_box.dart';
 import 'rewards_provider.dart';
 
 class RewardsScreen extends StatelessWidget {
-  const RewardsScreen({super.key});
+  const RewardsScreen({super.key, this.provider});
+
+  final RewardsProvider? provider;
 
   @override
   Widget build(BuildContext context) {
+    if (provider != null) {
+      return ChangeNotifierProvider.value(
+        value: provider!,
+        child: const RewardsView(),
+      );
+    }
     return ChangeNotifierProvider(
       create: (_) => RewardsProvider(),
-      child: const _RewardsBody(),
+      child: const RewardsView(),
     );
   }
 }
 
-class _RewardsBody extends StatelessWidget {
-  const _RewardsBody();
+class RewardsView extends StatelessWidget {
+  const RewardsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RewardsProvider>();
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.orange,
-          onRefresh: () => provider.refresh(),
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.all(20),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    // ── Header ─────────────────────────────────────────────
-                    Row(
-                      children: [
-                        Text(
-                          'auto.rewards_rewards_screen.rewards'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 38,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1.2,
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.orange.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            _vipLabel(provider.coins),
-                            style: const TextStyle(
-                              color: AppColors.orange,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // ── Main coins card ─────────────────────────────────────
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(28),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF7A00), Color(0xFF7C3AED)],
-                        ),
-                        borderRadius: BorderRadius.circular(34),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.orange.withValues(alpha: 0.35),
-                            blurRadius: 40,
-                            offset: const Offset(0, 20),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(
-                                Icons.workspace_premium_rounded,
-                                color: Colors.white,
-                                size: 42,
-                              ),
-                              Spacer(),
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 26),
-                          Text(
-                            'auto.rewards_rewards_screen.ofertix_coins'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          provider.isLoading
-                              ? const SizedBox(
-                                  width: 32,
-                                  height: 32,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.5,
-                                  ),
-                                )
-                              : Text(
-                                  '${provider.coins}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 52,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -2,
-                                  ),
-                                ),
-                          const SizedBox(height: 20),
-                          LinearProgressIndicator(
-                            value: _levelProgress(provider.coins),
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.15),
-                            valueColor: const AlwaysStoppedAnimation(
-                              Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _progressLabel(provider.coins),
-                            style:
-                                const TextStyle(color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 34),
-
-                    // ── Daily missions (not yet tracked — coming soon) ──────
-                    Text(
-                      'auto.rewards_rewards_screen.daily_missions'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    _missionCard(
-                      icon: Icons.search_rounded,
-                      title: 'rewards.missionSearch'.tr(),
-                      reward: '+20',
-                    ),
-                    _missionCard(
-                      icon: Icons.shopping_bag_rounded,
-                      title: 'rewards.missionOpenDeal'.tr(),
-                      reward: '+15',
-                    ),
-                    _missionCard(
-                      icon: Icons.people_alt_rounded,
-                      title: 'rewards.missionInvite'.tr(),
-                      reward: '+100',
-                    ),
-                    _missionCard(
-                      icon: Icons.flash_on_rounded,
-                      title: 'rewards.missionDailyLogin'.tr(),
-                      reward: '+5',
-                    ),
-
-                    const SizedBox(height: 30),
-
-                    // ── AI booster banner ───────────────────────────────────
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome,
-                            color: AppColors.orange,
-                            size: 52,
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'auto.rewards_rewards_screen.ai_reward_booster'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'auto.rewards_rewards_screen.ai_automatically_boosts_your_rewards_w'.tr(),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.gray,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 40),
-                  ]),
-                ),
+      backgroundColor: AppThemeColors.background(context),
+      appBar: AppBar(title: Text('rewards.title'.tr())),
+      body: RefreshIndicator(
+        color: AppColors.brand,
+        onRefresh: provider.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            _BalanceCard(provider: provider),
+            const SizedBox(height: 20),
+            Text(
+              'rewards.missionsTitle'.tr(),
+              style: TextStyle(
+                color: text,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'rewards.missionsHint'.tr(),
+              style: TextStyle(color: muted, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            _MissionRow(title: 'rewards.missionSearch'.tr()),
+            _MissionRow(title: 'rewards.missionOpenDeal'.tr()),
+            _MissionRow(title: 'rewards.missionInvite'.tr()),
+            _MissionRow(title: 'rewards.missionDailyLogin'.tr()),
+          ],
         ),
       ),
     );
   }
+}
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({required this.provider});
 
-  /// VIP level based on real coin count.
-  String _vipLabel(int coins) {
-    final level = (coins ~/ 100) + 1;
-    return 'LEVEL $level';
-  }
+  final RewardsProvider provider;
 
-  /// Progress within the current level (0.0 – 1.0).
-  double _levelProgress(int coins) {
-    final coinsInLevel = coins % 100;
-    return coinsInLevel / 100;
-  }
+  @override
+  Widget build(BuildContext context) {
+    final text = AppThemeColors.text(context);
+    final muted = AppThemeColors.muted(context);
+    final level = (provider.coins ~/ 100) + 1;
+    final progress = (provider.coins % 100) / 100;
 
-  String _progressLabel(int coins) {
-    final remaining = 100 - (coins % 100);
-    return '$remaining ${'rewards.coinsToNextLevel'.tr()}';
-  }
-
-  Widget _missionCard({
-    required IconData icon,
-    required String title,
-    required String reward,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.orange.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(icon, color: AppColors.orange),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppThemeColors.surface(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppThemeColors.border(context)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'rewards.coins'.tr(),
+            style: TextStyle(color: muted, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          if (provider.isLoading)
+            const SkeletonBox(width: 96, height: 36, radius: 8)
+          else if (provider.errorMessage != null)
+            LoadErrorView(
+              message: userFacingError(provider.errorMessage!),
+              retryLabel: 'home.retry'.tr(),
+              onRetry: provider.refresh,
+            )
+          else
+            Text(
+              '${provider.coins}',
+              style: TextStyle(
+                color: text,
+                fontSize: 40,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1,
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
+          if (provider.errorMessage == null) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: provider.isLoading ? null : progress,
+                minHeight: 6,
+                backgroundColor: AppThemeColors.border(context),
+                color: AppColors.brand,
               ),
-              decoration: BoxDecoration(
-                color: AppColors.green.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                reward,
-                style: const TextStyle(
-                  color: AppColors.green,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'rewards.level'.tr(namedArgs: {'level': '$level'}),
+              style: TextStyle(color: muted, fontWeight: FontWeight.w600),
             ),
           ],
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissionRow extends StatelessWidget {
+  const _MissionRow({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppThemeColors.surface(context),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppThemeColors.border(context)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: AppThemeColors.text(context),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'rewards.comingSoon'.tr(),
+            style: const TextStyle(
+              color: AppColors.brand,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
     );
   }
