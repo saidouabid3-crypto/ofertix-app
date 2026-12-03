@@ -18,6 +18,13 @@ subprojects {
 }
 
 subprojects {
+    // Some Flutter plugins still declare compileSdk 31. Their AndroidX
+    // dependencies require 34 or newer, so lift library modules to the app SDK.
+    afterEvaluate {
+        extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.apply {
+            compileSdk = 36
+        }
+    }
     project.evaluationDependsOn(":app")
 }
 
