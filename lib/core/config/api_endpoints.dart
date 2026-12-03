@@ -204,6 +204,15 @@ class ApiEndpoints {
   static const String scan = '/api/scan';
   static const String scanProduct = '/api/scan/product';
 
+  /// Photo search. Multipart field name is [imageSearchFileField].
+  /// Adjust this path if the backend lands the route under another name.
+  static const String imageSearch = '/api/image-search';
+  static const String imageSearchFileField = 'image';
+
+  /// Price-drop alerts. Writes require a Firebase ID token.
+  static const String priceAlerts = '/api/price-alerts';
+  static String priceAlert(String alertId) => '/api/price-alerts/$alertId';
+
   // --- Backward-compatible Uri getters -------------------------------------
   static Uri productsUri({String? countryCode, int? limit}) =>
       ApiConfig.uri(products, {'country': countryCode, 'limit': limit});
