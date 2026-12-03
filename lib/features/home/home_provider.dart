@@ -43,12 +43,18 @@ class HomeProvider extends ChangeNotifier {
     errorMessage = null;
     notifyListeners();
 
-    await _loadUserLocation();
+    try {
+      await _loadUserLocation().timeout(const Duration(seconds: 4));
+    } catch (_) {
+      userPosition = null;
+    }
 
     final country = countryCode ?? await SettingsService.instance.getCountry();
 
     try {
-      homeFeed = await _homeFeedService.getHomeFeed(countryCode: country);
+      homeFeed = await _homeFeedService
+          .getHomeFeed(countryCode: country)
+          .timeout(const Duration(seconds: 12));
       products = _dedupe([
         ...homeFeed.heroDeals,
         ...homeFeed.hotDeals,

@@ -26,7 +26,13 @@ class NotificationService {
   );
 
   Future<void> initialize() async {
-    await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    try {
+      await _messaging
+          .requestPermission(alert: true, badge: true, sound: true)
+          .timeout(const Duration(seconds: 12));
+    } catch (_) {
+      // Permission UI can be dismissed or Play services can stall.
+    }
 
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
@@ -64,8 +70,12 @@ class NotificationService {
     // Route user to the messages screen when tapping a message notification
     // from the background or terminated state.
     FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageTap);
-    final initial = await _messaging.getInitialMessage();
-    if (initial != null) _handleMessageTap(initial);
+    try {
+      final initial = await _messaging.getInitialMessage().timeout(
+        const Duration(seconds: 5),
+      );
+      if (initial != null) _handleMessageTap(initial);
+    } catch (_) {}
 
     // Start token-refresh listener once and register token for any user
     // who is already logged in when the app starts.

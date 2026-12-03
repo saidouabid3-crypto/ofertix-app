@@ -25,11 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
 
-    final settings = SettingsService.instance;
-    final destination = resolveStartupDestination(
-      onboardingCompleted: await OnboardingRepository().isCompleted(),
-      firstLaunch: await settings.isFirstLaunch(),
-      hasSavedCountry: await settings.hasSavedCountry(),
+    final destination = await _destination().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () => StartupDestination.onboarding,
     );
     if (!mounted) return;
 
@@ -39,6 +37,19 @@ class _SplashScreenState extends State<SplashScreen> {
       StartupDestination.home => AppRoutes.home,
     };
     Navigator.pushReplacementNamed(context, route);
+  }
+
+  Future<StartupDestination> _destination() async {
+    try {
+      final settings = SettingsService.instance;
+      return resolveStartupDestination(
+        onboardingCompleted: await OnboardingRepository().isCompleted(),
+        firstLaunch: await settings.isFirstLaunch(),
+        hasSavedCountry: await settings.hasSavedCountry(),
+      );
+    } catch (_) {
+      return StartupDestination.onboarding;
+    }
   }
 
   @override
