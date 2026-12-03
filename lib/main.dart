@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -20,6 +21,7 @@ import 'services/push_identity_service.dart';
 import 'core/navigation/app_routes.dart';
 
 import 'core/localization/language_config.dart';
+import 'core/startup/startup_guard.dart';
 import 'core/theme/app_theme.dart';
 
 import 'providers/theme_provider.dart';
@@ -34,32 +36,39 @@ import 'providers/rewards_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: '.env.example', isOptional: true);
+  // Local only. A failure here must not keep the window on the native splash.
+  await runStartupStep(dotenv.load(fileName: '.env.example', isOptional: true));
+  await runStartupStep(EasyLocalization.ensureInitialized());
 
-  await EasyLocalization.ensureInitialized();
+  final firebaseReady =
+      await runStartupStep<bool>(() async {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+        return true;
+      }()) ??
+      false;
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  if (!kIsWeb) {
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-      kReleaseMode,
+  if (firebaseReady && !kIsWeb) {
+    await runStartupStep(
+      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode),
     );
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
     ui.PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: false);
+      return false;
     };
   }
 
-  await PushIdentityService.instance.start();
-
-  // A restarted app can still have a Firebase user while the HTTP client
-  // has no token. Protected routes 401 without this.
-  await AuthService.instance.syncCachedToken();
-  await PushIdentityService.instance.login(AuthService.instance.currentUserId);
-
-  // Initialize local notifications + FCM listener. Safe to call before runApp.
-  await NotificationService.instance.initialize();
+  if (firebaseReady) {
+    await runStartupStep(PushIdentityService.instance.start());
+    // A restarted app can still have a Firebase user while the HTTP client
+    // has no token. Token refresh can wait on the network, so it is bounded.
+    await runStartupStep(AuthService.instance.syncCachedToken());
+    await runStartupStep(
+      PushIdentityService.instance.login(AuthService.instance.currentUserId),
+    );
+  }
 
   runApp(
     EasyLocalization(
@@ -77,6 +86,14 @@ Future<void> main() async {
       child: const OfertixApp(),
     ),
   );
+
+  // Notification permission needs a resumed activity. Waiting for it before
+  // runApp deadlocks the first frame, so the phone stays on the launch window.
+  if (firebaseReady) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(runStartupStep(NotificationService.instance.initialize()));
+    });
+  }
 }
 
 class OfertixApp extends StatelessWidget {
