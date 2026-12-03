@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-
+import '../core/security/safe_url_launcher.dart';
 import '../models/ad_banner_model.dart';
 import '../services/ad_service.dart';
 
@@ -46,14 +45,7 @@ class _AdCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
   Future<void> _openAd(BuildContext context) async {
-    final uri = Uri.tryParse(ad.trackingLink.trim());
-
-    if (uri == null) {
-      _showSnack(context, 'رابط الإعلان غير صالح');
-      return;
-    }
-
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await SafeUrlLauncher.open(ad.trackingLink);
 
     if (!opened && context.mounted) {
       _showSnack(context, 'ماقدرناش نفتح الإعلان');

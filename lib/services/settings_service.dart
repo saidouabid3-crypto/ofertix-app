@@ -25,6 +25,12 @@ class SettingsService {
     return (prefs.getString(_countryKey) ?? 'es').trim().toLowerCase();
   }
 
+  Future<bool> hasSavedCountry() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_countryKey);
+    return saved != null && saved.trim().isNotEmpty;
+  }
+
   Future<void> setCurrency(String currency) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_currencyKey, currency.trim().toUpperCase());
@@ -124,6 +130,8 @@ class SettingsService {
   }) async {
     await instance.setCountry(country);
     await instance.setCurrency(currency);
+    await instance.setMarketConfirmed(true);
+    await instance.setFirstLaunchDone();
   }
 
   static Future<void> saveTheme(bool dark) => instance.setDarkMode(dark);

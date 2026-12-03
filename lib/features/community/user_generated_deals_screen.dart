@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/validation/input_validators.dart';
 import '../../models/user_generated_deal_model.dart';
 import '../../services/user_deal_service.dart';
+import '../../widgets/load_error_view.dart';
 
 class UserGeneratedDealsScreen extends StatefulWidget {
   UserGeneratedDealsScreen({super.key});
@@ -15,6 +18,7 @@ class UserGeneratedDealsScreen extends StatefulWidget {
 
 class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
   bool loading = true;
+  String? errorMessage;
   List<UserGeneratedDealModel> deals = [];
 
   @override
@@ -24,11 +28,17 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => loading = true);
+    setState(() {
+      loading = true;
+      errorMessage = null;
+    });
     try {
       final items = await UserDealService.instance.listDeals();
       if (!mounted) return;
       setState(() => deals = items);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => errorMessage = ErrorHandler.message(e));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -42,24 +52,51 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
           ? AppColors.background
           : AppColors.lightBackground,
       appBar: AppBar(
-        title: Text('auto.community_user_generated_deals_screen.community_deals'.tr(),
+        title: Text(
+          'auto.community_user_generated_deals_screen.community_deals'.tr(),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreateDeal,
         icon: Icon(Icons.add_a_photo_rounded),
-        label: Text('auto.community_user_generated_deals_screen.upload_deal'.tr(),
+        label: Text(
+          'auto.community_user_generated_deals_screen.upload_deal'.tr(),
         ),
       ),
       body: loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : errorMessage != null && deals.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
+                LoadErrorView(
+                  message: errorMessage!,
+                  retryLabel: 'home.retry'.tr(),
+                  onRetry: _load,
+                ),
+              ],
+            )
           : RefreshIndicator(
               onRefresh: _load,
               child: deals.isEmpty
-                  ? Center(
-                      child: Text('auto.community_user_generated_deals_screen.no_community_deals_yet'.tr()
-                            .tr(),
-                      ),
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Text(
+                          'auto.community_user_generated_deals_screen.no_community_deals_yet'
+                              .tr(),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'community.approvedOnly'.tr(),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     )
                   : ListView.builder(
                       padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
@@ -77,7 +114,13 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
       isScrollControlled: true,
       builder: (_) => _CreateDealSheet(),
     );
-    if (created == true) _load();
+    if (created == true) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('community.submittedForReview'.tr())),
+      );
+      _load();
+    }
   }
 }
 
@@ -170,9 +213,22 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
   }
 
   Future<void> _save() async {
-    final current = double.tryParse(price.text.replaceAll(',', '.'));
-    final old = double.tryParse(oldPrice.text.replaceAll(',', '.'));
-    if (current == null || current <= 0) return;
+    final current = InputValidators.positivePrice(price.text);
+    final old = oldPrice.text.trim().isEmpty
+        ? null
+        : InputValidators.positivePrice(oldPrice.text);
+    if (title.text.trim().length < 3 || store.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add a title and a store name.')),
+      );
+      return;
+    }
+    if (current == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a price greater than zero.')),
+      );
+      return;
+    }
     setState(() => saving = true);
     try {
       await UserDealService.instance.createDeal(
@@ -204,7 +260,8 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('auto.community_user_generated_deals_screen.upload_local_deal'.tr()
+            Text(
+              'auto.community_user_generated_deals_screen.upload_local_deal'
                   .tr(),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
             ),
@@ -212,7 +269,7 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
             TextField(
               controller: title,
               decoration: InputDecoration(
-                labelText: 'auto.community_user_generated_deals_screen.title'.tr()
+                labelText: 'auto.community_user_generated_deals_screen.title'
                     .tr(),
               ),
             ),
@@ -220,7 +277,7 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
             TextField(
               controller: store,
               decoration: InputDecoration(
-                labelText: 'auto.community_user_generated_deals_screen.store'.tr()
+                labelText: 'auto.community_user_generated_deals_screen.store'
                     .tr(),
               ),
             ),
@@ -229,7 +286,7 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
               controller: price,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'auto.community_user_generated_deals_screen.price'.tr()
+                labelText: 'auto.community_user_generated_deals_screen.price'
                     .tr(),
               ),
             ),
@@ -238,14 +295,15 @@ class _CreateDealSheetState extends State<_CreateDealSheet> {
               controller: oldPrice,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'auto.community_user_generated_deals_screen.old_price'.tr(),
+                labelText:
+                    'auto.community_user_generated_deals_screen.old_price'.tr(),
               ),
             ),
             SizedBox(height: 10),
             TextField(
               controller: city,
               decoration: InputDecoration(
-                labelText: 'auto.community_user_generated_deals_screen.city'.tr()
+                labelText: 'auto.community_user_generated_deals_screen.city'
                     .tr(),
               ),
             ),

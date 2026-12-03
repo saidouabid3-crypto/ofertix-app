@@ -1,14 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../core/security/safe_url_launcher.dart';
 import '../../models/global_deal_model.dart';
 
 class GlobalAlternativeCard extends StatelessWidget {
   final GlobalAlternativeCardData data;
   const GlobalAlternativeCard({super.key, required this.data});
   Future<void> _openUrl() async {
-    final uri = Uri.tryParse(data.url);
-    if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await SafeUrlLauncher.open(data.url);
   }
 
   @override
@@ -42,10 +41,14 @@ class GlobalAlternativeCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('auto_sweep.screens_widgets_global_alternative_card.global_alternative'.tr(),
+                    Text(
+                      'auto_sweep.screens_widgets_global_alternative_card.global_alternative'
+                          .tr(),
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
-                    Text('auto_sweep.screens_widgets_global_alternative_card.a_smarter_option_for_your_country'.tr(),
+                    Text(
+                      'auto_sweep.screens_widgets_global_alternative_card.a_smarter_option_for_your_country'
+                          .tr(),
                       style: const TextStyle(color: Colors.black54),
                     ),
                   ],
@@ -114,7 +117,10 @@ class GlobalAlternativeCard extends StatelessWidget {
               const SizedBox(width: 12),
               FilledButton(
                 onPressed: hasUrl ? _openUrl : null,
-                child: Text('auto_sweep.screens_widgets_global_alternative_card.view_deal'.tr()),
+                child: Text(
+                  'auto_sweep.screens_widgets_global_alternative_card.view_deal'
+                      .tr(),
+                ),
               ),
             ],
           ),

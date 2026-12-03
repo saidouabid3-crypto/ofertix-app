@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../core/security/safe_url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../models/mystery_box_model.dart';
@@ -93,7 +93,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('auto.mystery_box_mystery_box_screen.reward_claimed'.tr(),
+        content: Text(
+          'auto.mystery_box_mystery_box_screen.reward_claimed'.tr(),
         ),
       ),
     );
@@ -102,9 +103,12 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
   Future<void> _openDeal() async {
     final url = reward?.dealUrl ?? '';
     if (url.isEmpty) return;
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await SafeUrlLauncher.open(url);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That deal link cannot be opened.')),
+      );
+    }
   }
 
   @override
@@ -114,7 +118,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
       backgroundColor: isDark ? Colors.black : Color(0xFFF8F9FA),
       appBar: AppBar(
         backgroundColor: isDark ? Colors.black : Color(0xFFF8F9FA),
-        title: Text('auto.mystery_box_mystery_box_screen.blind_deal_box'.tr(),
+        title: Text(
+          'auto.mystery_box_mystery_box_screen.blind_deal_box'.tr(),
           style: TextStyle(fontWeight: FontWeight.w900),
         ),
       ),
@@ -181,7 +186,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
                           child: ElevatedButton.icon(
                             onPressed: _claim,
                             icon: Icon(Icons.check_circle_rounded),
-                            label: Text('auto.mystery_box_mystery_box_screen.claim'.tr(),
+                            label: Text(
+                              'auto.mystery_box_mystery_box_screen.claim'.tr(),
                             ),
                           ),
                         ),
@@ -190,7 +196,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
                           child: OutlinedButton.icon(
                             onPressed: _openDeal,
                             icon: Icon(Icons.open_in_new_rounded),
-                            label: Text('auto.mystery_box_mystery_box_screen.open'.tr(),
+                            label: Text(
+                              'auto.mystery_box_mystery_box_screen.open'.tr(),
                             ),
                           ),
                         ),
@@ -207,7 +214,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
                         ),
                       ),
                       icon: Icon(Icons.ios_share_rounded),
-                      label: Text('auto.mystery_box_mystery_box_screen.share_my_box'.tr(),
+                      label: Text(
+                        'auto.mystery_box_mystery_box_screen.share_my_box'.tr(),
                       ),
                     ),
                   ],
@@ -299,7 +307,8 @@ class _BoxCard extends StatelessWidget {
               style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
             ),
             SizedBox(height: 5),
-            Text('auto.mystery_box_mystery_box_screen.open_once_per_day'.tr(),
+            Text(
+              'auto.mystery_box_mystery_box_screen.open_once_per_day'.tr(),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: Colors.black54,
@@ -328,7 +337,8 @@ class _RewardCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('auto.mystery_box_mystery_box_screen.you_got'.tr(),
+          Text(
+            'auto.mystery_box_mystery_box_screen.you_got'.tr(),
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: Colors.black54,

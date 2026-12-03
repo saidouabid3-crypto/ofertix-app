@@ -1471,5 +1471,10 @@
   "profile.editUsernameChars": "استخدم أحرفًا أو أرقامًا أو شرطة سفلية فقط.",
   "profile.editBioMax": "140 حرفًا كحد أقصى.",
   "profile.saving": "جارٍ الحفظ...",
-  "profile.saveProfile": "حفظ الملف الشخصي"
+  "profile.saveProfile": "حفظ الملف الشخصي",
+  "home.feedError": "تعذر تحميل العروض. تحقق من الاتصال وحاول مرة أخرى.",
+  "home.feedStale": "تعذر التحديث. نعرض آخر العروض التي تم تحميلها.",
+  "home.retry": "إعادة المحاولة",
+  "community.submittedForReview": "تم الإرسال. يظهر هنا بعد الموافقة.",
+  "community.approvedOnly": "تُعرض فقط عروض المجتمع الموافق عليها."
 }

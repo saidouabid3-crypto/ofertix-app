@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/error_handler.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../core/validation/input_validators.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../repositories/auth_repository.dart';
@@ -33,11 +35,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  bool get _validEmail {
-    final email = emailController.text.trim();
-    return RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email);
-  }
-
   void _showSnack(String message) {
     ScaffoldMessenger.of(
       context,
@@ -49,12 +46,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final password = passwordController.text;
     final confirm = confirmPasswordController.text;
 
-    if (!_validEmail) {
+    if (!InputValidators.isEmail(email)) {
       _showSnack('register.invalidEmail'.tr());
       return;
     }
 
-    if (password.length < 6) {
+    if (!InputValidators.isPassword(password)) {
       _showSnack('register.passwordTooShort'.tr());
       return;
     }
@@ -73,19 +70,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       // Grab the global WatchlistProvider reference before navigation
       // removes this widget from the tree.
-      final watchlistProvider =
-          Provider.of<WatchlistProvider>(context, listen: false);
+      final watchlistProvider = Provider.of<WatchlistProvider>(
+        context,
+        listen: false,
+      );
 
       // Fire guest watchlist migration asynchronously — never blocks auth flow.
       // Refreshes the in-memory cache once migration completes.
-      WatchlistService.instance.migrateLocalToFirestore().then((_) {
-        watchlistProvider.refresh();
-      }).catchError((_) {});
+      WatchlistService.instance
+          .migrateLocalToFirestore()
+          .then((_) {
+            watchlistProvider.refresh();
+          })
+          .catchError((_) {});
 
       Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
     } catch (e) {
       if (!mounted) return;
-      _showSnack('register.registerFailed'.tr(namedArgs: {'error': e.toString()}));
+      _showSnack(
+        'register.registerFailed'.tr(
+          namedArgs: {'error': ErrorHandler.message(e)},
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -205,7 +211,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: isLoading ? null : register,
                     icon: Icon(Icons.person_add_rounded),
                     label: Text(
-                      isLoading ? 'register.creating'.tr() : 'register.createButton'.tr(),
+                      isLoading
+                          ? 'register.creating'.tr()
+                          : 'register.createButton'.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
@@ -220,14 +228,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('auto.auth_register_screen.already_have_account'.tr(),
+                  Text(
+                    'auto.auth_register_screen.already_have_account'.tr(),
                     style: TextStyle(color: ui.muted),
                   ),
                   TextButton(
                     onPressed: () {
                       Navigator.pushReplacementNamed(context, AppRoutes.login);
                     },
-                    child: Text('auto.auth_register_screen.login'.tr(),
+                    child: Text(
+                      'auto.auth_register_screen.login'.tr(),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w900,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../widgets/load_error_view.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
 import 'trending_provider.dart';
@@ -15,26 +16,38 @@ class TrendingScreen extends StatelessWidget {
       create: (_) => TrendingProvider()..initialize(),
       child: Consumer<TrendingProvider>(
         builder: (context, provider, child) {
+          final background = AppThemeColors.background(context);
+          final text = AppThemeColors.text(context);
+          final muted = AppThemeColors.muted(context);
+
           if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: AppColors.background,
-              body: Center(
+            return Scaffold(
+              backgroundColor: background,
+              body: const Center(
                 child: CircularProgressIndicator(color: AppColors.orange),
               ),
             );
           }
 
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: background,
             appBar: AppBar(
-              backgroundColor: Colors.transparent,
+              backgroundColor: background,
+              foregroundColor: text,
               title: const Text('Trending'),
             ),
-            body: provider.products.isEmpty
-                ? const Center(
+            body: provider.errorMessage != null
+                ? Center(
+                    child: LoadErrorView(
+                      message: provider.errorMessage!,
+                      onRetry: provider.initialize,
+                    ),
+                  )
+                : provider.products.isEmpty
+                ? Center(
                     child: Text(
                       'No trending products yet',
-                      style: TextStyle(color: AppColors.gray),
+                      style: TextStyle(color: muted),
                     ),
                   )
                 : GridView.builder(

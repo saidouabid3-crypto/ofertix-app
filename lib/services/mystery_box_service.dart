@@ -1,3 +1,5 @@
+import '../core/errors/app_exception.dart';
+import '../core/json/json_readers.dart';
 import '../core/network/api_client.dart';
 import '../models/mystery_box_model.dart';
 import 'auth_service.dart';
@@ -25,7 +27,7 @@ class MysteryBoxService {
       ApiEndpoints.mysteryBoxToday,
       extraHeaders: await _authHeader(),
     );
-    return MysteryBoxModel.fromJson(Map<String, dynamic>.from(decoded as Map));
+    return MysteryBoxModel.fromJson(_requireMap(decoded));
   }
 
   Future<MysteryRewardModel> open({String unlockMethod = 'shake'}) async {
@@ -38,9 +40,7 @@ class MysteryBoxService {
         'client_nonce': DateTime.now().millisecondsSinceEpoch.toString(),
       },
     );
-    return MysteryRewardModel.fromJson(
-      Map<String, dynamic>.from(decoded as Map),
-    );
+    return MysteryRewardModel.fromJson(_requireMap(decoded));
   }
 
   Future<void> claim(String rewardId) async {
@@ -49,5 +49,16 @@ class MysteryBoxService {
       extraHeaders: await _authHeader(),
       body: {'reward_id': rewardId},
     );
+  }
+
+  Map<String, dynamic> _requireMap(dynamic decoded) {
+    final map = JsonReaders.asMap(decoded);
+    if (map == null) {
+      throw const NetworkException(
+        'The server returned an unexpected mystery box.',
+        code: 'bad_payload',
+      );
+    }
+    return map;
   }
 }

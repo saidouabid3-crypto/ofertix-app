@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../core/security/safe_url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -345,11 +345,7 @@ class _OfertixReelsVideoAdState extends State<OfertixReelsVideoAd> {
         ? widget.ad.trackingUrl.trim()
         : _extractIframeSrc(widget.ad.mediaUrl);
 
-    final uri = Uri.tryParse(_normalizeUrl(rawUrl));
-
-    if (uri == null || !uri.hasScheme) return;
-
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await SafeUrlLauncher.open(_normalizeUrl(rawUrl));
   }
 
   String _extractIframeSrc(String value) {
@@ -569,7 +565,8 @@ class _ReelsStyleAdInfo extends StatelessWidget {
               ),
             ],
           ),
-          child: Text('auto_sweep.widgets_ofertix_reels_video_ad.sponsored'.tr(),
+          child: Text(
+            'auto_sweep.widgets_ofertix_reels_video_ad.sponsored'.tr(),
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
@@ -609,7 +606,8 @@ class _ReelsStyleAdInfo extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: onOpen,
             icon: const Icon(Icons.shopping_bag_rounded, size: 20),
-            label: Text('auto_sweep.widgets_ofertix_reels_video_ad.ver_oferta'.tr(),
+            label: Text(
+              'auto_sweep.widgets_ofertix_reels_video_ad.ver_oferta'.tr(),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
             ),
             style: ElevatedButton.styleFrom(

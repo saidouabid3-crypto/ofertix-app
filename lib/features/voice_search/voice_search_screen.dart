@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../search/search_screen.dart';
 
 import 'voice_search_provider.dart';
 
@@ -16,12 +17,16 @@ class VoiceSearchScreen extends StatelessWidget {
 
       child: Consumer<VoiceSearchProvider>(
         builder: (context, provider, child) {
+          final background = AppThemeColors.background(context);
+          final text = AppThemeColors.text(context);
+          final muted = AppThemeColors.muted(context);
+
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: background,
 
             appBar: AppBar(
-              backgroundColor: Colors.transparent,
-
+              backgroundColor: background,
+              foregroundColor: text,
               title: const Text('Voice Search'),
             ),
 
@@ -69,8 +74,8 @@ class VoiceSearchScreen extends StatelessWidget {
                   Text(
                     provider.isListening ? 'Listening...' : 'Tap to speak',
 
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: text,
 
                       fontSize: 24,
 
@@ -81,14 +86,32 @@ class VoiceSearchScreen extends StatelessWidget {
                   const SizedBox(height: 18),
 
                   Text(
-                    provider.recognizedText.isEmpty
-                        ? 'Your voice search will appear here.'
-                        : provider.recognizedText,
+                    provider.errorMessage ??
+                        (provider.recognizedText.isEmpty
+                            ? 'Your voice search will appear here.'
+                            : provider.recognizedText),
 
                     textAlign: TextAlign.center,
 
-                    style: const TextStyle(color: AppColors.gray, height: 1.5),
+                    style: TextStyle(color: muted, height: 1.5),
                   ),
+
+                  if (provider.recognizedText.trim().isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SearchScreen(
+                              initialQuery: provider.recognizedText.trim(),
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Search these words'),
+                    ),
+                  ],
 
                   const SizedBox(height: 40),
 

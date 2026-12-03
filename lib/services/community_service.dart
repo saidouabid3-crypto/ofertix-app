@@ -1,3 +1,5 @@
+import '../core/errors/app_exception.dart';
+import '../core/json/json_readers.dart';
 import '../core/network/api_client.dart';
 import '../models/community_vote_model.dart';
 import 'auth_service.dart';
@@ -16,8 +18,10 @@ class CommunityService {
     required String targetId,
     required String vote,
   }) async {
+    await _auth.ensureIdToken();
     await _api.post(
       ApiEndpoints.communityVote,
+      authorized: true,
       body: {
         'target_type': targetType,
         'target_id': targetId,
@@ -44,6 +48,13 @@ class CommunityService {
       },
     );
 
-    return VoteSummaryModel.fromJson(Map<String, dynamic>.from(decoded as Map));
+    final map = JsonReaders.asMap(decoded);
+    if (map == null) {
+      throw const NetworkException(
+        'The server returned an unexpected vote summary.',
+        code: 'bad_payload',
+      );
+    }
+    return VoteSummaryModel.fromJson(map);
   }
 }

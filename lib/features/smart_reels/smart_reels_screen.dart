@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../core/security/safe_url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../models/smart_reel_model.dart';
@@ -360,13 +360,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       await service.trackClick(reel.id);
     } catch (_) {}
 
-    final uri = Uri.tryParse(reel.affiliateUrl);
-    if (uri == null) {
-      showSnack('Link no válido');
-      return;
-    }
-
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final ok = await SafeUrlLauncher.open(reel.affiliateUrl);
     if (!ok && mounted) showSnack('smartReels.cannotOpenLink'.tr());
   }
 
@@ -398,7 +392,8 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _CommentsSheet(reel: reel, service: service, baseUrl: widget.baseUrl),
+      builder: (_) =>
+          _CommentsSheet(reel: reel, service: service, baseUrl: widget.baseUrl),
     );
 
     if (added == true) {
@@ -1181,7 +1176,9 @@ class _ReelInfo extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  reel.isFollowing ? 'reels.following'.tr() : 'reels.follow'.tr(),
+                  reel.isFollowing
+                      ? 'reels.following'.tr()
+                      : 'reels.follow'.tr(),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -1507,7 +1504,11 @@ class _MenuTile extends StatelessWidget {
 }
 
 class _CommentsSheet extends StatefulWidget {
-  _CommentsSheet({required this.reel, required this.service, required this.baseUrl});
+  _CommentsSheet({
+    required this.reel,
+    required this.service,
+    required this.baseUrl,
+  });
 
   final SmartReelModel reel;
   final SmartReelService service;
@@ -1524,7 +1525,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   bool loading = true;
   bool sending = false;
   List<SmartReelComment> comments = [];
-  final Set<String> _likedIds = {}; // local-only heart toggle — no backend count
+  final Set<String> _likedIds =
+      {}; // local-only heart toggle — no backend count
 
   void _deleteComment(SmartReelComment c) {
     setState(() => comments.removeWhere((x) => x.id == c.id));
@@ -1538,7 +1540,11 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         backgroundColor: const Color(0xFF1A1A1A),
         title: const Text(
           'Editar comentario',
-          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: TextField(
           controller: tc,
@@ -1557,11 +1563,20 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.white54)),
+            child: const Text(
+              'Cancelar',
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, tc.text.trim()),
-            child: const Text('Guardar', style: TextStyle(color: Color(0xFFFF8A00), fontWeight: FontWeight.w800)),
+            child: const Text(
+              'Guardar',
+              style: TextStyle(
+                color: Color(0xFFFF8A00),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ],
       ),
@@ -1675,7 +1690,6 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         SnackBar(
           content: Text(
             'auto.smart_reels_smart_reels_screen.no_se_pudo_enviar_el_comentario'
-                .tr()
                 .tr(),
           ),
         ),
@@ -1727,7 +1741,6 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   ? Center(
                       child: Text(
                         'auto.smart_reels_smart_reels_screen.se_el_primero_en_comentar'
-                            .tr()
                             .tr(),
                         style: TextStyle(
                           color: Colors.white54,
@@ -1770,8 +1783,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                 child: CircleAvatar(
                                   radius: 18,
                                   backgroundColor: Colors.white12,
-                                  backgroundImage: c.userAvatarUrl
-                                          .startsWith('http')
+                                  backgroundImage:
+                                      c.userAvatarUrl.startsWith('http')
                                       ? CachedNetworkImageProvider(
                                           c.userAvatarUrl,
                                         )
@@ -1847,11 +1860,18 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               const SizedBox(width: 8),
                               // Heart — local toggle only
                               GestureDetector(
-                                onTap: () => setState(() => liked
-                                    ? _likedIds.remove(c.id)
-                                    : _likedIds.add(c.id)),
+                                onTap: () => setState(
+                                  () => liked
+                                      ? _likedIds.remove(c.id)
+                                      : _likedIds.add(c.id),
+                                ),
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    0,
+                                    0,
+                                    0,
+                                  ),
                                   child: Icon(
                                     liked
                                         ? Icons.favorite_rounded
@@ -1865,7 +1885,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               ),
                               // Edit / delete — own comments only
                               if (c.userId.trim().isNotEmpty &&
-                                  c.userId == AuthService.instance.currentUserId)
+                                  c.userId ==
+                                      AuthService.instance.currentUserId)
                                 PopupMenuButton<String>(
                                   onSelected: (v) {
                                     if (v == 'edit') _editComment(c);
@@ -1880,19 +1901,45 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                   itemBuilder: (_) => [
                                     PopupMenuItem<String>(
                                       value: 'edit',
-                                      child: Row(children: [
-                                        const Icon(Icons.edit_outlined, size: 15, color: Colors.white70),
-                                        const SizedBox(width: 8),
-                                        Text('Editar', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14)),
-                                      ]),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.edit_outlined,
+                                            size: 15,
+                                            color: Colors.white70,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Editar',
+                                            style: TextStyle(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                     PopupMenuItem<String>(
                                       value: 'delete',
-                                      child: Row(children: [
-                                        const Icon(Icons.delete_outline_rounded, size: 15, color: Colors.redAccent),
-                                        const SizedBox(width: 8),
-                                        const Text('Eliminar', style: TextStyle(color: Colors.redAccent, fontSize: 14)),
-                                      ]),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.delete_outline_rounded,
+                                            size: 15,
+                                            color: Colors.redAccent,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Text(
+                                            'Eliminar',
+                                            style: TextStyle(
+                                              color: Colors.redAccent,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1905,55 +1952,54 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             SafeArea(
               top: false,
               child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Colors.white10)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      focusNode: _focusNode,
-                      style: const TextStyle(color: Colors.white),
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText:
-                            'auto.smart_reels_smart_reels_screen.escribe_un_comentario'
-                                .tr()
-                                .tr(),
-                        hintStyle: TextStyle(color: Colors.white38),
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.08),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          borderSide: BorderSide.none,
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: Colors.white10)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        focusNode: _focusNode,
+                        style: const TextStyle(color: Colors.white),
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          hintText:
+                              'auto.smart_reels_smart_reels_screen.escribe_un_comentario'
+                                  .tr(),
+                          hintStyle: TextStyle(color: Colors.white38),
+                          filled: true,
+                          fillColor: Colors.white.withValues(alpha: 0.08),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: Colors.white,
-                    child: IconButton(
-                      onPressed: sending ? null : sendComment,
-                      icon: sending
-                          ? SizedBox(
-                              width: 17,
-                              height: 17,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.black,
-                              ),
-                            )
-                          : Icon(Icons.send_rounded, color: Colors.black),
+                    SizedBox(width: 10),
+                    CircleAvatar(
+                      radius: 25,
+                      backgroundColor: Colors.white,
+                      child: IconButton(
+                        onPressed: sending ? null : sendComment,
+                        icon: sending
+                            ? SizedBox(
+                                width: 17,
+                                height: 17,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.black,
+                                ),
+                              )
+                            : Icon(Icons.send_rounded, color: Colors.black),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             ), // SafeArea
           ],
         ),
@@ -2310,7 +2356,6 @@ class _EmptyState extends StatelessWidget {
               SizedBox(height: 8),
               Text(
                 'auto.smart_reels_smart_reels_screen.publica_el_primer_smart_reel_de_oferti'
-                    .tr()
                     .tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(

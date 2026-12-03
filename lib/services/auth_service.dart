@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../core/errors/app_exception.dart';
 import 'api_service.dart';
 import 'fcm_token_service.dart';
 import 'firebase_service.dart';
@@ -77,9 +78,23 @@ class AuthService {
     return await currentUser?.getIdToken();
   }
 
-  Future<void> _syncToken() async {
+  /// Keeps the API client in sync with a persisted Firebase session.
+  /// Safe to call at startup when nobody is signed in.
+  Future<void> syncCachedToken() async {
     final token = await getIdToken();
-
     ApiService.instance.setToken(token);
   }
+
+  /// Refreshes the Firebase ID token and attaches it to [ApiService].
+  /// Protected writes must call this before `authorized: true`.
+  Future<void> ensureIdToken() async {
+    final token = (await getIdToken())?.trim() ?? '';
+    if (token.isEmpty) {
+      ApiService.instance.clearToken();
+      throw const UnauthorizedException('Please log in to continue.');
+    }
+    ApiService.instance.setToken(token);
+  }
+
+  Future<void> _syncToken() => syncCachedToken();
 }

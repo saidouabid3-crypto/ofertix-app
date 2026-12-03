@@ -94,15 +94,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _uploadedAvatarUrl = url;
         _avatarUploading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('profile.avatarUpdated'.tr())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('profile.avatarUpdated'.tr())));
     } catch (_) {
       if (!mounted) return;
       setState(() => _avatarUploading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('profile.avatarFailed'.tr())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('profile.avatarFailed'.tr())));
     }
   }
 
@@ -302,7 +302,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               )
                             : Icon(Icons.save_rounded),
                         label: Text(
-                          provider.isSaving ? 'profile.saving'.tr() : 'profile.saveProfile'.tr(),
+                          provider.isSaving
+                              ? 'profile.saving'.tr()
+                              : 'profile.saveProfile'.tr(),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
@@ -545,7 +547,6 @@ class _CreatorCard extends StatelessWidget {
                 SizedBox(height: 3),
                 Text(
                   'auto.profile_edit_profile_screen.activa_tu_perfil_para_publicar_ofertas'
-                      .tr()
                       .tr(),
                   style: TextStyle(
                     color: ui.muted,

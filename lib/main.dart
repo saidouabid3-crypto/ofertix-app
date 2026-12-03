@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'firebase_options.dart';
 
 import 'core/navigation/app_router.dart';
+import 'services/auth_service.dart';
 import 'services/notification_service.dart';
 import 'core/navigation/app_routes.dart';
 
@@ -27,11 +28,15 @@ import 'providers/rewards_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: '.env', mergeWith: {}, isOptional: true);
+  await dotenv.load(fileName: '.env.example', isOptional: true);
 
   await EasyLocalization.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // A restarted app can still have a Firebase user while the HTTP client
+  // has no token. Protected routes 401 without this.
+  await AuthService.instance.syncCachedToken();
 
   // Initialize local notifications + FCM listener. Safe to call before runApp.
   await NotificationService.instance.initialize();

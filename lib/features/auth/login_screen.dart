@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/error_handler.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../core/validation/input_validators.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../repositories/auth_repository.dart';
@@ -31,11 +33,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  bool get _validEmail {
-    final email = emailController.text.trim();
-    return RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email);
-  }
-
   void _showSnack(String message) {
     ScaffoldMessenger.of(
       context,
@@ -46,13 +43,13 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = emailController.text.trim();
     final password = passwordController.text;
 
-    if (!_validEmail) {
-      _showSnack('Enter a valid email');
+    if (!InputValidators.isEmail(email)) {
+      _showSnack('register.invalidEmail'.tr());
       return;
     }
 
-    if (password.length < 6) {
-      _showSnack('Password must be at least 6 characters');
+    if (!InputValidators.isPassword(password)) {
+      _showSnack('register.passwordTooShort'.tr());
       return;
     }
 
@@ -65,19 +62,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
       // Grab the global WatchlistProvider reference before navigation
       // removes this widget from the tree.
-      final watchlistProvider =
-          Provider.of<WatchlistProvider>(context, listen: false);
+      final watchlistProvider = Provider.of<WatchlistProvider>(
+        context,
+        listen: false,
+      );
 
       // Fire guest watchlist migration asynchronously — never blocks auth flow.
       // Refreshes the in-memory cache once migration completes.
-      WatchlistService.instance.migrateLocalToFirestore().then((_) {
-        watchlistProvider.refresh();
-      }).catchError((_) {});
+      WatchlistService.instance
+          .migrateLocalToFirestore()
+          .then((_) {
+            watchlistProvider.refresh();
+          })
+          .catchError((_) {});
 
       Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
     } catch (e) {
       if (!mounted) return;
-      _showSnack('Login failed: $e');
+      _showSnack(ErrorHandler.message(e));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -153,7 +155,8 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('auto.auth_login_screen.no_account'.tr(),
+                  Text(
+                    'auto.auth_login_screen.no_account'.tr(),
                     style: TextStyle(color: ui.muted),
                   ),
                   TextButton(
@@ -163,7 +166,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         AppRoutes.register,
                       );
                     },
-                    child: Text('auto.auth_login_screen.create_one'.tr(),
+                    child: Text(
+                      'auto.auth_login_screen.create_one'.tr(),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w900,

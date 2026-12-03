@@ -312,7 +312,6 @@ class _AIDealBrainScreenState extends State<AIDealBrainScreen> {
             SizedBox(height: 8),
             Text(
               'auto.ai_brain_ai_deal_brain_screen.add_a_question_or_product_title_to_sta'
-                  .tr()
                   .tr(),
               textAlign: TextAlign.center,
               style: TextStyle(color: muted, fontWeight: FontWeight.w700),
@@ -380,7 +379,6 @@ class _HeroBrainCard extends StatelessWidget {
           SizedBox(height: 10),
           Text(
             'auto.ai_brain_ai_deal_brain_screen.fake_discount_check_buy_wait_avoid_spe'
-                .tr()
                 .tr(),
             style: TextStyle(
               color: Colors.white,

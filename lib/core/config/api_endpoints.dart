@@ -157,6 +157,9 @@ class ApiEndpoints {
   // --- Smart reels ----------------------------------------------------------
   static const String smartReels = '/smart-reels';
   static const String smartReelsFeed = '/smart-reels/feed';
+
+  /// The only implemented video upload. `POST /api/reels/upload-video`
+  /// does not exist on the backend.
   static const String smartReelsUpload = '/smart-reels/upload';
   static String smartReel(String reelId) => '/smart-reels/$reelId';
   static String smartReelMessage(String reelId) =>
@@ -170,7 +173,6 @@ class ApiEndpoints {
       '/smart-reels/$reelId/comments';
   static String smartReelCreatorFollow(String creatorId) =>
       '/smart-reels/creators/$creatorId/follow';
-  static const String reelsUploadVideo = '/api/reels/upload-video';
 
   // --- Messages -------------------------------------------------------------
   static const String messagesInbox = '/messages/inbox';

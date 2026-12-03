@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../core/config/api_config.dart';
+import '../core/json/json_readers.dart';
 import '../models/product.dart';
 import 'product_service.dart';
 
@@ -32,7 +34,7 @@ class ScanService {
   Future<String?> _nameFromBarcode(String barcode) async {
     try {
       final uri = Uri.parse(
-        'https://world.openfoodfacts.org/api/v0/product/$barcode.json',
+        '${ApiConfig.openFoodFactsProduct}/${Uri.encodeComponent(barcode)}.json',
       );
       final response = await http
           .get(uri, headers: {'User-Agent': 'Ofertix/1.0'})
@@ -40,19 +42,24 @@ class ScanService {
 
       if (response.statusCode != 200) return null;
 
-      final data = json.decode(response.body) as Map<String, dynamic>;
-      if (data['status'] != 1) return null;
+      final data = JsonReaders.asMap(json.decode(response.body));
+      if (data == null || data['status'] != 1) return null;
 
-      final product = data['product'] as Map<String, dynamic>? ?? {};
+      final product = JsonReaders.asMap(data['product']) ?? <String, dynamic>{};
 
       // Prefer localized Spanish name → generic name → brand + generic
       final nameEs = (product['product_name_es'] ?? '').toString().trim();
       final nameGen = (product['product_name'] ?? '').toString().trim();
-      final brand   = (product['brands'] ?? '').toString().trim().split(',').first.trim();
+      final brand = (product['brands'] ?? '')
+          .toString()
+          .trim()
+          .split(',')
+          .first
+          .trim();
 
       if (nameEs.isNotEmpty) return nameEs;
       if (nameGen.isNotEmpty) return nameGen;
-      if (brand.isNotEmpty)   return brand;
+      if (brand.isNotEmpty) return brand;
       return null;
     } catch (_) {
       return null;
