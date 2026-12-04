@@ -202,12 +202,13 @@ class _ProductGridCardState extends State<ProductGridCard> {
 
   String get storeLabel {
     final value = product.store.trim();
-    if (value.isEmpty) return 'OFERTIX';
+    if (value.isEmpty) return '';
     return value.toUpperCase();
   }
 
   String get verdictLabel {
-    switch (product.aiVerdict) {
+    if (!product.hasApiVerdict) return '';
+    switch (product.aiVerdict.trim().toLowerCase()) {
       case 'buy_now':
         return 'dealVerdict.buyNow'.tr();
       case 'safe_deal':
@@ -217,9 +218,18 @@ class _ProductGridCardState extends State<ProductGridCard> {
       case 'avoid':
         return 'dealVerdict.avoid'.tr();
       default:
-        final label = product.aiVerdictLabel.trim();
-        return label;
+        return '';
     }
+  }
+
+  String _money(BuildContext context, double price, {bool monthly = false}) {
+    return PriceUtils.formatPrice(
+      price,
+      product.currency,
+      languageCode: context.locale.languageCode,
+      monthly: monthly,
+      monthlySuffix: 'price.perMonth'.tr(),
+    );
   }
 
   Color get verdictColor {
@@ -299,7 +309,16 @@ class _ProductGridCardState extends State<ProductGridCard> {
                             child: Stack(
                               children: [
                                 Positioned.fill(
-                                  child: CachedNetworkImage(
+                                  child: product.image.trim().isEmpty
+                                      ? ColoredBox(
+                                          color: imageFallback,
+                                          child: Icon(
+                                            Icons.image_outlined,
+                                            color: muted,
+                                            size: 30,
+                                          ),
+                                        )
+                                      : CachedNetworkImage(
                                     imageUrl: product.image,
                                     fit: BoxFit.cover,
                                     placeholder: (_, __) => Container(
@@ -345,8 +364,11 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                   Positioned(
                                     top: 8,
                                     left: 8,
-                                    child: AlvenookDiscountBadge(
-                                      '-${product.discount}%',
+                                    child: Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: AlvenookDiscountBadge(
+                                        '-${product.discount}%',
+                                      ),
                                     ),
                                   ),
 
@@ -459,7 +481,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
 
                                   Text(
                                     product.name,
-                                    maxLines: 2,
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: text,
@@ -516,9 +538,11 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                           alignment: Alignment.centerLeft,
                                           child: product.newPrice > 0
                                               ? Text(
-                                                  PriceUtils.formatPrice(
+                                                  _money(
+                                                    context,
                                                     product.newPrice,
-                                                    product.currency,
+                                                    monthly:
+                                                        product.isMonthlyPrice,
                                                   ),
                                                   maxLines: 1,
                                                   style: TextStyle(
@@ -550,10 +574,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                         const SizedBox(width: 5),
                                         Flexible(
                                           child: Text(
-                                            PriceUtils.formatPrice(
-                                              product.oldPrice,
-                                              product.currency,
-                                            ),
+                                            _money(context, product.oldPrice),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(

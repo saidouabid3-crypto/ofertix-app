@@ -1536,5 +1536,6 @@
   "rewards.missionsTitle": "المهام",
   "rewards.missionsHint": "هذه المهام غير متتبعة بعد. العملات أعلاه هي رصيد حسابك.",
   "rewards.comingSoon": "غير نشطة",
-  "admin.reviewTab": "مراجعة"
+  "admin.reviewTab": "مراجعة",
+  "price.perMonth": "/شهر"
 }

@@ -1536,5 +1536,6 @@
   "rewards.missionsTitle": "Misiones",
   "rewards.missionsHint": "Estas misiones todavía no se registran. Las monedas de arriba son el saldo de tu cuenta.",
   "rewards.comingSoon": "Inactiva",
-  "admin.reviewTab": "Revisión"
+  "admin.reviewTab": "Revisión",
+  "price.perMonth": "/mes"
 }

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../core/utils/price_utils.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/alvenook_brand.dart';
 import '../../models/ai_deal_brain_result.dart';
@@ -165,7 +166,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   Future<void> _shareProduct() async {
     final product = widget.product;
-    final price = _formatPrice(product.newPrice);
+    final price = _formatPrice(product.newPrice, monthly: true);
     final buffer = StringBuffer(product.name);
     if (price.isNotEmpty) buffer.write('\n$price');
     if (product.affiliateUrl.trim().isNotEmpty) {
@@ -346,22 +347,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     }
   }
 
-  String _formatPrice(double price) {
-    if (price <= 0) return '';
-    final c = widget.product.currency.trim().toUpperCase();
-    final f = price.toStringAsFixed(2);
-    switch (c) {
-      case 'EUR':
-        return '$f€';
-      case 'USD':
-        return '\$$f';
-      case 'GBP':
-        return '£$f';
-      case 'JPY':
-        return '¥${price.toStringAsFixed(0)}';
-      default:
-        return (c.isEmpty || c == 'GLOBAL') ? '$f€' : '$f $c';
-    }
+  String _formatPrice(double price, {bool monthly = false}) {
+    return PriceUtils.formatPrice(
+      price,
+      widget.product.currency,
+      languageCode: context.locale.languageCode,
+      monthly: monthly && widget.product.isMonthlyPrice,
+      monthlySuffix: 'price.perMonth'.tr(),
+    );
   }
 
   // ─── BUILD ─────────────────────────────────────────────────────────────────
@@ -620,7 +613,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${_imageIndex + 1} / ${images.length}',
+                  PriceUtils.ltr('${_imageIndex + 1} / ${images.length}'),
                   style: TextStyle(
                     color: AppThemeColors.text(context),
                     fontSize: 12,
@@ -686,75 +679,56 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.newPrice > 0
-                      ? _formatPrice(product.newPrice)
-                      : 'productTrust.priceNeedsReviewShort'.tr(),
-                  style: TextStyle(
-                    color: product.newPrice > 0
-                        ? AppThemeColors.text(context)
-                        : const Color(0xFFFF9800),
-                    fontSize: product.newPrice > 0 ? 28 : 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                    height: 1,
-                  ),
-                ),
-                if (product.newPrice > 0)
-                  Text(
-                    'dealVerdict.approxPriceNote'.tr(),
-                    style: TextStyle(
-                      color: AppThemeColors.muted(context),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-              ],
+            Text(
+              product.newPrice > 0
+                  ? _formatPrice(product.newPrice, monthly: true)
+                  : 'productTrust.priceNeedsReviewShort'.tr(),
+              style: TextStyle(
+                color: product.newPrice > 0
+                    ? AppThemeColors.text(context)
+                    : const Color(0xFFFF9800),
+                fontSize: product.newPrice > 0 ? 28 : 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                height: 1,
+              ),
             ),
-            if (hasDiscount) ...[
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _formatPrice(product.oldPrice),
-                    style: TextStyle(
-                      color: AppThemeColors.muted(context),
-                      fontSize: 16,
-                      decoration: TextDecoration.lineThrough,
-                      height: 1.5,
-                    ),
-                  ),
-                  AlvenookDiscountBadge('-${product.discount}%'),
-                ],
+            if (product.newPrice > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                'dealVerdict.approxPriceNote'.tr(),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
-            const Spacer(),
-            if (product.isHot)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.green.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  'HOT',
-                  style: TextStyle(
-                    color: AppColors.green,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                  ),
+            if (hasDiscount) ...[
+              const SizedBox(height: 8),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _formatPrice(product.oldPrice),
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
+                        fontSize: 16,
+                        decoration: TextDecoration.lineThrough,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AlvenookDiscountBadge('-${product.discount}%'),
+                  ],
                 ),
               ),
+            ],
           ],
         ),
         if (product.rating > 0) ...[
@@ -1255,14 +1229,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         child: Row(
           children: [
-            Column(
+            Flexible(
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   product.newPrice > 0
-                      ? _formatPrice(product.newPrice)
+                      ? _formatPrice(product.newPrice, monthly: true)
                       : 'productTrust.priceNeedsReviewShort'.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: product.newPrice > 0
                         ? AppThemeColors.text(context)
@@ -1275,6 +1252,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 if (product.newPrice > 0)
                   Text(
                     'product.approxPrice'.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppThemeColors.muted(context),
                       fontSize: 11,
@@ -1282,6 +1261,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
               ],
+            ),
             ),
             const SizedBox(width: 16),
             Expanded(

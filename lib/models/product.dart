@@ -68,6 +68,12 @@ class Product {
   final Map<String, dynamic>? mediaQuality;
   final Map<String, dynamic>? linkHealth;
 
+  /// `monthly` when the API says this figure is a monthly price.
+  final String priceType;
+
+  /// `month` when the API says the price repeats each month.
+  final String pricePeriod;
+
   const Product({
     required this.id,
     required this.name,
@@ -133,7 +139,25 @@ class Product {
     this.sourceTrustScoreAtImport,
     this.mediaQuality,
     this.linkHealth,
+    this.priceType = '',
+    this.pricePeriod = '',
   });
+
+  bool get isMonthlyPrice {
+    final type = priceType.trim().toLowerCase();
+    final period = pricePeriod.trim().toLowerCase();
+    return type == 'monthly' ||
+        type == 'month' ||
+        period == 'month' ||
+        period == 'monthly';
+  }
+
+  /// True only when the API sent a real verdict. Empty, "wait", and
+  /// "unknown" are not verdicts.
+  bool get hasApiVerdict {
+    const known = {'buy_now', 'safe_deal', 'risky', 'avoid'};
+    return known.contains(aiVerdict.trim().toLowerCase());
+  }
 
   static double toDouble(dynamic value) {
     if (value == null) return 0.0;
@@ -206,7 +230,31 @@ class Product {
 
   static String _currency(dynamic value) {
     final raw = value?.toString().trim().toUpperCase() ?? '';
-    return RegExp(r'^[A-Z]{3}$').hasMatch(raw) ? raw : 'EUR';
+    if (raw == 'GLOBAL') return '';
+    return RegExp(r'^[A-Z]{3}$').hasMatch(raw) ? raw : '';
+  }
+
+  static String _cleanToken(dynamic value) {
+    final raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return '';
+    const placeholders = {
+      'wait',
+      'unknown',
+      'none',
+      'null',
+      'n/a',
+      'na',
+    };
+    if (placeholders.contains(raw.toLowerCase())) return '';
+    return raw;
+  }
+
+  static String _firstText(Map<String, dynamic> map, List<String> keys) {
+    for (final key in keys) {
+      final text = map[key]?.toString().trim() ?? '';
+      if (text.isNotEmpty) return text;
+    }
+    return '';
   }
 
   static String _url(dynamic value) {
@@ -331,19 +379,26 @@ class Product {
             map['link'] ??
             map['url'],
       ),
-      isHot: toBool(map['isHot']) || toInt(map['dealScore']) >= 75,
+      isHot: map.containsKey('isHot') && toBool(map['isHot']),
       country: country,
       countryCode: country,
       availableCountries: available,
       shipsTo: ships,
-      currency: _currency(map['currency']),
+      currency: _currency(
+        _firstText(map, [
+          'normalizedCurrency',
+          'currencyCode',
+          'priceCurrency',
+          'currency',
+        ]),
+      ),
       lat: lat,
       lng: lng,
       isOnline: online,
       views: toInt(map['views']),
       clicks: toInt(map['clicks']),
       sales: toInt(map['sales'] ?? map['soldCount'] ?? map['sold']),
-      featured: toBool(map['featured']) || toInt(map['trustScore']) >= 75,
+      featured: map.containsKey('featured') && toBool(map['featured']),
       sponsored: toBool(map['sponsored']),
       isExpired: toBool(map['isExpired'] ?? map['is_expired']),
       isExplicitlyGlobal: toBool(
@@ -359,8 +414,8 @@ class Product {
       trustScore: toInt(map['trustScore']),
       qualityScore: toInt(map['qualityScore']),
       riskScore: toInt(map['riskScore']),
-      aiVerdict: map['aiVerdict']?.toString() ?? 'wait',
-      aiVerdictLabel: map['aiVerdictLabel']?.toString() ?? 'Wait',
+      aiVerdict: _cleanToken(map['aiVerdict'] ?? map['verdict']),
+      aiVerdictLabel: _cleanToken(map['aiVerdictLabel']),
       fakeDiscountRisk: map['fakeDiscountRisk']?.toString() ?? 'unknown',
       dealDNA: dnaRaw is Map ? Map<String, dynamic>.from(dnaRaw) : const {},
       priceAccuracy: map['priceAccuracy']?.toString() ?? 'estimated',
@@ -368,9 +423,14 @@ class Product {
       finalPriceInStore: map.containsKey('finalPriceInStore')
           ? toBool(map['finalPriceInStore'])
           : true,
-      priceNote:
-          map['priceNote']?.toString() ??
-          'Precio aprox. · precio final en tienda',
+      priceNote: map['priceNote']?.toString().trim() ?? '',
+      priceType: _firstText(map, ['priceType', 'price_type']),
+      pricePeriod: _firstText(map, [
+        'pricePeriod',
+        'price_period',
+        'billingPeriod',
+        'billing_period',
+      ]),
       shippingPrice: toDouble(map['shippingPrice'] ?? map['shipping_price']),
       freeShipping: toBool(map['freeShipping'] ?? map['free_shipping']),
       estimatedDelivery:

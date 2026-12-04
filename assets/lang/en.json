@@ -1536,5 +1536,6 @@
   "rewards.missionsTitle": "Missions",
   "rewards.missionsHint": "These missions are not tracked yet. Coins above are the balance saved on your account.",
   "rewards.comingSoon": "Not active",
-  "admin.reviewTab": "Review"
+  "admin.reviewTab": "Review",
+  "price.perMonth": "/mo"
 }
