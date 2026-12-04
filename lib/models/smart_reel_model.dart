@@ -213,9 +213,16 @@ class SmartReelModel {
     final value = status.trim().toLowerCase();
     // The feed endpoint already returns approved reels. A missing status
     // stays visible. An explicit rejected or draft status does not.
-    if (value.isEmpty) return true;
-    const hidden = {'rejected', 'pending', 'draft', 'hidden', 'blocked', 'test'};
-    return !hidden.contains(value);
+    if (const {'rejected', 'pending', 'draft', 'hidden', 'blocked', 'test'}.contains(value)) {
+      return false;
+    }
+    final placeholderAuthor = creatorName.trim().toLowerCase() == 'creator';
+    if (productId.trim().isEmpty &&
+        title.trim().length < 8 &&
+        (creatorName.trim().isEmpty || placeholderAuthor)) {
+      return false;
+    }
+    return true;
   }
 
   bool get hasDiscount {

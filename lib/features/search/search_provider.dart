@@ -105,7 +105,10 @@ class SearchProvider extends ChangeNotifier {
 
         final rawSugg = data['suggestions'];
         suggestions = rawSugg is List
-            ? rawSugg.whereType<String>().where(_isUsefulSuggestion).toList()
+            ? rawSugg
+                .whereType<String>()
+                .where((item) => _isUsefulSuggestion(item) && _relatedSuggestion(item, q))
+                .toList()
             : [];
 
         // Intent
@@ -174,6 +177,22 @@ class SearchProvider extends ChangeNotifier {
     final text = value.trim().toLowerCase();
     if (text.length < 3) return false;
     return !_categoryNoise.contains(text);
+  }
+
+  static bool _relatedSuggestion(String suggestion, String query) {
+    final text = suggestion.trim().toLowerCase();
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty || text.contains(q) || q.contains(text)) return true;
+    final tokens = q.split(RegExp(r'\s+'));
+    for (final token in tokens) {
+      if (token.length < 3) continue;
+      if (text.contains(token)) return true;
+      final synonyms = _synonyms[token] ?? const <String>[];
+      if (synonyms.any((item) => text.contains(item) || item.contains(text))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static bool _matchesQuery(Product product, String query) {

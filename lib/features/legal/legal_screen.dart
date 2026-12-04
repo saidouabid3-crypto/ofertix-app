@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,7 +28,7 @@ class LegalScreen extends StatelessWidget {
     );
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the link.')),
+        SnackBar(content: Text('legal.openFailed'.tr())),
       );
     }
   }
@@ -44,7 +45,7 @@ class LegalScreen extends StatelessWidget {
       appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
-        title: Text(title),
+        title: Text(_localizedTitle(title)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -55,13 +56,11 @@ class LegalScreen extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: () => _open(context),
                 icon: const Icon(Icons.open_in_new_rounded),
-                label: Text('Open the full $title'),
+                label: Text('legal.openFull'.tr(namedArgs: {'title': _localizedTitle(title)})),
               ),
             ),
           Text(
-            hosted
-                ? 'A short copy is below. The full page is the link above.'
-                : 'The owner has not published a public URL yet. This is the draft that ships with the app.',
+            hosted ? 'legal.hostedNote'.tr() : 'legal.draftNote'.tr(),
             style: TextStyle(color: muted, height: 1.4),
           ),
           const SizedBox(height: 16),
@@ -69,5 +68,16 @@ class LegalScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _localizedTitle(String value) {
+    switch (value) {
+      case 'Privacy Policy':
+        return 'settings.privacy'.tr();
+      case 'Terms of Use':
+        return 'settings.terms'.tr();
+      default:
+        return value;
+    }
   }
 }

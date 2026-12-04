@@ -1581,5 +1581,9 @@
   "account.deleteNeedPassword": "أدخل كلمة المرور للتأكيد.",
   "scan.unavailable": "الكاميرا غير متاحة على هذا الجهاز. الصق رابط منتج.",
   "categories.gifts": "هدايا",
-  "coupons.openDeal": "فتح العرض"
+  "coupons.openDeal": "فتح العرض",
+  "legal.openFull": "فتح {title}",
+  "legal.hostedNote": "في الأسفل نسخة قصيرة. الصفحة الكاملة هي الرابط أعلاه.",
+  "legal.draftNote": "لم تُنشر صفحة عامة بعد. هذه مسودة التطبيق.",
+  "legal.openFailed": "تعذر فتح الرابط."
 }

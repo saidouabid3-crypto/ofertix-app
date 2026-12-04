@@ -169,7 +169,7 @@
   "auto.scan_scan_screen.ofertix_buscara_coincidencias_online_y": "Alvenook will look for online matches",
   "auto.scan_scan_screen.scan_again": "Scan again",
   "auto.scan_scan_screen.smart_scanner": "Smart scanner",
-  "scan.title": "Smart Scanner",
+  "scan.title": "Scanner",
   "scan.hint": "Point camera at barcode or QR code",
   "scan.detected": "Code detected!",
   "scan.orPasteLink": "Or paste a product link",
@@ -1581,5 +1581,9 @@
   "account.deleteNeedPassword": "Enter your password to confirm.",
   "scan.unavailable": "The camera is not available on this device. Paste a product link instead.",
   "categories.gifts": "Gifts",
-  "coupons.openDeal": "Open deal"
+  "coupons.openDeal": "Open deal",
+  "legal.openFull": "Open the full {title}",
+  "legal.hostedNote": "A short copy is below. The full page is the link above.",
+  "legal.draftNote": "The owner has not published a public URL yet. This is the draft that ships with the app.",
+  "legal.openFailed": "Could not open the link."
 }

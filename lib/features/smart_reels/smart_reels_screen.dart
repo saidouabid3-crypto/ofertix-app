@@ -1266,7 +1266,11 @@ class _ReelInfo extends StatelessWidget {
             if (reel.hasDiscount)
               Flexible(
                 child: Text(
-                  reel.oldPriceLabel,
+                  PriceUtils.formatPrice(
+                    reel.oldPrice ?? 0,
+                    reel.currency,
+                    languageCode: context.locale.languageCode,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

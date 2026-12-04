@@ -169,7 +169,7 @@
   "auto.scan_scan_screen.ofertix_buscara_coincidencias_online_y": "Alvenook buscara coincidencias online y",
   "auto.scan_scan_screen.scan_again": "Scan again",
   "auto.scan_scan_screen.smart_scanner": "Smart scanner",
-  "scan.title": "Smart Scanner",
+  "scan.title": "Escáner",
   "scan.hint": "Apunta la cámara al código de barras o QR",
   "scan.detected": "¡Código detectado!",
   "scan.orPasteLink": "O pega un enlace de producto",
@@ -1581,5 +1581,9 @@
   "account.deleteNeedPassword": "Escribe tu contraseña para confirmar.",
   "scan.unavailable": "La cámara no está disponible en este dispositivo. Pega un enlace de producto.",
   "categories.gifts": "Regalos",
-  "coupons.openDeal": "Abrir oferta"
+  "coupons.openDeal": "Abrir oferta",
+  "legal.openFull": "Abrir {title} completa",
+  "legal.hostedNote": "Abajo hay un resumen. La página completa es el enlace de arriba.",
+  "legal.draftNote": "Todavía no hay una página pública. Este es el borrador que va con la app.",
+  "legal.openFailed": "No se pudo abrir el enlace."
 }
