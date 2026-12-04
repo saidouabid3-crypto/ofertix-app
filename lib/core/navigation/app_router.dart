@@ -37,7 +37,6 @@ import '../../features/voice_search/voice_search_screen.dart';
 
 import '../../features/coupons/coupons_screen.dart';
 import '../../features/community/user_generated_deals_screen.dart';
-import '../../features/geo_alerts/geo_alerts_screen.dart';
 import '../../features/ai_brain/ai_deal_brain_screen.dart';
 import '../../features/mystery_box/mystery_box_screen.dart';
 import '../../features/local/nearby_offers_screen.dart';
@@ -158,7 +157,13 @@ class AppRouter {
       case AppRoutes.communityDeals:
         return _page(UserGeneratedDealsScreen());
       case AppRoutes.geoAlerts:
-        return _page(GeoAlertsScreen());
+        return _page(
+          const RouteFallbackScreen(
+            title: 'features.hiddenTitle',
+            message: 'features.geoHidden',
+            localize: true,
+          ),
+        );
       case AppRoutes.aiDealBrain:
         return _page(AIDealBrainScreen());
       case AppRoutes.mysteryBox:

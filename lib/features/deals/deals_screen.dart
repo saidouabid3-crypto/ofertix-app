@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -35,7 +36,7 @@ class DealsScreen extends StatelessWidget {
             appBar: AlvenookAppBar(
               backgroundColor: background,
               foregroundColor: text,
-              title: const Text('Deals'),
+              title: Text('deals.title'.tr()),
             ),
             body: provider.errorMessage != null
                 ? Center(
@@ -47,7 +48,7 @@ class DealsScreen extends StatelessWidget {
                 : provider.deals.isEmpty
                 ? Center(
                     child: Text(
-                      'No deals found',
+                      'deals.empty'.tr(),
                       style: TextStyle(color: muted),
                     ),
                   )
@@ -55,11 +56,15 @@ class DealsScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     itemCount: provider.deals.length,
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
+                        SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: MediaQuery.sizeOf(context).width >= 1000
+                              ? 4
+                              : MediaQuery.sizeOf(context).width >= 700
+                              ? 3
+                              : 2,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio: 0.56,
+                          childAspectRatio: 0.58,
                         ),
                     itemBuilder: (context, index) {
                       final product = provider.deals[index];

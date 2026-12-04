@@ -152,6 +152,12 @@ class ProfileScreen extends StatelessWidget {
                   isDark: isDark,
                   tiles: [
                     _SectionTile(
+                      icon: Icons.local_offer_outlined,
+                      title: 'coupons.title'.tr(),
+                      isDark: isDark,
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.coupons),
+                    ),
+                    _SectionTile(
                       icon: Icons.favorite_rounded,
                       title: 'profile.favorites'.tr(),
                       isDark: isDark,
@@ -233,7 +239,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     _SectionTile(
                       icon: Icons.help_outline_rounded,
-                      title: 'Ayuda y soporte',
+                      title: 'profile.help'.tr(),
                       isDark: isDark,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.about),
@@ -537,11 +543,11 @@ class _HeaderCard extends StatelessWidget {
             ],
           ),
 
+          if (onEdit != null || onViewPublic != null) ...[
           const SizedBox(height: 16),
-
-          // Action buttons
           Row(
             children: [
+              if (onEdit != null)
               Expanded(
                 child: _ActionButton(
                   icon: Icons.edit_rounded,
@@ -563,6 +569,7 @@ class _HeaderCard extends StatelessWidget {
               ],
             ],
           ),
+          ],
         ],
       ),
     );

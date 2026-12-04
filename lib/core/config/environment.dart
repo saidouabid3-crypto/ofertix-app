@@ -42,11 +42,27 @@ class Environment {
   static String get amazonTag =>
       _read('AMAZON_AFFILIATE_TAG', amazonTagFromDefine);
 
-  static String get privacyPolicyUrl =>
-      _read('PRIVACY_POLICY_URL', privacyPolicyUrlFromDefine);
+  static const String defaultPrivacyPolicyUrl =
+      'https://ofertix-api.onrender.com/privacy';
+  static const String defaultTermsUrl =
+      'https://ofertix-api.onrender.com/terms';
+  static const String defaultSupportEmail = 'ofertix.app.help@gmail.com';
 
-  static String get termsUrl => _read('TERMS_URL', termsUrlFromDefine);
+  static String _orDefault(String value, String fallback) =>
+      value.trim().isEmpty ? fallback : value.trim();
 
-  static String get supportEmail =>
-      _read('SUPPORT_EMAIL', supportEmailFromDefine);
+  static String get privacyPolicyUrl => _orDefault(
+    _read('PRIVACY_POLICY_URL', privacyPolicyUrlFromDefine),
+    defaultPrivacyPolicyUrl,
+  );
+
+  static String get termsUrl => _orDefault(
+    _read('TERMS_URL', termsUrlFromDefine),
+    defaultTermsUrl,
+  );
+
+  static String get supportEmail => _orDefault(
+    _read('SUPPORT_EMAIL', supportEmailFromDefine),
+    defaultSupportEmail,
+  );
 }

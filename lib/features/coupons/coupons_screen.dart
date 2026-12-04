@@ -76,15 +76,10 @@ class _CouponsScreenState extends State<CouponsScreen> {
           ? AppColors.background
           : AppColors.lightBackground,
       appBar: AlvenookAppBar(
-        title: Text('auto.coupons_coupons_screen.coupons'.tr()),
+        title: Text('coupons.title'.tr()),
         actions: [
           IconButton(onPressed: _load, icon: Icon(Icons.refresh_rounded)),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCreateCoupon,
-        icon: Icon(Icons.add_rounded),
-        label: Text('auto.coupons_coupons_screen.add_coupon'.tr()),
       ),
       body: loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
@@ -94,8 +89,8 @@ class _CouponsScreenState extends State<CouponsScreen> {
               children: [
                 SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
                 LoadErrorView(
-                  message: errorMessage!,
-                  retryLabel: 'home.retry'.tr(),
+                  message: 'coupons.loadError'.tr(),
+                  retryLabel: 'coupons.retry'.tr(),
                   onRetry: _load,
                 ),
               ],
@@ -105,7 +100,9 @@ class _CouponsScreenState extends State<CouponsScreen> {
               child: coupons.isEmpty
                   ? Center(
                       child: Text(
-                        'auto.coupons_coupons_screen.no_coupons_yet'.tr(),
+                        'coupons.empty'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppThemeColors.muted(context)),
                       ),
                     )
                   : ListView.builder(
@@ -138,6 +135,8 @@ class _CouponsScreenState extends State<CouponsScreen> {
     );
   }
 
+  // Coupon creation stays in the code until moderation is ready. It is not shown.
+  // ignore: unused_element
   Future<void> _openCreateCoupon() async {
     final created = await showModalBottomSheet<bool>(
       context: context,

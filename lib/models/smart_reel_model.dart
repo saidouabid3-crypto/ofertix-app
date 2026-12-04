@@ -1,3 +1,5 @@
+import '../core/utils/price_utils.dart';
+
 class SmartReelModel {
   final String id;
   final String productId;
@@ -76,24 +78,24 @@ class SmartReelModel {
       title: _string(json['title']),
       description: _string(json['description']),
       store: _string(json['store']),
-      creatorId: _string(json['creator_id'], fallback: 'ofertix_creator'),
-      creatorName: _string(json['creator_name'], fallback: 'Creator'),
+      creatorId: _string(json['creator_id']),
+      creatorName: _string(json['creator_name']),
       creatorAvatarUrl: _string(json['creator_avatar_url']),
       currentPrice: _double(json['current_price']),
       oldPrice: json['old_price'] == null ? null : _double(json['old_price']),
-      currency: _string(json['currency'], fallback: 'EUR'),
+      currency: _string(json['currency']),
       discountPercent: _int(json['discount_percent']),
       thumbnailUrl: _string(json['thumbnail_url']),
       videoMp4Url: _string(json['video_mp4_url']),
       videoHlsUrl: _string(json['video_hls_url']),
       affiliateUrl: _string(json['affiliate_url']),
       dealScore: _int(json['deal_score']),
-      aiVerdict: _string(json['ai_verdict'], fallback: 'Oferta analizada'),
+      aiVerdict: _string(json['ai_verdict']),
       fakeDiscountRisk: _string(
         json['fake_discount_risk'],
         fallback: 'unknown',
       ),
-      status: _string(json['status'], fallback: 'approved'),
+      status: _string(json['status']),
       provider: _string(json['provider'], fallback: 'cloudinary'),
       views: _int(json['views']),
       likes: _int(json['likes']),
@@ -207,12 +209,23 @@ class SmartReelModel {
     return '';
   }
 
+  bool get isApprovedForFeed {
+    switch (status.trim().toLowerCase()) {
+      case 'approved':
+      case 'active':
+      case 'published':
+        return true;
+      default:
+        return false;
+    }
+  }
+
   bool get hasDiscount {
     return oldPrice != null && oldPrice! > currentPrice;
   }
 
   String get priceLabel {
-    return '${currentPrice.toStringAsFixed(2)} $currency';
+    return PriceUtils.formatPrice(currentPrice, currency, languageCode: 'es');
   }
 
   String get oldPriceLabel {

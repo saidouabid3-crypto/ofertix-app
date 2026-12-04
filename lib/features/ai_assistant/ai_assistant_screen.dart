@@ -282,8 +282,7 @@ class _CompactHeader extends StatelessWidget {
                 Text(
                   'auto.ai_assistant_ai_assistant_screen.tu_asistente_inteligente_de_compras'
                       .tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: TextStyle(
                     color: ui.muted,
                     fontSize: 13,

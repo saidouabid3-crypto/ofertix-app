@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -10,10 +11,12 @@ class RouteFallbackScreen extends StatelessWidget {
     super.key,
     this.title = 'Page not found',
     this.message = 'That screen is not available. Head back to your deals.',
+    this.localize = false,
   });
 
   final String title;
   final String message;
+  final bool localize;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class RouteFallbackScreen extends StatelessWidget {
       appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
-        title: Text(title),
+        title: Text(_text(title, 'route.notFoundTitle')),
       ),
       body: Center(
         child: Padding(
@@ -37,7 +40,7 @@ class RouteFallbackScreen extends StatelessWidget {
               Icon(Icons.map_outlined, color: muted, size: 48),
               const SizedBox(height: 16),
               Text(
-                message,
+                _text(message, 'route.notFoundMessage'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: text, fontSize: 16, height: 1.4),
               ),
@@ -50,12 +53,29 @@ class RouteFallbackScreen extends StatelessWidget {
                     (_) => false,
                   );
                 },
-                child: const Text('Back to home'),
+                child: Text(_trOr('route.backHome', 'Back to home')),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  String _text(String value, String fallbackKey) {
+    if (localize) return _trOr(value, value);
+    if (value == 'Page not found') {
+      return _trOr('route.notFoundTitle', value);
+    }
+    if (value == 'That screen is not available. Head back to your deals.') {
+      return _trOr('route.notFoundMessage', value);
+    }
+    if (value == 'Not available') return _trOr(fallbackKey, value);
+    return value;
+  }
+
+  String _trOr(String key, String fallback) {
+    final value = key.tr();
+    return value == key ? fallback : value;
   }
 }

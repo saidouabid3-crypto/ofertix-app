@@ -29,9 +29,6 @@ class LanguageConfig {
     AppLanguage(code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧'),
     AppLanguage(code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷'),
     AppLanguage(code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇲🇦', isRtl: true),
-    AppLanguage(code: 'de', name: 'German', nativeName: 'Deutsch', flag: '🇩🇪'),
-    AppLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹'),
-    AppLanguage(code: 'pt', name: 'Portuguese', nativeName: 'Português', flag: '🇵🇹'),
   ];
 
   static List<Locale> get supportedLocales =>

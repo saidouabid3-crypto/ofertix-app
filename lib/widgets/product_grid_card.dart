@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -365,7 +366,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                     top: 8,
                                     left: 8,
                                     child: Directionality(
-                                      textDirection: TextDirection.ltr,
+                                      textDirection: ui.TextDirection.ltr,
                                       child: AlvenookDiscountBadge(
                                         '-${product.discount}%',
                                       ),

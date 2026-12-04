@@ -34,13 +34,14 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
 
-  static const List<String> _categoryKeys = [
-    'categories.fashion',
-    'categories.electronics',
-    'categories.home',
-    'categories.sports',
-    'categories.beauty',
-    'categories.phones',
+  static const List<(String, String)> _categoryChips = [
+    ('fashion', 'categories.fashion'),
+    ('electronics', 'categories.electronics'),
+    ('home', 'categories.home'),
+    ('sports', 'categories.sports'),
+    ('beauty', 'categories.beauty'),
+    ('phones', 'categories.phones'),
+    ('cars', 'categories.cars'),
   ];
 
   SearchProvider? _provider;
@@ -72,6 +73,15 @@ class _SearchScreenState extends State<SearchScreen> {
     _doSearch(context, term);
   }
 
+  void _onCategoryChip(BuildContext context, String key) {
+    _controller.removeListener(_onControllerChanged);
+    _controller.clear();
+    _controller.addListener(_onControllerChanged);
+    final provider = context.read<SearchProvider>();
+    provider.selectedCategory = key;
+    provider.search(key);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -80,6 +90,9 @@ class _SearchScreenState extends State<SearchScreen> {
         p.setInitialResults(widget.initialResults);
         if (widget.initialCategory != null) {
           p.selectedCategory = widget.initialCategory;
+          if (widget.initialResults.isEmpty) {
+            p.search(widget.initialCategory!);
+          }
         }
         _provider = p;
         return p;
@@ -135,13 +148,14 @@ class _SearchScreenState extends State<SearchScreen> {
                           height: 36,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _categoryKeys.length,
+                            padding: const EdgeInsets.only(right: 8),
+                            itemCount: _categoryChips.length,
                             separatorBuilder: (_, __) => const SizedBox(width: 8),
                             itemBuilder: (_, i) {
-                              final label = _categoryKeys[i].tr();
+                              final chip = _categoryChips[i];
                               return CategoryChip(
-                                category: label,
-                                onTap: () => _onChipTap(context, label),
+                                category: chip.$2.tr(),
+                                onTap: () => _onCategoryChip(context, chip.$1),
                               );
                             },
                           ),
