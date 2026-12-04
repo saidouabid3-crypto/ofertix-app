@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -125,7 +127,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
         reels = [];
         _hasMore = false;
         loading = false;
-        errorMessage = 'reels.loadError'.tr();
+        errorMessage = 'reels.loadError';
         currentIndex = 0;
       });
     }
@@ -580,15 +582,16 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
                   adSnapshot.data ?? const <OfertixAdModel>[],
                 );
 
-                if (entries.isEmpty && errorMessage != null) {
-                  return _ErrorState(
-                    message: errorMessage!,
+                if (reels.isEmpty) {
+                  return _FeedNotice(
+                    title: errorMessage != null
+                        ? 'reels.loadError'.tr()
+                        : 'reels.emptyTitle'.tr(),
+                    body: errorMessage == null
+                        ? 'reels.emptySubtitle'.tr()
+                        : null,
                     onRetry: loadInitial,
                   );
-                }
-
-                if (entries.isEmpty) {
-                  return _EmptyState(onAdd: openAddReel, onRetry: loadInitial);
                 }
 
                 return PageView.builder(
@@ -1248,18 +1251,20 @@ class _ReelInfo extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              PriceUtils.formatPrice(
-                reel.currentPrice,
-                reel.currency,
-                languageCode: context.locale.languageCode,
-              ),
-              style: TextStyle(
-                color: Color(0xFFFF8A00),
-                fontWeight: FontWeight.w900,
-                fontSize: 22,
-                letterSpacing: -0.6,
-                shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+            Directionality(
+              textDirection: ui.TextDirection.ltr,
+              child: Text(
+                PriceUtils.formatPrice(
+                  reel.currentPrice,
+                  reel.currency,
+                  languageCode: context.locale.languageCode,
+                ),
+                style: const TextStyle(
+                  color: Color(0xFFFF8A00),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 22,
+                  shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+                ),
               ),
             ),
             SizedBox(width: 8),
@@ -2372,10 +2377,15 @@ class _EditInput extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  _EmptyState({required this.onAdd, required this.onRetry});
+class _FeedNotice extends StatelessWidget {
+  const _FeedNotice({
+    required this.title,
+    required this.onRetry,
+    this.body,
+  });
 
-  final VoidCallback onAdd;
+  final String title;
+  final String? body;
   final VoidCallback onRetry;
 
   @override
@@ -2383,91 +2393,41 @@ class _EmptyState extends StatelessWidget {
     return SafeArea(
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(26),
+          padding: const EdgeInsets.all(26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.video_library_rounded, color: Colors.white, size: 72),
-              SizedBox(height: 16),
+              const Icon(
+                Icons.video_library_rounded,
+                color: Colors.white,
+                size: 72,
+              ),
+              const SizedBox(height: 16),
               Text(
-                'auto.smart_reels_smart_reels_screen.no_hay_reels_todavia'.tr(),
+                title,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                   fontSize: 20,
                 ),
               ),
-              SizedBox(height: 8),
-              Text(
-                'auto.smart_reels_smart_reels_screen.publica_el_primer_smart_reel_de_oferti'
-                    .tr(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white60,
-                  fontWeight: FontWeight.w600,
+              if (body != null && body!.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  body!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              SizedBox(height: 22),
-              ElevatedButton.icon(
-                onPressed: onAdd,
-                icon: Icon(Icons.add_rounded),
-                label: Text(
-                  'auto.smart_reels_smart_reels_screen.anadir_reel'.tr(),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brand,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-              TextButton(
-                onPressed: onRetry,
-                child: Text(
-                  'auto.smart_reels_smart_reels_screen.reintentar'.tr(),
-                  style: TextStyle(color: Colors.white70),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: EdgeInsets.all(26),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.wifi_off_rounded, color: Colors.white, size: 72),
-              SizedBox(height: 16),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 18,
-                ),
-              ),
-              SizedBox(height: 18),
+              ],
+              const SizedBox(height: 22),
               ElevatedButton.icon(
                 onPressed: onRetry,
-                icon: Icon(Icons.refresh_rounded),
-                label: Text(
-                  'auto.smart_reels_smart_reels_screen.reintentar'.tr(),
-                ),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text('reels.retry'.tr()),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.brand,
                   foregroundColor: Colors.white,
@@ -2480,8 +2440,6 @@ class _ErrorState extends StatelessWidget {
     );
   }
 }
-
-// ─── Discount badge overlay ───────────────────────────────────────────────────
 
 class _DiscountBadge extends StatelessWidget {
   final String label;

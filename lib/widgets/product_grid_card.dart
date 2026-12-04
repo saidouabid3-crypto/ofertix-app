@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -7,18 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/utils/image_utils.dart';
 import '../core/utils/price_utils.dart';
-import '../models/ai_deal_brain_result.dart';
 import '../models/product.dart';
 import '../providers/watchlist_provider.dart';
 import '../services/auth_service.dart';
-import '../services/card_verdict_cache.dart';
 import '../services/favorite_service.dart';
 import 'alvenook_brand.dart';
-import 'product_ai_badge.dart';
 
 class ProductGridCard extends StatefulWidget {
   final Product product;
@@ -47,11 +43,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
   bool favoriteLoading = false;
   bool _isWatching = false;
   bool _watchLoading = false;
-  AiDealBrainResult? _aiResult;
-
-  // Visibility-based activation state.
-  bool _visibilityTriggered = false;
-  Timer? _debounceTimer;
 
   Product get product => widget.product;
 
@@ -61,12 +52,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
     isFavorite = widget.isFavorite;
     loadFavorite();
     _syncWatchState();
-    // Show badge instantly if result is already in cache — no network needed.
-    final cached = CardVerdictCache.instance.cached(product.id);
-    if (cached != null) {
-      _aiResult = cached;
-      _visibilityTriggered = true;
-    }
   }
 
   @override
@@ -78,15 +63,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
       _isWatching = false;
       _watchLoading = false;
       _syncWatchState();
-      _aiResult = null;
-      _visibilityTriggered = false;
-      _debounceTimer?.cancel();
-      // Restore from cache immediately if the new product is already cached.
-      final cached = CardVerdictCache.instance.cached(product.id);
-      if (cached != null) {
-        _aiResult = cached;
-        _visibilityTriggered = true;
-      }
     }
   }
 
@@ -139,37 +115,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
     );
   }
 
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    super.dispose();
-  }
-
-  /// Called when the card enters the viewport at ≥35 % visibility.
-  /// Debounced so fast scrolling does not fire a network request.
-  void _onVisible() {
-    if (_visibilityTriggered) return;
-    if (CardVerdictCache.instance.isDisabled) return;
-
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      if (!mounted) return;
-      _visibilityTriggered = true;
-      _loadAiBadge();
-    });
-  }
-
-  Future<void> _loadAiBadge() async {
-    final cached = CardVerdictCache.instance.cached(product.id);
-    if (cached != null) {
-      if (mounted) setState(() => _aiResult = cached);
-      return;
-    }
-    final result = await CardVerdictCache.instance.getOrFetch(product);
-    if (!mounted) return;
-    if (result != null) setState(() => _aiResult = result);
-  }
-
   Future<void> loadFavorite() async {
     final saved = await favoriteService.isFavorite(product.id);
     if (!mounted) return;
@@ -207,22 +152,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
     return value.toUpperCase();
   }
 
-  String get verdictLabel {
-    if (!product.hasApiVerdict) return '';
-    switch (product.aiVerdict.trim().toLowerCase()) {
-      case 'buy_now':
-        return 'dealVerdict.buyNow'.tr();
-      case 'safe_deal':
-        return 'dealVerdict.goodSignals'.tr();
-      case 'risky':
-        return 'dealVerdict.needsChecking'.tr();
-      case 'avoid':
-        return 'dealVerdict.avoid'.tr();
-      default:
-        return '';
-    }
-  }
-
   String _money(BuildContext context, double price, {bool monthly = false}) {
     return PriceUtils.formatPrice(
       price,
@@ -231,36 +160,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
       monthly: monthly,
       monthlySuffix: 'price.perMonth'.tr(),
     );
-  }
-
-  Color get verdictColor {
-    switch (product.aiVerdict) {
-      case 'buy_now':
-        return AppColors.green;
-      case 'safe_deal':
-        return AppColors.primary;
-      case 'risky':
-      case 'avoid':
-        return AppColors.redOrange;
-      default:
-        return AppColors.orange;
-    }
-  }
-
-  String? get distanceLabel {
-    if (product.isOnline) return null;
-    if (widget.userPosition == null) return null;
-    if (product.lat == 0.0 || product.lng == 0.0) return null;
-
-    final meters = Geolocator.distanceBetween(
-      widget.userPosition!.latitude,
-      widget.userPosition!.longitude,
-      product.lat,
-      product.lng,
-    );
-
-    if (meters < 1000) return '${meters.round()} m';
-    return '${(meters / 1000).toStringAsFixed(1)} km';
   }
 
   @override
@@ -272,13 +171,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
     final border = AppThemeColors.border(context);
     final imageFallback = isDark ? AppColors.card2 : const Color(0xFFF3F5F7);
 
-    return VisibilityDetector(
-      key: ValueKey('ai-badge-${product.id}'),
-      onVisibilityChanged: (info) {
-        if (info.visibleFraction >= 0.35) _onVisible();
-      },
-      child:
-          GestureDetector(
+    return GestureDetector(
                 onTap: widget.onTap,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -320,7 +213,9 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                           ),
                                         )
                                       : CachedNetworkImage(
-                                    imageUrl: product.image,
+                                    imageUrl: ImageUtils.secureImageUrl(
+                                      product.image,
+                                    ),
                                     fit: BoxFit.cover,
                                     placeholder: (_, __) => Container(
                                       color: imageFallback,
@@ -449,13 +344,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                   ),
                                 ),
 
-                                // source pill removed — added clutter without value
-                                if (_aiResult != null)
-                                  Positioned(
-                                    right: 7,
-                                    bottom: 7,
-                                    child: ProductAIBadge(result: _aiResult),
-                                  ),
                               ],
                             ),
                           ),
@@ -471,15 +359,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (verdictLabel.isNotEmpty) ...[
-                                    _SoftPill(
-                                      text: verdictLabel,
-                                      icon: Icons.auto_awesome_rounded,
-                                      color: verdictColor,
-                                    ),
-                                    const SizedBox(height: 6),
-                                  ],
-
                                   Text(
                                     product.name,
                                     maxLines: 1,
@@ -528,7 +407,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                     ),
                                   ),
 
-                                  const Spacer(),
+                                  const SizedBox(height: 8),
 
                                   Row(
                                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -536,22 +415,26 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                       Expanded(
                                         child: FittedBox(
                                           fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
+                                          alignment: AlignmentDirectional.centerStart,
                                           child: product.newPrice > 0
-                                              ? Text(
-                                                  _money(
-                                                    context,
-                                                    product.newPrice,
-                                                    monthly:
-                                                        product.isMonthlyPrice,
-                                                  ),
-                                                  maxLines: 1,
-                                                  style: TextStyle(
-                                                    color: text,
-                                                    fontSize: 16,
-                                                    height: 1,
-                                                    fontWeight: FontWeight.w800,
-                                                    letterSpacing: -0.7,
+                                              ? Directionality(
+                                                  textDirection:
+                                                      ui.TextDirection.ltr,
+                                                  child: Text(
+                                                    _money(
+                                                      context,
+                                                      product.newPrice,
+                                                      monthly: product
+                                                          .isMonthlyPrice,
+                                                    ),
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      color: text,
+                                                      fontSize: 16,
+                                                      height: 1,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
                                                   ),
                                                 )
                                               : Text(
@@ -608,48 +491,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
                 end: 0,
                 duration: 160.ms,
                 curve: Curves.easeOut,
-              ),
-    );
-  }
-}
-
-class _SoftPill extends StatelessWidget {
-  final String text;
-  final IconData icon;
-  final Color color;
-
-  const _SoftPill({
-    required this.text,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.11),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 12),
-            const SizedBox(width: 4),
-            Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                height: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-    );
+              );
   }
 }

@@ -1,5 +1,7 @@
 import '../core/config/api_endpoints.dart';
 import '../core/errors/app_exception.dart';
+import '../core/network/ai_language.dart';
+import '../core/network/locale_resolver.dart';
 import '../models/ai_deal_brain_result.dart';
 import '../models/product.dart';
 import 'api_service.dart';
@@ -29,18 +31,15 @@ class AiService {
     }
 
     try {
-      final response = await _api.post(
-        ApiEndpoints.aiSearch,
-        body: {
-          'query': cleanQuery,
-          'countryCode': countryCode,
-          'currency': currency,
-          'language': language,
-          'latitude': latitude,
-          'longitude': longitude,
-          'history': history,
-        },
-      );
+      final response = await _postAi(ApiEndpoints.aiSearch, {
+        'query': cleanQuery,
+        'countryCode': countryCode,
+        'currency': currency,
+        'language': language,
+        'latitude': latitude,
+        'longitude': longitude,
+        'history': history,
+      });
 
       if (response is Map) {
         return AiShoppingResult.fromMap(
@@ -91,17 +90,18 @@ class AiService {
     }
 
     try {
+      final tagged = _tagAi(ApiEndpoints.aiSearchStream, {
+        'query': cleanQuery,
+        'countryCode': countryCode,
+        'currency': currency,
+        'language': language,
+        'latitude': latitude,
+        'longitude': longitude,
+        'history': history,
+      });
       await for (final chunk in _api.postNdjsonStream(
-        ApiEndpoints.aiSearchStream,
-        body: {
-          'query': cleanQuery,
-          'countryCode': countryCode,
-          'currency': currency,
-          'language': language,
-          'latitude': latitude,
-          'longitude': longitude,
-          'history': history,
-        },
+        tagged.endpoint,
+        body: tagged.body,
       )) {
         final type = chunk['type']?.toString() ?? '';
         if (type == 'token') {
@@ -161,15 +161,12 @@ class AiService {
     String language = 'auto',
   }) async {
     try {
-      final response = await _api.post(
-        ApiEndpoints.aiRecommendations,
-        body: {
-          'query': query.trim(),
-          'countryCode': countryCode,
-          'currency': currency,
-          'language': language,
-        },
-      );
+      final response = await _postAi(ApiEndpoints.aiRecommendations, {
+        'query': query.trim(),
+        'countryCode': countryCode,
+        'currency': currency,
+        'language': language,
+      });
 
       return _parseProducts(response);
     } catch (_) {
@@ -184,21 +181,18 @@ class AiService {
     String language = 'auto',
   }) async {
     try {
-      final response = await _api.post(
-        ApiEndpoints.aiAnalyzeProduct,
-        body: {
-          'productId': product.id,
-          'name': product.name,
-          'category': product.category,
-          'store': product.store,
-          'price': product.newPrice,
-          'oldPrice': product.oldPrice,
-          'discount': product.discount,
-          'countryCode': countryCode,
-          'currency': currency,
-          'language': language,
-        },
-      );
+      final response = await _postAi(ApiEndpoints.aiAnalyzeProduct, {
+        'productId': product.id,
+        'name': product.name,
+        'category': product.category,
+        'store': product.store,
+        'price': product.newPrice,
+        'oldPrice': product.oldPrice,
+        'discount': product.discount,
+        'countryCode': countryCode,
+        'currency': currency,
+        'language': language,
+      });
 
       if (response is Map) {
         return Map<String, dynamic>.from(response);
@@ -294,14 +288,41 @@ class AiService {
     });
   }
 
+  ({String endpoint, Map<String, dynamic> body}) _tagAi(
+    String endpoint,
+    Map<String, dynamic> body,
+  ) {
+    final lang = AiLanguage.resolve(body['language']?.toString());
+    final country = body['country'] ?? body['countryCode'];
+    final currency = body['currency'];
+    LocaleResolver.instance.update(
+      languageCode: lang,
+      countryCode: country?.toString(),
+      currencyCode: currency?.toString(),
+    );
+    return (
+      endpoint: AiLanguage.withLang(endpoint, lang),
+      body: {...body, 'language': lang},
+    );
+  }
+
+  Future<dynamic> _postAi(
+    String endpoint,
+    Map<String, dynamic> body, {
+    Duration? timeout,
+  }) {
+    final tagged = _tagAi(endpoint, body);
+    return _api.post(tagged.endpoint, body: tagged.body, timeout: timeout);
+  }
+
   Future<AiDealBrainResult> _postDealBrain(
     String endpoint,
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await _api.post(
+      final response = await _postAi(
         endpoint,
-        body: body,
+        body,
         timeout: const Duration(seconds: 45),
       );
       if (response is Map<String, dynamic>) {

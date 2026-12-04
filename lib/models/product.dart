@@ -1,3 +1,6 @@
+import '../core/utils/image_utils.dart';
+import '../core/utils/price_utils.dart';
+
 class Product {
   final String id;
   final String name;
@@ -229,9 +232,7 @@ class Product {
   }
 
   static String _currency(dynamic value) {
-    final raw = value?.toString().trim().toUpperCase() ?? '';
-    if (raw.isEmpty || raw == 'NULL' || raw == 'GLOBAL') return '';
-    return RegExp(r'^[A-Z]{3}$').hasMatch(raw) ? raw : '';
+    return PriceUtils.canonicalCurrency(value?.toString() ?? '') ?? '';
   }
 
   /// `currency` and `currencyCode` win. Then `catalogCurrency`.
@@ -280,7 +281,8 @@ class Product {
     final uri = Uri.tryParse(raw);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) return '';
     final scheme = uri.scheme.toLowerCase();
-    return scheme == 'http' || scheme == 'https' ? raw : '';
+    if (scheme != 'http' && scheme != 'https') return '';
+    return ImageUtils.secureImageUrl(raw);
   }
 
   static DateTime? toDate(dynamic value) {

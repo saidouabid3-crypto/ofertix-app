@@ -293,33 +293,35 @@ class _CompactHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: hasMessages ? onClear : () => Navigator.maybePop(context),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: ui.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: ui.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: ui.shadow,
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Icon(
-                hasMessages
-                    ? Icons.cleaning_services_rounded
-                    : Icons.arrow_back_rounded,
-                color: ui.muted,
-                size: 20,
+          if (hasMessages || Navigator.canPop(context)) ...[
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: hasMessages ? onClear : () => Navigator.maybePop(context),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: ui.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: ui.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: ui.shadow,
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  hasMessages
+                      ? Icons.cleaning_services_rounded
+                      : Icons.arrow_back_rounded,
+                  color: ui.muted,
+                  size: 20,
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

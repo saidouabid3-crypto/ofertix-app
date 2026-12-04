@@ -7,6 +7,7 @@ import '../../core/config/api_config.dart';
 import '../../core/config/store_flags.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../services/profile_service.dart';
 import '../alerts/alerts_screen.dart';
 import '../favorites/favorites_screen.dart';
@@ -309,16 +310,25 @@ class ProfileScreen extends StatelessWidget {
                     },
                   ),
 
-                // ── Cerrar sesión ────────────────────────────────────────────
                 const SizedBox(height: 4),
-                _LogoutButton(
-                  isDark: isDark,
-                  onTap: () async {
-                    await provider.logout();
-                    if (!context.mounted) return;
-                    Navigator.pushReplacementNamed(context, '/auth');
-                  },
-                ),
+                if (user == null || !AuthService.instance.isLoggedIn)
+                  _AccountEntryButton(
+                    icon: Icons.login_rounded,
+                    label: 'auth.signIn'.tr(),
+                    color: AppColors.brand,
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.auth),
+                  )
+                else
+                  _AccountEntryButton(
+                    icon: Icons.logout_rounded,
+                    label: 'auto.profile_profile_screen.logout'.tr(),
+                    color: AppColors.red,
+                    onTap: () async {
+                      await provider.logout();
+                      if (!context.mounted) return;
+                      Navigator.pushReplacementNamed(context, AppRoutes.auth);
+                    },
+                  ),
               ],
             ),
           );
@@ -810,35 +820,39 @@ class _SectionTile extends StatelessWidget {
 
 // ─── Logout button ────────────────────────────────────────────────────────────
 
-class _LogoutButton extends StatelessWidget {
+class _AccountEntryButton extends StatelessWidget {
   final VoidCallback onTap;
-  final bool isDark;
+  final IconData icon;
+  final String label;
+  final Color color;
 
-  const _LogoutButton({required this.onTap, required this.isDark});
+  const _AccountEntryButton({
+    required this.onTap,
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final ink = color.withValues(alpha: 0.90);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.red.withValues(alpha: 0.55)),
+          border: Border.all(color: color.withValues(alpha: 0.55)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.logout_rounded,
-              color: AppColors.red.withValues(alpha: 0.90),
-              size: 19,
-            ),
+            Icon(icon, color: ink, size: 19),
             const SizedBox(width: 8),
             Text(
-              'auto.profile_profile_screen.logout'.tr(),
+              label,
               style: TextStyle(
-                color: AppColors.red.withValues(alpha: 0.90),
+                color: ink,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),

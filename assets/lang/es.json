@@ -29,7 +29,11 @@
     "wait": "Esperar",
     "safe_deal": "Oferta segura",
     "risky": "Arriesgado",
-    "why_verdict": "Por qué este veredicto"
+    "why_verdict": "Por qué este veredicto",
+    "watch_price": "Vigilar el precio",
+    "fake_discount": "Descuento falso",
+    "hidden_gem": "Joya oculta",
+    "better_alternative": "Mejor alternativa"
   },
   "app": {
     "name": "Alvenook"
@@ -63,7 +67,7 @@
   "auto.ai_assistant_ai_assistant_screen.no_encontre_productos_exactos_prueba_c": "No encontre productos exactos prueba c",
   "auto.ai_assistant_ai_assistant_screen.ofertix_ai": "Alvenook ai",
   "auto.ai_assistant_ai_assistant_screen.pregunta_a_ofertix_ai": "Pregunta a Alvenook AI",
-  "auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar": "¿Qué quieres comprar?",
+  "auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar": "Pregunta qué quieres comprar",
   "auto.ai_assistant_ai_assistant_screen.tu_asistente_inteligente_de_compras": "Tu asistente inteligente de compras",
   "auto.ai_brain_ai_deal_brain_screen.add_a_question_or_product_title_to_sta": "Add a question or product title to sta",
   "auto.ai_brain_ai_deal_brain_screen.ai_deal_brain_pro": "Ai deal brain pro",
@@ -294,7 +298,7 @@
   "geo.title": "Title",
   "home.aiBrain": "Cerebro IA",
   "home.blindBox": "Caja sorpresa",
-  "home.globalOnline": "Online global",
+  "home.globalOnline": "En línea global",
   "home.heroSubtitle": "Ofertas verificadas, bajadas de precio y selecciones inteligentes.",
   "home.heroTitle": "Top ofertas. Ahorro real. Cada día.",
   "home.hot": "Popular",
@@ -1585,5 +1589,26 @@
   "legal.openFull": "Abrir {title} completa",
   "legal.hostedNote": "Abajo hay un resumen. La página completa es el enlace de arriba.",
   "legal.draftNote": "Todavía no hay una página pública. Este es el borrador que va con la app.",
-  "legal.openFailed": "No se pudo abrir el enlace."
+  "legal.openFailed": "No se pudo abrir el enlace.",
+  "errors.serviceBusy": "Alvenook está ocupado un momento. Desliza para actualizar o inténtalo de nuevo.",
+  "coupons.trust": "Confianza {score}%",
+  "coupons.works": "Funciona",
+  "coupons.doesNotWork": "No funciona",
+  "categories.jewelry": "Joyería",
+  "categories.general": "General",
+  "country.name.ES": "España",
+  "country.name.FR": "Francia",
+  "country.name.DE": "Alemania",
+  "country.name.IT": "Italia",
+  "country.name.US": "Estados Unidos",
+  "country.name.MA": "Marruecos",
+  "country.name.PT": "Portugal",
+  "country.name.OTHER": "Otro",
+  "ai_deal.watch_price": "Vigilar el precio",
+  "ai_deal.fake_discount": "Descuento falso",
+  "ai_deal.hidden_gem": "Joya oculta",
+  "ai_deal.better_alternative": "Mejor alternativa",
+  "ai_deal.buy_now": "Comprar ahora",
+  "ai_deal.wait": "Esperar",
+  "ai_deal.avoid": "Evitar"
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../core/config/store_flags.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/image_utils.dart';
 import '../../core/utils/price_utils.dart';
 import '../../models/product.dart';
 import '../../models/ofertix_ad_model.dart';
@@ -1009,7 +1012,7 @@ class _OfferHighlight extends StatelessWidget {
                           child: Icon(Icons.image_outlined, color: muted),
                         )
                       : CachedNetworkImage(
-                          imageUrl: product.image,
+                          imageUrl: ImageUtils.secureImageUrl(product.image),
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => ColoredBox(
                             color: AppThemeColors.surfaceSoft(context),
@@ -1062,15 +1065,17 @@ class _OfferHighlight extends StatelessWidget {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(
-                            price,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: text,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.4,
+                          child: Directionality(
+                            textDirection: ui.TextDirection.ltr,
+                            child: Text(
+                              price,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: text,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ),

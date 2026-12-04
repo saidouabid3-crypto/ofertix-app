@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
@@ -44,12 +45,18 @@ class AISearchBar extends StatelessWidget {
               ),
               textInputAction: TextInputAction.search,
               onSubmitted: onSubmitted,
-              decoration: InputDecoration(
-                hintText: hintText ?? 'Buscar',
+              decoration: const InputDecoration(
                 isCollapsed: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                filled: false,
+                fillColor: Colors.transparent,
+                contentPadding: EdgeInsets.symmetric(horizontal: 10),
                 border: InputBorder.none,
-              ),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+              ).copyWith(hintText: hintText ?? 'home.searchHint'.tr()),
             ),
           ),
           IconButton(

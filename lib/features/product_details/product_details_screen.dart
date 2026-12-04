@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/deals/verdict_display.dart';
 import '../../core/errors/app_exception.dart';
+import '../../core/localization/verdict_text.dart';
+import '../../core/utils/image_utils.dart';
 import '../../core/utils/price_utils.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/alvenook_brand.dart';
@@ -56,7 +59,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _imageIndex = 0;
   PriceTruthResult? _priceTruth;
   DealVerdict? _dealVerdict;
-  bool _isVerdictLoading = false;
 
   // New state
   bool _descriptionExpanded = false;
@@ -101,19 +103,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   Future<void> _loadDealVerdict() async {
     if (widget.product.id.trim().isEmpty) return;
-    setState(() => _isVerdictLoading = true);
     try {
       final result = await DealVerdictService.instance.getForProduct(
         widget.product.id,
       );
       if (!mounted) return;
-      setState(() {
-        _dealVerdict = result;
-        _isVerdictLoading = false;
-      });
+      setState(() => _dealVerdict = result);
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _isVerdictLoading = false);
       // Verdict is advisory; Product Details and the offer action stay usable.
     }
   }
@@ -404,17 +400,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     children: [
                       _buildHeader(product, hasDiscount),
                       const SizedBox(height: 18),
-                      _buildAiMiniCard(),
-                      if (_priceTruth != null) ...[
+                      if (_showAiCard) ...[
+                        _buildAiMiniCard(),
                         const SizedBox(height: 14),
-                        PriceTruthCard(result: _priceTruth!),
                       ],
-                      if (_isVerdictLoading || _dealVerdict != null) ...[
+                      if (_priceTruth != null) ...[
+                        PriceTruthCard(result: _priceTruth!),
                         const SizedBox(height: 14),
-                        DealVerdictCard(
-                          verdict: _dealVerdict,
-                          isLoading: _isVerdictLoading,
-                        ),
+                      ],
+                      if (_showDealVerdict) ...[
+                        DealVerdictCard(verdict: _dealVerdict),
+                        const SizedBox(height: 14),
                       ],
                       ..._trustSectionWidgets(product),
                       const SizedBox(height: 18),
@@ -637,8 +633,30 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
+  bool get _showDealVerdict =>
+      VerdictDisplay.showDealVerdict(_dealVerdict, _priceTruth?.status);
+
+  bool get _showAiVerdict {
+    final result = aiResult;
+    if (result == null || !result.hasSourcedVerdict || _showDealVerdict) {
+      return false;
+    }
+    if (VerdictDisplay.priceTruthUnverified(_priceTruth?.status) &&
+        result.verdict.trim().toLowerCase() == 'buy_now') {
+      return false;
+    }
+    return VerdictText.label(result.verdict).isNotEmpty;
+  }
+
+  bool get _showAiCard {
+    if (isLoadingAi || aiErrorKey != null) return false;
+    final summary = aiResult?.summary.trim() ?? '';
+    final hasSummary = summary.isNotEmpty && !VerdictText.isRawKey(summary);
+    return _showAiVerdict || hasSummary;
+  }
+
   Widget _cachedImg(String url) => CachedNetworkImage(
-    imageUrl: url,
+    imageUrl: ImageUtils.secureImageUrl(url),
     fit: BoxFit.contain,
     placeholder: (_, __) => const Center(
       child: CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2),
@@ -684,18 +702,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              product.newPrice > 0
-                  ? _formatPrice(product.newPrice, monthly: true)
-                  : 'productTrust.priceNeedsReviewShort'.tr(),
-              style: TextStyle(
-                color: product.newPrice > 0
-                    ? AppThemeColors.text(context)
-                    : const Color(0xFFFF9800),
-                fontSize: product.newPrice > 0 ? 28 : 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-                height: 1,
+            Directionality(
+              textDirection: ui.TextDirection.ltr,
+              child: Text(
+                product.newPrice > 0
+                    ? _formatPrice(product.newPrice, monthly: true)
+                    : 'productTrust.priceNeedsReviewShort'.tr(),
+                style: TextStyle(
+                  color: product.newPrice > 0
+                      ? AppThemeColors.text(context)
+                      : const Color(0xFFFF9800),
+                  fontSize: product.newPrice > 0 ? 28 : 18,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
               ),
             ),
             if (product.newPrice > 0) ...[
@@ -846,16 +866,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ],
             ),
           ] else if (result != null) ...[
+            if (_showAiVerdict) ...[
+              const SizedBox(height: 12),
+              _aiChip(
+                Icons.analytics_rounded,
+                'ai.verdict'.tr(),
+                VerdictText.label(result.verdict),
+              ),
+            ],
+            if (result.confidence > 0 || result.score > 0) ...[
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                _aiChip(
-                  Icons.analytics_rounded,
-                  'ai.verdict'.tr(),
-                  'ai_deal.${result.verdict}'.tr(),
-                ),
                 if (result.confidence > 0)
                   _aiChip(
                     Icons.shield_rounded,
@@ -870,7 +894,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   ),
               ],
             ),
-            if (result.summary.isNotEmpty) ...[
+            ],
+            if (result.summary.isNotEmpty &&
+                !VerdictText.isRawKey(result.summary)) ...[
               const SizedBox(height: 10),
               Text(
                 result.summary,

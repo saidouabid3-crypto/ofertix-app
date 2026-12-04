@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import 'package:flutter/material.dart';
 import '../core/security/safe_url_launcher.dart';
+import '../core/utils/image_utils.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/ofertix_ad_model.dart';
@@ -38,6 +39,14 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
   Timer? _rotationTimer;
   int _currentIndex = 0;
   int _latestAdsLength = 0;
+  Stream<List<OfertixAdModel>>? _liveAds;
+
+  Stream<List<OfertixAdModel>> _adsStream() {
+    return _liveAds ??= _service.watchLiveAds(
+      placement: widget.placement,
+      countryCode: widget.countryCode,
+    );
+  }
 
   @override
   void dispose() {
@@ -93,14 +102,11 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
     final preview = widget._previewAd;
 
     if (preview != null) {
-      return _AnimatedAdCard(ad: preview, onTap: () {});
+      return _AnimatedAdCard(ad: preview, onTap: () {}, onRendered: () {});
     }
 
     return StreamBuilder<List<OfertixAdModel>>(
-      stream: _service.watchLiveAds(
-        placement: widget.placement,
-        countryCode: widget.countryCode,
-      ),
+      stream: _adsStream(),
       builder: (context, snapshot) {
         final ads = snapshot.data ?? const <OfertixAdModel>[];
 
@@ -116,8 +122,6 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
 
         final safeIndex = _currentIndex.clamp(0, ads.length - 1);
         final ad = ads[safeIndex];
-
-        _trackImpression(ad);
 
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 650),
@@ -148,6 +152,7 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
             key: ValueKey<String>('ad_${ad.id}_$safeIndex'),
             ad: ad,
             onTap: () => _openAd(ad),
+            onRendered: () => _trackImpression(ad),
           ),
         );
       },
@@ -155,19 +160,47 @@ class _OfertixAdSlotState extends State<OfertixAdSlot> {
   }
 }
 
-class _AnimatedAdCard extends StatelessWidget {
-  const _AnimatedAdCard({super.key, required this.ad, required this.onTap});
+class _AnimatedAdCard extends StatefulWidget {
+  const _AnimatedAdCard({
+    super.key,
+    required this.ad,
+    required this.onTap,
+    required this.onRendered,
+  });
 
   final OfertixAdModel ad;
   final VoidCallback onTap;
+  final VoidCallback onRendered;
+
+  @override
+  State<_AnimatedAdCard> createState() => _AnimatedAdCardState();
+}
+
+class _AnimatedAdCardState extends State<_AnimatedAdCard> {
+  @override
+  void initState() {
+    super.initState();
+    final homeImage = widget.ad.placement == OfertixAdPlacement.homeTop;
+    if (!homeImage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRendered();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final ad = widget.ad;
+    final onTap = widget.onTap;
     final isSell = ad.placement == OfertixAdPlacement.sellTop;
     final isHome = ad.placement == OfertixAdPlacement.homeTop;
 
     if (isHome) {
-      return _HomeImageBannerAd(ad: ad, onTap: onTap);
+      return _HomeImageBannerAd(
+        ad: ad,
+        onTap: onTap,
+        onRendered: widget.onRendered,
+      );
     }
 
     if (isSell) {
@@ -178,67 +211,76 @@ class _AnimatedAdCard extends StatelessWidget {
   }
 }
 
-class _HomeImageBannerAd extends StatelessWidget {
-  const _HomeImageBannerAd({required this.ad, required this.onTap});
+class _HomeImageBannerAd extends StatefulWidget {
+  const _HomeImageBannerAd({
+    required this.ad,
+    required this.onTap,
+    required this.onRendered,
+  });
 
   final OfertixAdModel ad;
   final VoidCallback onTap;
+  final VoidCallback onRendered;
+
+  @override
+  State<_HomeImageBannerAd> createState() => _HomeImageBannerAdState();
+}
+
+class _HomeImageBannerAdState extends State<_HomeImageBannerAd> {
+  bool _failed = false;
+  bool _visible = false;
+  bool _reported = false;
+
+  void _report() {
+    if (_reported || _failed) return;
+    _reported = true;
+    widget.onRendered();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = ad.thumbnailUrl.trim().isNotEmpty
-        ? ad.thumbnailUrl.trim()
-        : ad.mediaUrl.trim();
+    if (_failed) return const SizedBox.shrink();
 
-    if (imageUrl.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final imageUrl = widget.ad.thumbnailUrl.trim().isNotEmpty
+        ? widget.ad.thumbnailUrl.trim()
+        : widget.ad.mediaUrl.trim();
+    final secure = ImageUtils.secureImageUrl(imageUrl);
+    if (!secure.startsWith('https://')) return const SizedBox.shrink();
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
+    return Image.network(
+      secure,
+      fit: BoxFit.contain,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        final ready = wasSynchronouslyLoaded || frame != null;
+        if (!ready) return const SizedBox.shrink();
+        if (!_visible || !_reported) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _failed) return;
+            if (!_visible) setState(() => _visible = true);
+            _report();
+          });
+        }
+        if (!_visible && !wasSynchronouslyLoaded) {
+          return const SizedBox.shrink();
+        }
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE6EAEE)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.055),
-                  blurRadius: 14,
-                  offset: const Offset(0, 7),
-                ),
-              ],
-            ),
-            child: AspectRatio(
-              aspectRatio: 3.2, // 320x100
-              child: Image.network(
-                imageUrl,
-                fit: BoxFit.contain,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-
-                  return Container(
-                    color: const Color(0xFFF4F6F8),
-                    alignment: Alignment.center,
-                    child: const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                },
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
+              child: AspectRatio(aspectRatio: 3.2, child: child),
             ),
           ),
-        ),
-      ),
+        );
+      },
+      errorBuilder: (_, __, ___) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_failed) setState(() => _failed = true);
+        });
+        return const SizedBox.shrink();
+      },
     );
   }
 }

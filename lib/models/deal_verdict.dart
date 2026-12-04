@@ -30,6 +30,14 @@ class DealVerdict {
   final List<String> actionHints;
   final Map<String, dynamic> signals;
 
+  /// The API attached evidence. A bare default verdict is not shown.
+  bool get isSourced {
+    final hasReasons = reasons.any(
+      (reason) => reason.code.trim().isNotEmpty && reason.code != 'unknown',
+    );
+    return hasReasons || signals.isNotEmpty;
+  }
+
   const DealVerdict({
     required this.verdict,
     required this.confidence,

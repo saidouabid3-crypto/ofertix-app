@@ -1,3 +1,4 @@
+import '../core/ads/banner_session_cache.dart';
 import '../core/config/api_endpoints.dart';
 import '../models/ad_banner_model.dart';
 import 'api_service.dart';
@@ -22,21 +23,25 @@ class AdService {
     String placement = 'home_top',
     int limit = 5,
     String? country,
-  }) async {
-    try {
-      final response = await _api.get(
-        ApiEndpoints.adsBanners,
-        queryParameters: {
-          'placement': placement,
-          'limit': limit.clamp(1, 50),
-          if (country != null && country.trim().isNotEmpty)
-            'country': country.trim(),
-        },
-      );
-      return bannersFromResponse(response);
-    } catch (_) {
-      return const [];
-    }
+  }) {
+    final countryCode = country?.trim().toLowerCase() ?? '';
+    final bounded = limit.clamp(1, 50);
+    final cacheKey = 'banners|$placement|$countryCode|$bounded';
+    return BannerSessionCache.instance.getOrLoad(cacheKey, () async {
+      try {
+        final response = await _api.get(
+          ApiEndpoints.adsBanners,
+          queryParameters: {
+            'placement': placement,
+            'limit': bounded,
+            if (countryCode.isNotEmpty) 'country': countryCode,
+          },
+        );
+        return bannersFromResponse(response);
+      } catch (_) {
+        return <AdBannerModel>[];
+      }
+    });
   }
 
   static List<AdBannerModel> bannersFromResponse(dynamic response) {

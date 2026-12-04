@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/utils/discount_label.dart';
 import '../models/coupon_model.dart';
 
 class CouponTicketCard extends StatelessWidget {
@@ -65,9 +66,11 @@ class CouponTicketCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              if (coupon.trustScore > 0)
+              if (coupon.hasRealTrustScore)
                 Text(
-                  '${coupon.trustScore}%',
+                  'coupons.trust'.tr(
+                    namedArgs: {'score': '${coupon.trustScore}'},
+                  ),
                   style: TextStyle(color: muted, fontWeight: FontWeight.w800),
                 ),
             ],
@@ -81,10 +84,10 @@ class CouponTicketCard extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
-          if (coupon.discountLabel.isNotEmpty) ...[
+          if (DiscountLabel.format(coupon.discountLabel).isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              coupon.discountLabel,
+              DiscountLabel.format(coupon.discountLabel),
               style: const TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w900,
@@ -138,14 +141,14 @@ class CouponTicketCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onFails,
-                  child: Text('auto_sweep.widgets_coupon_ticket_card.no_funciona'.tr()),
+                  child: Text('coupons.doesNotWork'.tr()),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: ElevatedButton(
                   onPressed: onWorks,
-                  child: Text('auto_sweep.widgets_coupon_ticket_card.funciona'.tr()),
+                  child: Text('coupons.works'.tr()),
                 ),
               ),
             ],
