@@ -22,8 +22,6 @@ class EmptyStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppThemeColors.text(context);
     final muted = AppThemeColors.muted(context);
-    final surface = AppThemeColors.surface(context);
-    final border = AppThemeColors.border(context);
 
     return Center(
       child: Padding(
@@ -35,9 +33,8 @@ class EmptyStateWidget extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: surface,
+                color: AppColors.brandSoft,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: border),
               ),
               child: Icon(icon, color: AppColors.brand, size: 32),
             ),

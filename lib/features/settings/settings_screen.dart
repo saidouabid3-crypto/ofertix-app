@@ -15,6 +15,7 @@ import '../admin/admin_command_center_screen.dart';
 import '../../services/profile_service.dart';
 import 'blocked_users_screen.dart';
 import 'settings_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -32,14 +33,14 @@ class SettingsScreen extends StatelessWidget {
             return Scaffold(
               backgroundColor: background,
               body: const Center(
-                child: CircularProgressIndicator(color: AppColors.orange),
+                child: CircularProgressIndicator(color: AppColors.brand),
               ),
             );
           }
 
           return Scaffold(
             backgroundColor: background,
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: Colors.transparent,
               foregroundColor: text,
               title: Text('settings.screenTitle'.tr()),
@@ -367,7 +368,7 @@ class _SwitchTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: SwitchListTile(
         value: value,
-        activeThumbColor: AppColors.orange,
+        activeThumbColor: AppColors.brand,
         onChanged: onChanged,
         secondary: Icon(icon, color: AppColors.orange),
         title: Text(

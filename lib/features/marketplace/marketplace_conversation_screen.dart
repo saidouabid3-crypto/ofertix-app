@@ -9,6 +9,7 @@ import '../../models/marketplace_item.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_item_detail_screen.dart';
 import 'marketplace_profile_navigation.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class MarketplaceConversationScreen extends StatefulWidget {
   final MarketplaceConversation conversation;
@@ -342,7 +343,7 @@ class _MarketplaceConversationScreenState
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: bg,
         foregroundColor: text,
         elevation: 0,
@@ -391,7 +392,7 @@ class _MarketplaceConversationScreenState
   Widget _buildMessages(bool isDark) {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
     if (_error != null) {
@@ -408,7 +409,7 @@ class _MarketplaceConversationScreenState
       );
     }
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: _load,
       child: ListView.builder(
         controller: _scrollController,

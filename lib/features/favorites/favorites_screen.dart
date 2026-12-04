@@ -6,6 +6,7 @@ import '../../models/product.dart';
 import '../../services/favorite_service.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 enum _FavStatus { loading, loaded, empty, error }
 
@@ -87,7 +88,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           'auto.favorites_favorites_screen.favorites'.tr(),
@@ -106,7 +107,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     switch (_status) {
       case _FavStatus.loading:
         return const Center(
-          child: CircularProgressIndicator(color: AppColors.orange),
+          child: CircularProgressIndicator(color: AppColors.brand),
         );
 
       case _FavStatus.error:
@@ -159,7 +160,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
       case _FavStatus.loaded:
         return RefreshIndicator(
-          color: AppColors.orange,
+          color: AppColors.brand,
           onRefresh: _load,
           child: GridView.builder(
             padding: const EdgeInsets.all(16),

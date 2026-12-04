@@ -17,7 +17,6 @@ class CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = AppThemeColors.text(context);
-    final canvas = AppThemeColors.background(context);
     final surface = AppThemeColors.surface(context);
     final border = AppThemeColors.border(context);
 
@@ -25,11 +24,11 @@ class CategoryChip extends StatelessWidget {
       label: Text(category),
       selected: selected,
       onSelected: (_) => onTap?.call(),
-      selectedColor: ink,
+      selectedColor: AppColors.brand,
       backgroundColor: surface,
       side: BorderSide(color: selected ? ink : border),
       labelStyle: TextStyle(
-        color: selected ? canvas : ink,
+        color: selected ? AppColors.white : ink,
         fontWeight: FontWeight.w600,
         fontSize: 13,
       ),

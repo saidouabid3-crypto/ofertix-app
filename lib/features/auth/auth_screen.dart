@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_brand.dart';
 
 class AuthScreen extends StatelessWidget {
   AuthScreen({super.key});
@@ -43,24 +44,7 @@ class AuthScreen extends StatelessWidget {
 
                       Spacer(),
 
-                      Container(
-                        width: 72,
-                        height: 72,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.brand,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'O',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w800,
-                            height: 1,
-                          ),
-                        ),
-                      ),
+                      const AlvenookLockup(markSize: 88, wordSize: 30),
 
                       SizedBox(height: 34),
 
@@ -238,7 +222,7 @@ class _FeatureCard extends StatelessWidget {
           SizedBox(height: 14),
           _FeatureRow(
             icon: Icons.notifications_active_rounded,
-            color: AppColors.orange,
+            color: AppColors.accentBlue,
             title: 'auth.featAlertsTitle'.tr(),
             subtitle: 'auth.featAlertsSubtitle'.tr(),
             ui: ui,
@@ -333,7 +317,7 @@ class _GradientButton extends StatelessWidget {
       height: 58,
       child: Container(
         decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
+          gradient: AppColors.orangeGradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(

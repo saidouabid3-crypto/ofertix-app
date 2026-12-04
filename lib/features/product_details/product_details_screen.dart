@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_brand.dart';
 import '../../models/ai_deal_brain_result.dart';
 import '../../models/deal_verdict.dart';
 import '../../models/price_truth_result.dart';
@@ -634,24 +635,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             Positioned(
               bottom: 12,
               left: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.green,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '-$discount%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
+              child: AlvenookDiscountBadge('-$discount%'),
             ),
         ],
       ),
@@ -662,7 +646,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     imageUrl: url,
     fit: BoxFit.contain,
     placeholder: (_, __) => const Center(
-      child: CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2),
+      child: CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2),
     ),
     errorWidget: (_, __, ___) => Container(
       color: AppThemeColors.surfaceSoft(context),
@@ -695,7 +679,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         Text(
           product.store.toUpperCase(),
           style: const TextStyle(
-            color: AppColors.orange,
+            color: AppColors.accentBlue,
             fontSize: 11,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.2,
@@ -747,24 +731,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       height: 1.5,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.green.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '-${product.discount}%',
-                      style: const TextStyle(
-                        color: AppColors.green,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
+                  AlvenookDiscountBadge('-${product.discount}%'),
                 ],
               ),
             ],
@@ -1318,9 +1285,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: ElevatedButton.icon(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: AppColors.orangeGradient,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.orange,
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -1337,6 +1310,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     fontSize: 15,
                   ),
                 ),
+              ),
               ),
             ),
           ],

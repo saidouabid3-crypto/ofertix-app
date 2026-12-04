@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/security/link_validator.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 /// Shows the hosted policy when a URL is configured, and the bundled draft otherwise.
 class LegalScreen extends StatelessWidget {
@@ -40,7 +41,7 @@ class LegalScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: Text(title),

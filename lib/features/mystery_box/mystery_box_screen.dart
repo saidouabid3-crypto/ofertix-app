@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/mystery_box_model.dart';
 import '../../core/errors/app_exception.dart';
 import '../../services/mystery_box_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class MysteryBoxScreen extends StatefulWidget {
   MysteryBoxScreen({super.key});
@@ -126,7 +127,7 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark ? Colors.black : Color(0xFFF8F9FA),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: isDark ? Colors.black : Color(0xFFF8F9FA),
         title: Text(
           'auto.mystery_box_mystery_box_screen.blind_deal_box'.tr(),

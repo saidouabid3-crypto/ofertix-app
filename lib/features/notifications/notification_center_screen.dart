@@ -6,6 +6,7 @@ import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/app_notification_model.dart';
 import '../../providers/notification_center_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class NotificationCenterScreen extends StatelessWidget {
   const NotificationCenterScreen({super.key});
@@ -29,7 +30,7 @@ class _NotificationView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: AppThemeColors.background(context),
         elevation: 0,
         leading: IconButton(
@@ -89,7 +90,7 @@ class _NotificationView extends StatelessWidget {
     switch (provider.state) {
       case NotificationCenterState.loading:
         return const Center(
-          child: CircularProgressIndicator(color: AppColors.orange),
+          child: CircularProgressIndicator(color: AppColors.brand),
         );
 
       case NotificationCenterState.loginRequired:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'app_routes.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 /// Shown for unknown routes and links that are missing their id.
 class RouteFallbackScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class RouteFallbackScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: Text(title),

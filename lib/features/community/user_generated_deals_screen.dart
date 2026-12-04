@@ -7,6 +7,7 @@ import '../../core/validation/input_validators.dart';
 import '../../models/user_generated_deal_model.dart';
 import '../../services/user_deal_service.dart';
 import '../../widgets/load_error_view.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class UserGeneratedDealsScreen extends StatefulWidget {
   UserGeneratedDealsScreen({super.key});
@@ -51,7 +52,7 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
       backgroundColor: isDark
           ? AppColors.background
           : AppColors.lightBackground,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text(
           'auto.community_user_generated_deals_screen.community_deals'.tr(),
         ),

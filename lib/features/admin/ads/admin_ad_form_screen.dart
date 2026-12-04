@@ -10,6 +10,7 @@ import '../../../services/admin_ads_service.dart';
 import '../../../services/reels_upload_service.dart';
 import '../../../widgets/ofertix_ad_slot.dart';
 import '../../../widgets/ofertix_reels_video_ad.dart';
+import '../../../widgets/alvenook_app_bar.dart';
 
 class AdminAdFormScreen extends StatefulWidget {
   AdminAdFormScreen({super.key, required this.initialAd});
@@ -278,7 +279,7 @@ class _AdminAdFormScreenState extends State<AdminAdFormScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
         title: Text(_ad.id.isEmpty ? 'Create anuncio' : 'Edit anuncio'),
@@ -728,7 +729,7 @@ class _SwitchCard extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: AppColors.orange,
+            activeThumbColor: AppColors.brand,
           ),
         ],
       ),

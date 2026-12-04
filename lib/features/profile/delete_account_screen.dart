@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../services/account_api.dart';
 import '../../services/auth_service.dart';
 import '../../services/push_identity_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -87,7 +88,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final text = AppThemeColors.text(context);
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: const Text('Delete account'),

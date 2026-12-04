@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
 import 'scan_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 // ─── Smart Scanner — immersive deal checker ───────────────────────────────────
 
@@ -72,7 +73,7 @@ class _ScanScreenState extends State<ScanScreen>
           return Scaffold(
             backgroundColor: Colors.black,
             extendBodyBehindAppBar: true,
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
               centerTitle: true,
@@ -426,7 +427,7 @@ class _LoadingView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2.5),
+            const CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2.5),
             const SizedBox(height: 16),
             Text(
               'scan.analyzing'.tr(),

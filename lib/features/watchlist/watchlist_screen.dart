@@ -6,6 +6,7 @@ import '../../models/product.dart';
 import '../../services/watchlist_service.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 enum _WatchlistStatus { loading, loaded, empty, error }
 
@@ -90,7 +91,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           'auto.watchlist_watchlist_screen.watchlist'.tr(),
@@ -109,7 +110,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     switch (_status) {
       case _WatchlistStatus.loading:
         return const Center(
-          child: CircularProgressIndicator(color: AppColors.orange),
+          child: CircularProgressIndicator(color: AppColors.brand),
         );
 
       case _WatchlistStatus.error:
@@ -158,7 +159,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
 
       case _WatchlistStatus.loaded:
         return RefreshIndicator(
-          color: AppColors.orange,
+          color: AppColors.brand,
           onRefresh: _load,
           child: GridView.builder(
             padding: const EdgeInsets.all(16),

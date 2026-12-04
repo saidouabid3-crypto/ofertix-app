@@ -65,13 +65,13 @@ class _AdminModerationReelsScreenState extends State<AdminModerationReelsScreen>
         ),
         Expanded(
           child: provider.isLoadingReels
-              ? const Center(child: CircularProgressIndicator(color: AppColors.orange))
+              ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
               : provider.reelsError != null
                   ? _ErrorRetry(msg: provider.reelsError!, onRetry: provider.loadReels)
                   : provider.reels.isEmpty
                       ? _EmptyState('admin.noData'.tr())
                       : RefreshIndicator(
-                          color: AppColors.orange,
+                          color: AppColors.brand,
                           onRefresh: provider.loadReels,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(16),

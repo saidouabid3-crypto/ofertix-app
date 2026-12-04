@@ -47,7 +47,7 @@ class BottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 56,
+          height: 62,
           child: Row(
             children: List.generate(5, (i) {
               final selected = currentIndex == i;
@@ -58,6 +58,16 @@ class BottomNav extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: selected ? 18 : 0,
+                        height: 3,
+                        margin: const EdgeInsets.only(bottom: 4),
+                        decoration: BoxDecoration(
+                          gradient: selected ? AppColors.primaryGradient : null,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
                       Icon(
                         selected ? _activeIcons[i] : _icons[i],
                         color: color,

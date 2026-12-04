@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import 'legal_copy.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CommunityRulesScreen extends StatelessWidget {
   const CommunityRulesScreen({super.key});
@@ -13,7 +14,7 @@ class CommunityRulesScreen extends StatelessWidget {
     final text = AppThemeColors.text(context);
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: Text('launch.communityRules'.tr()),

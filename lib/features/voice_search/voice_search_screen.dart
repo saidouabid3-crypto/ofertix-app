@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../search/search_screen.dart';
 
 import 'voice_search_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class VoiceSearchScreen extends StatelessWidget {
   const VoiceSearchScreen({super.key});
@@ -24,7 +25,7 @@ class VoiceSearchScreen extends StatelessWidget {
           return Scaffold(
             backgroundColor: background,
 
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: background,
               foregroundColor: text,
               title: const Text('Voice Search'),

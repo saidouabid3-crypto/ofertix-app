@@ -10,6 +10,7 @@ import '../../services/image_search_api.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/load_error_view.dart';
 import '../product_details/product_details_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 typedef ImageSearchFn =
     Future<List<Product>> Function(Uint8List bytes, String filename);
@@ -88,7 +89,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: const Text('Visual Search'),
@@ -172,7 +173,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
   Widget _resultsBody(Color text, Color muted) {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
     if (_error != null) {

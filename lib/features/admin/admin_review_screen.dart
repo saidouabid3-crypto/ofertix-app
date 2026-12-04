@@ -126,7 +126,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
   Widget _body() {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
     if (_error != null) {

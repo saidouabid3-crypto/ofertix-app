@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/security/link_validator.dart';
 import '../../services/smart_reel_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AddSmartReelScreen extends StatefulWidget {
   AddSmartReelScreen({super.key, required this.baseUrl});
@@ -167,7 +168,7 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFF050505),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text(
           'auto.smart_reels_add_smart_reel_screen.anadir_smart_reel'.tr(),
           style: TextStyle(fontWeight: FontWeight.w900),

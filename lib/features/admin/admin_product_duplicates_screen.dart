@@ -45,7 +45,7 @@ class _AdminProductDuplicatesScreenState extends State<AdminProductDuplicatesScr
 
   Widget _buildList(AdminProvider provider) {
     if (provider.isDuplicatesLoading && provider.duplicateGroups.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
     if (provider.duplicatesError != null && provider.duplicateGroups.isEmpty) {
       return _ErrorRetry(
@@ -57,7 +57,7 @@ class _AdminProductDuplicatesScreenState extends State<AdminProductDuplicatesScr
       return _EmptyState('admin.noDuplicateGroups'.tr());
     }
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadDuplicateGroups,
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -148,7 +148,7 @@ class _DuplicateScanPanel extends StatelessWidget {
               child: SizedBox(
                 height: 20,
                 width: 20,
-                child: CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2),
+                child: CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2),
               ),
             ),
           ],

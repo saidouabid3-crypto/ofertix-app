@@ -17,6 +17,7 @@ import '../marketplace/marketplace_item_detail_screen.dart';
 import '../marketplace/marketplace_listing_form_screen.dart';
 import '../marketplace/marketplace_my_listings_screen.dart';
 import '../marketplace/marketplace_messages_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class SellScreen extends StatefulWidget {
   const SellScreen({super.key});
@@ -107,7 +108,7 @@ class _SellScreenState extends State<SellScreen> {
         decoration: BoxDecoration(gradient: ui.gradient),
         child: SafeArea(
           child: RefreshIndicator(
-            color: AppColors.orange,
+            color: AppColors.brand,
             onRefresh: _reload,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
@@ -408,7 +409,7 @@ class _AddMarketplaceItemScreenState extends State<AddMarketplaceItemScreen> {
     final isSubmitting = _saving || _uploadingImages;
     return Scaffold(
       backgroundColor: ui.background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text('auto.sell_sell_screen.vender_producto'.tr()),
         backgroundColor: Colors.transparent,
       ),
@@ -489,7 +490,7 @@ class _AddMarketplaceItemScreenState extends State<AddMarketplaceItemScreen> {
                   onChanged: isSubmitting
                       ? null
                       : (value) => setState(() => _pickupOnly = value),
-                  activeThumbColor: AppColors.orange,
+                  activeThumbColor: AppColors.brand,
                   title: Text(
                     'auto.sell_sell_screen.solo_entrega_local_recogida'.tr(),
                   ),

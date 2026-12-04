@@ -9,6 +9,7 @@ import '../../services/api_service.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/skeleton_box.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 /// Cashback balance comes from GET /api/cashback. A 503 means the feature
 /// is off. The phone never invents a balance.
@@ -59,7 +60,7 @@ class _CashbackScreenState extends State<CashbackScreen> {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(title: Text('cashback.title'.tr())),
+      appBar: AlvenookAppBar(title: Text('cashback.title'.tr())),
       body: RefreshIndicator(
         color: AppColors.brand,
         onRefresh: _reload,

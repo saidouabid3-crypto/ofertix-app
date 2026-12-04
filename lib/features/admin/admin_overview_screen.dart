@@ -40,7 +40,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
     final ov = provider.overview;
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadOverview,
       child: ListView(
         padding: const EdgeInsets.all(20),

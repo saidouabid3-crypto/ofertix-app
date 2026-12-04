@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/local_offer_model.dart';
 import '../../providers/local_engine_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CreateOfferScreen extends StatefulWidget {
   const CreateOfferScreen({super.key});
@@ -76,7 +77,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(backgroundColor: AppColors.background, title: Text('local.addOffer'.tr(), style: const TextStyle(fontWeight: FontWeight.w900))),
+        appBar: AlvenookAppBar(backgroundColor: AppColors.background, title: Text('local.addOffer'.tr(), style: const TextStyle(fontWeight: FontWeight.w900))),
         body: Form(
           key: formKey,
           child: ListView(

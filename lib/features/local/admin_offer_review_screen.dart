@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/local_engine_provider.dart';
 import 'local_widgets.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AdminOfferReviewScreen extends StatelessWidget {
   const AdminOfferReviewScreen({super.key});
@@ -16,13 +17,13 @@ class AdminOfferReviewScreen extends StatelessWidget {
       child: Consumer<LocalEngineProvider>(
         builder: (context, provider, _) => Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
+          appBar: AlvenookAppBar(
             backgroundColor: AppColors.background,
             title: Text('local.adminReview'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
             actions: [IconButton(onPressed: provider.loadPendingOffers, icon: const Icon(Icons.refresh_rounded))],
           ),
           body: RefreshIndicator(
-            color: AppColors.orange,
+            color: AppColors.brand,
             onRefresh: provider.loadPendingOffers,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
@@ -49,7 +50,7 @@ class AdminOfferReviewScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (provider.isLoading) Center(child: Padding(padding: const EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.orange))),
+                if (provider.isLoading) Center(child: Padding(padding: const EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.brand))),
                 if (!provider.isLoading && provider.pendingOffers.isEmpty)
                   Container(
                     padding: const EdgeInsets.all(18),

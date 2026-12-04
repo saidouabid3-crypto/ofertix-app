@@ -4,6 +4,7 @@ import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/validation/input_validators.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class PasswordResetScreen extends StatefulWidget {
   const PasswordResetScreen({super.key});
@@ -52,7 +53,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     final text = AppThemeColors.text(context);
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: const Text('Reset password'),

@@ -30,7 +30,7 @@ class _AdminImportIntelligenceScreenState extends State<AdminImportIntelligenceS
     final provider = context.watch<AdminProvider>();
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: () async {
         await provider.loadImportBatches();
         await provider.loadSourceTrust();
@@ -43,7 +43,7 @@ class _AdminImportIntelligenceScreenState extends State<AdminImportIntelligenceS
           if (provider.isLoadingImportBatches && provider.importBatches.isEmpty)
             const Center(child: Padding(
               padding: EdgeInsets.all(32),
-              child: CircularProgressIndicator(color: AppColors.orange),
+              child: CircularProgressIndicator(color: AppColors.brand),
             ))
           else if (provider.importBatchesError != null && provider.importBatches.isEmpty)
             _ErrorRetry(
@@ -86,7 +86,7 @@ class _AdminImportIntelligenceScreenState extends State<AdminImportIntelligenceS
           if (provider.isLoadingSourceTrust && provider.sourceTrustList.isEmpty)
             const Center(child: Padding(
               padding: EdgeInsets.all(32),
-              child: CircularProgressIndicator(color: AppColors.orange),
+              child: CircularProgressIndicator(color: AppColors.brand),
             ))
           else if (provider.sourceTrustError != null && provider.sourceTrustList.isEmpty)
             _ErrorRetry(

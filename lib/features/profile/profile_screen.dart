@@ -16,6 +16,7 @@ import '../watchlist/watchlist_screen.dart';
 import 'creator_profile_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 // ─── Premium profile screen ───────────────────────────────────────────────────
 
@@ -39,7 +40,6 @@ class ProfileScreen extends StatelessWidget {
           final profile = provider.profile;
           final isDark = Theme.of(context).brightness == Brightness.dark;
           final bg = AppThemeColors.background(context);
-          final textColor = AppThemeColors.text(context);
 
           final displayName = profile?.displayName.trim().isNotEmpty == true
               ? profile!.displayName.trim()
@@ -69,23 +69,21 @@ class ProfileScreen extends StatelessWidget {
 
           return Scaffold(
             backgroundColor: bg,
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: bg,
               elevation: 0,
               centerTitle: true,
               title: Text(
                 'common.profile'.tr(),
-                style: TextStyle(
-                  color: textColor,
+                style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               actions: [
                 IconButton(
-                  icon: Icon(
+                  icon: const Icon(
                     Icons.settings_rounded,
-                    color: textColor,
                     size: 22,
                   ),
                   onPressed: () => Navigator.push(
@@ -263,20 +261,20 @@ class ProfileScreen extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.orange.withValues(
-                                    alpha: 0.15,
+                                  color: AppColors.brand.withValues(
+                                    alpha: 0.12,
                                   ),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppColors.orange.withValues(
-                                      alpha: 0.4,
+                                    color: AppColors.brand.withValues(
+                                      alpha: 0.35,
                                     ),
                                   ),
                                 ),
                                 child: const Text(
                                   'ADMIN ONLY',
                                   style: TextStyle(
-                                    color: AppColors.orange,
+                                    color: AppColors.brand,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w900,
                                   ),
@@ -381,14 +379,19 @@ class _HeaderCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Avatar with orange ring
           Container(
             padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.orange, width: 2.5),
+              gradient: AppColors.primaryGradient,
             ),
-            child: CircleAvatar(
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark ? AppColors.surfaceDark : Colors.white,
+              ),
+              child: CircleAvatar(
               radius: 46,
               backgroundColor: isDark
                   ? const Color(0xFF13262E)
@@ -403,6 +406,7 @@ class _HeaderCard extends StatelessWidget {
                       color: isDark ? AppColors.gray : AppColors.lightGray,
                       size: 46,
                     ),
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -769,10 +773,10 @@ class _SectionTile extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: AppColors.orange.withValues(alpha: isDark ? 0.13 : 0.10),
+                color: AppColors.brand.withValues(alpha: isDark ? 0.2 : 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: AppColors.orange, size: 18),
+              child: Icon(icon, color: AppColors.brand, size: 18),
             ),
             const SizedBox(width: 12),
             Expanded(

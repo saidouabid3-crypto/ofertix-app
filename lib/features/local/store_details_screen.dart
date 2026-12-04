@@ -6,6 +6,7 @@ import '../../models/local_offer_model.dart';
 import '../../models/local_store_model.dart';
 import '../../services/local_engine_service.dart';
 import 'local_widgets.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class StoreDetailsScreen extends StatefulWidget {
   final String storeId;
@@ -58,12 +59,12 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
     final data = store ?? LocalStoreModel.empty();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: AppColors.background,
         title: Text(data.name.isEmpty ? 'local.storeDetails'.tr() : data.name, style: const TextStyle(fontWeight: FontWeight.w900)),
       ),
       body: RefreshIndicator(
-        color: AppColors.orange,
+        color: AppColors.brand,
         onRefresh: load,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
@@ -73,7 +74,7 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
             const SizedBox(height: 18),
             Text('local.activeOffers'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
             const SizedBox(height: 10),
-            if (loading) Center(child: Padding(padding: const EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.orange))),
+            if (loading) Center(child: Padding(padding: const EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.brand))),
             if (!loading && offers.isEmpty)
               Container(
                 padding: const EdgeInsets.all(18),

@@ -26,7 +26,7 @@ class _AdminSystemHealthScreenState extends State<AdminSystemHealthScreen> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isLoadingHealth && provider.systemHealth == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
 
     if (provider.healthError != null && provider.systemHealth == null) {
@@ -36,7 +36,7 @@ class _AdminSystemHealthScreenState extends State<AdminSystemHealthScreen> {
     final health = provider.systemHealth;
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadSystemHealth,
       child: ListView(
         padding: const EdgeInsets.all(16),

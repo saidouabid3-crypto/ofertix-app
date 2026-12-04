@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/geo_alert_model.dart';
 import '../../services/geo_alert_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class GeoAlertsScreen extends StatefulWidget {
   GeoAlertsScreen({super.key});
@@ -55,7 +56,7 @@ class _GeoAlertsScreenState extends State<GeoAlertsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: AppColors.background,
         title: Text('features.geo'.tr(),
           style: TextStyle(fontWeight: FontWeight.w900),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/settings_service.dart';
+import '../../widgets/alvenook_brand.dart';
 import '../onboarding/onboarding_repository.dart';
 import 'startup_route.dart';
 
@@ -54,49 +55,67 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppThemeColors.text(context);
-    final muted = AppThemeColors.muted(context);
+    final canvas = AppThemeColors.background(context);
 
     return Scaffold(
-      backgroundColor: AppThemeColors.background(context),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/logo.png',
-              width: 120,
-              height: 120,
-              filterQuality: FilterQuality.high,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Alvenook',
-              style: TextStyle(
-                color: text,
-                fontSize: 28,
-                fontFamily: 'Montserrat',
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
+      backgroundColor: canvas,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Expanded(
+                flex: 4,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Expanded(flex: 5, child: ColoredBox(color: canvas)),
+            ],
+          ),
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppThemeColors.surface(context),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.18),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
+                    child: AlvenookLockup(
+                      markSize: 112,
+                      wordSize: 32,
+                      caption: 'splash.tagline'.tr(),
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'splash.tagline'.tr(),
-              style: TextStyle(
-                color: muted,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 48,
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
-            const SizedBox(height: 28),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
