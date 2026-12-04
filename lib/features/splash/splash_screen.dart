@@ -63,32 +63,21 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.brand,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                'O',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                ),
-              ),
+            Image.asset(
+              'assets/images/logo.png',
+              width: 120,
+              height: 120,
+              filterQuality: FilterQuality.high,
             ),
             const SizedBox(height: 20),
             Text(
-              'Ofertix',
+              'Alvenook',
               style: TextStyle(
                 color: text,
                 fontSize: 28,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
+                fontFamily: 'Montserrat',
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
               ),
             ),
             const SizedBox(height: 8),

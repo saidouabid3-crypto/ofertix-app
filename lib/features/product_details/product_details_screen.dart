@@ -170,7 +170,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     if (product.affiliateUrl.trim().isNotEmpty) {
       buffer.write('\n${product.affiliateUrl.trim()}');
     }
-    buffer.write('\n\nOfertix');
+    buffer.write('\n\nAlvenook');
     try {
       await SharePlus.instance.share(ShareParams(text: buffer.toString()));
     } catch (_) {

@@ -41,7 +41,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Delete account?'),
         content: const Text(
-          'This removes your Ofertix account and asks the server to delete your data. It cannot be undone.',
+          'This removes your Alvenook account and asks the server to delete your data. It cannot be undone.',
         ),
         actions: [
           TextButton(

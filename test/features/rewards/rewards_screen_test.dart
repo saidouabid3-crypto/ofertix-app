@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _copy = {
   'rewards.title': 'Rewards',
-  'rewards.coins': 'Ofertix coins',
+  'rewards.coins': 'Alvenook coins',
   'rewards.level': 'Level {level}',
   'rewards.missionsTitle': 'Missions',
   'rewards.missionsHint': 'These missions are not tracked yet.',

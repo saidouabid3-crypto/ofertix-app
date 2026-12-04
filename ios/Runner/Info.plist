@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ofertix</string>
+	<string>Alvenook</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ofertix</string>
+	<string>Alvenook</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -28,13 +28,13 @@
 	<true/>
 	
 	<key>NSCameraUsageDescription</key>
-	<string>Ofertix usa la cámara para escanear códigos de barras y fotos de productos.</string>
+	<string>Alvenook usa la cámara para escanear códigos de barras y fotos de productos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Ofertix usa tus fotos para publicar anuncios y buscar productos.</string>
+	<string>Alvenook usa tus fotos para publicar anuncios y buscar productos.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ofertix usa el micrófono para buscar ofertas con la voz.</string>
+	<string>Alvenook usa el micrófono para buscar ofertas con la voz.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Ofertix convierte tu voz en una búsqueda de ofertas.</string>
+	<string>Alvenook convierte tu voz en una búsqueda de ofertas.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Necesitamos tu ubicación para mostrarte las ofertas de las tiendas físicas más cercanas a ti.</string>
 

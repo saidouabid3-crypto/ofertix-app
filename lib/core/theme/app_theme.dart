@@ -1,16 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Ofertix retail palette.
+/// Alvenook palette, taken from the logo.
 ///
-/// Orange is the accent: brand mark, discount badge, primary button, selected
-/// tab, and links. Prices and titles use ink. Page canvas is a neutral gray.
+/// Purple is primary, blue is secondary, and the orange gradient is reserved
+/// for calls to action and discount badges. Titles use the wordmark navy.
 class AppColors {
-  static const Color brand = Color(0xFFFF6A00);
-  static const Color brandPressed = Color(0xFFE85D04);
-  static const Color brandSoft = Color(0xFFFFF1E6);
+  static const Color brand = Color(0xFF6B2FD0);
+  static const Color brandPressed = Color(0xFF5524A8);
+  static const Color brandSoft = Color(0xFFF3EBFF);
+  static const Color accentBlue = Color(0xFF1565C0);
+  static const Color highlight = Color(0xFFFF6A3D);
+  static const Color highlightSoft = Color(0xFFFF9F2E);
 
-  static const Color ink = Color(0xFF14181F);
+  static const Color ink = Color(0xFF12122A);
   static const Color secondaryText = Color(0xFF5C6570);
   static const Color mutedText = Color(0xFF8B939C);
   static const Color line = Color(0xFFE6E8EC);
@@ -19,22 +22,22 @@ class AppColors {
   static const Color good = Color(0xFF0E9F6E);
   static const Color danger = Color(0xFFE11D48);
 
-  static const Color canvasDark = Color(0xFF0E1116);
-  static const Color surfaceDark = Color(0xFF171B22);
-  static const Color surfaceDark2 = Color(0xFF1E242C);
+  static const Color canvasDark = Color(0xFF12122A);
+  static const Color surfaceDark = Color(0xFF1C1C32);
+  static const Color surfaceDark2 = Color(0xFF26263C);
   static const Color lineDark = Color(0xFF2A303A);
   static const Color textDark = Color(0xFFF4F5F7);
   static const Color mutedDark = Color(0xFFA0A7B0);
 
   // Names kept so existing screens pick up the new palette.
   static const Color primary = brand;
-  static const Color secondary = brand;
-  static const Color teal = brand;
-  static const Color emerald = brand;
-  static const Color orange = brand;
-  static const Color orange2 = brandPressed;
-  static const Color redOrange = brandPressed;
-  static const Color yellow = brand;
+  static const Color secondary = accentBlue;
+  static const Color teal = accentBlue;
+  static const Color emerald = good;
+  static const Color orange = highlight;
+  static const Color orange2 = highlightSoft;
+  static const Color redOrange = highlight;
+  static const Color yellow = highlightSoft;
   static const Color red = danger;
   static const Color green = good;
 
@@ -65,7 +68,7 @@ class AppColors {
   static const LinearGradient orangeGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [brand, brandPressed],
+    colors: [highlightSoft, highlight],
   );
   static const LinearGradient darkGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -73,7 +76,11 @@ class AppColors {
     colors: [surfaceDark, canvasDark],
   );
   static const LinearGradient primaryGradient = orangeGradient;
-  static const LinearGradient logoGradient = orangeGradient;
+  static const LinearGradient logoGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF6B2FD0), Color(0xFF1E88E5)],
+  );
   static const LinearGradient lightGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -124,8 +131,10 @@ class AppTheme {
       brightness: brightness,
       primary: AppColors.brand,
       onPrimary: AppColors.white,
-      secondary: AppColors.brand,
+      secondary: AppColors.accentBlue,
       onSecondary: AppColors.white,
+      tertiary: AppColors.highlight,
+      onTertiary: AppColors.ink,
       error: AppColors.danger,
       onError: AppColors.white,
       surface: isDark ? AppColors.surfaceDark : AppColors.surface,
@@ -161,16 +170,16 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brand,
-          foregroundColor: AppColors.white,
+          backgroundColor: AppColors.highlight,
+          foregroundColor: AppColors.ink,
           disabledBackgroundColor: AppColors.brand.withValues(alpha: 0.4),
-          disabledForegroundColor: AppColors.white,
+          disabledForegroundColor: AppColors.ink,
           elevation: 0,
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: radius),
           textStyle: textTheme.labelLarge?.copyWith(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontWeight: FontWeight.w700,
             fontSize: 15,
           ),

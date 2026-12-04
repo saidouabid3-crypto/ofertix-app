@@ -20,7 +20,7 @@ class NotificationService {
 
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
     'ofertix_channel',
-    'Ofertix Notifications',
+    'Alvenook Notifications',
     description: 'Smart shopping alerts and AI deal notifications',
     importance: Importance.high,
   );
@@ -61,7 +61,7 @@ class NotificationService {
         Map<String, dynamic>.from(message.data),
       );
       showLocalNotification(
-        title: message.notification?.title ?? 'Ofertix',
+        title: message.notification?.title ?? 'Alvenook',
         body: message.notification?.body ?? 'New smart deal available',
         payload: productId == null ? null : 'product:$productId',
       );
@@ -133,7 +133,7 @@ class NotificationService {
     if (!allowed) return;
     const androidDetails = AndroidNotificationDetails(
       'ofertix_channel',
-      'Ofertix Notifications',
+      'Alvenook Notifications',
       channelDescription: 'Smart shopping alerts and AI deal notifications',
       importance: Importance.high,
       priority: Priority.high,

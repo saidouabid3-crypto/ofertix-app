@@ -1,4 +1,4 @@
-/* Ofertix marketing site. Light retail palette from the app. */
+/* Alvenook marketing site. Light retail palette from the app. */
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -24,6 +24,15 @@
   font-weight: 700;
   font-display: swap;
   src: url("fonts/plus-jakarta-sans-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/montserrat-latin-700.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -65,10 +74,15 @@
 
 :root {
   --bg: #F6F7F8;
-  --accent: #FF6A00;
-  --accent-pressed: #E85D04;
+  --purple: #6B2FD0;
+  --purple-pressed: #5524A8;
+  --purple-soft: #F3EBFF;
+  --blue: #1565C0;
+  --accent: #FF6A3D;
+  --accent-end: #FF9F2E;
+  --accent-pressed: #E85A30;
   --accent-soft: #FFF1E6;
-  --ink: #111827;
+  --ink: #12122A;
   --muted: #5C6570;
   --line: #E6E8EC;
   --surface: #FFFFFF;
@@ -78,6 +92,7 @@
   --radius: 20px;
   --max: 1120px;
   --font: "Plus Jakarta Sans", "Noto Sans Arabic", sans-serif;
+  --display: Montserrat, "Plus Jakarta Sans", "Noto Sans Arabic", sans-serif;
   color-scheme: light;
 }
 
@@ -119,6 +134,12 @@ h3 {
   line-height: 1.15;
   letter-spacing: -0.03em;
   font-weight: 800;
+}
+
+h1,
+.logo,
+.appbar {
+  font-family: var(--display);
 }
 
 a {
@@ -192,8 +213,9 @@ a {
   align-items: center;
   gap: 0.6rem;
   text-decoration: none;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   font-size: 1.15rem;
   margin-inline-end: auto;
 }
@@ -301,13 +323,20 @@ a {
   align-items: center;
 }
 
+.hero-lockup {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  margin-bottom: 0.9rem;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.28rem 0.7rem 0.28rem 0.55rem;
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: var(--purple-soft);
   color: var(--ink);
   font-weight: 700;
   font-size: 0.82rem;
@@ -318,7 +347,7 @@ a {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--purple);
 }
 
 h1 {
@@ -357,9 +386,9 @@ h1 {
 }
 
 .soon {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-end), var(--accent));
   color: var(--ink);
-  box-shadow: 0 8px 20px rgba(255, 106, 0, 0.25);
+  box-shadow: 0 8px 20px rgba(255, 106, 61, 0.28);
   cursor: default;
 }
 
@@ -412,7 +441,7 @@ h1 {
   width: 280px;
   height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 106, 0, 0.32), rgba(255, 106, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(107, 47, 208, 0.22), rgba(30, 136, 229, 0) 70%);
   inset-inline-end: 6%;
   top: 6%;
   z-index: 0;
@@ -517,7 +546,7 @@ h1 {
 }
 
 .drop {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-end), var(--accent));
   color: var(--ink);
   font-weight: 800;
   font-size: 0.72rem;
@@ -654,7 +683,7 @@ h1 {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
+  background: var(--purple-soft);
   color: var(--ink);
   font-weight: 800;
   margin-bottom: 0.85rem;
@@ -690,7 +719,7 @@ h1 {
 
 .country.featured {
   background: linear-gradient(180deg, #fff 0%, #fff7f1 100%);
-  border-color: #ffb27a;
+  border-color: #c4a6ef;
   box-shadow: 0 14px 34px rgba(255, 106, 0, 0.12);
 }
 

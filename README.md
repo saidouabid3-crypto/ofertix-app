@@ -1,6 +1,6 @@
-# Ofertix
+# Alvenook
 
-Ofertix is a Flutter app for finding deals, comparing prices, and shopping with AI. It shows a home feed of offers, barcode scan, short deal videos, a local marketplace, and an AI assistant. Accounts, alerts, and saved items use Firebase. Product data comes from the Ofertix API.
+Alvenook is a Flutter app for finding deals, comparing prices, and shopping with AI. It shows a home feed of offers, barcode scan, short deal videos, a local marketplace, and an AI assistant. Accounts, alerts, and saved items use Firebase. Product data comes from the Alvenook API.
 
 The API lives in a separate repository: [ofertix-api](https://github.com/saidouabid3-crypto/ofertix-api). This app does not contain the backend.
 
