@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/local_store_model.dart';
 import '../../providers/local_engine_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CreateStoreScreen extends StatefulWidget {
   const CreateStoreScreen({super.key});
@@ -77,7 +78,7 @@ class _CreateStoreScreenState extends State<CreateStoreScreen> {
       create: (_) => LocalEngineProvider(),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(backgroundColor: AppColors.background, title: Text('local.addStore'.tr(), style: const TextStyle(fontWeight: FontWeight.w900))),
+        appBar: AlvenookAppBar(backgroundColor: AppColors.background, title: Text('local.addStore'.tr(), style: const TextStyle(fontWeight: FontWeight.w900))),
         body: Form(
           key: formKey,
           child: ListView(

@@ -8,6 +8,7 @@ import '../../providers/local_engine_provider.dart';
 import 'create_offer_screen.dart';
 import 'create_store_screen.dart';
 import 'local_widgets.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class MerchantDashboardScreen extends StatelessWidget {
   const MerchantDashboardScreen({super.key});
@@ -19,7 +20,7 @@ class MerchantDashboardScreen extends StatelessWidget {
       child: Consumer<LocalEngineProvider>(
         builder: (context, provider, _) => Scaffold(
           backgroundColor: AppThemeColors.background(context),
-          appBar: AppBar(
+          appBar: AlvenookAppBar(
             title: Text('local.merchantDashboard'.tr()),
             actions: [IconButton(onPressed: provider.loadMerchantDashboard, icon: const Icon(Icons.refresh_rounded))],
           ),
@@ -31,7 +32,7 @@ class MerchantDashboardScreen extends StatelessWidget {
             label: Text('local.addOffer'.tr()),
           ),
           body: RefreshIndicator(
-            color: AppColors.orange,
+            color: AppColors.brand,
             onRefresh: provider.loadMerchantDashboard,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),

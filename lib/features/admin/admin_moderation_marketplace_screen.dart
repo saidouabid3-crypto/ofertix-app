@@ -64,13 +64,13 @@ class _AdminModerationMarketplaceScreenState extends State<AdminModerationMarket
         ),
         Expanded(
           child: provider.isLoadingMarketplace
-              ? const Center(child: CircularProgressIndicator(color: AppColors.orange))
+              ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
               : provider.marketplaceError != null
                   ? _ErrorRetry(msg: provider.marketplaceError!, onRetry: provider.loadMarketplace)
                   : provider.marketplaceItems.isEmpty
                       ? _EmptyState('admin.noData'.tr())
                       : RefreshIndicator(
-                          color: AppColors.orange,
+                          color: AppColors.brand,
                           onRefresh: provider.loadMarketplace,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(16),

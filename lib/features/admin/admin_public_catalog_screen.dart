@@ -49,7 +49,7 @@ class _AdminPublicCatalogScreenState extends State<AdminPublicCatalogScreen> {
     final config = preview?.config;
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: () => _refreshAll(provider),
       child: ListView(
         padding: const EdgeInsets.all(16),
@@ -78,7 +78,7 @@ class _AdminPublicCatalogScreenState extends State<AdminPublicCatalogScreen> {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
-                child: CircularProgressIndicator(color: AppColors.orange),
+                child: CircularProgressIndicator(color: AppColors.brand),
               ),
             )
           else if (provider.catalogPreviewError != null && preview == null)

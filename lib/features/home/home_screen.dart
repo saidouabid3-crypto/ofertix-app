@@ -15,6 +15,7 @@ import '../../core/errors/user_facing_error.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/product_grid_card.dart';
+import '../../widgets/alvenook_brand.dart';
 import '../../widgets/ofertix_ad_slot.dart';
 import '../product_details/product_details_screen.dart';
 import '../search/search_screen.dart';
@@ -92,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
             backgroundColor: background,
             body: SafeArea(
               child: RefreshIndicator(
-                color: AppColors.orange,
+                color: AppColors.brand,
                 onRefresh: () => provider.initialize(isRefresh: true),
                 child: CustomScrollView(
                   physics: AlwaysScrollableScrollPhysics(),
@@ -268,57 +269,37 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppThemeColors.text(context);
-    final muted = AppThemeColors.muted(context);
-    return Row(
+    return Column(
       children: [
-        Image.asset(
-          'assets/images/logo.png',
-          width: 32,
-          height: 32,
-          filterQuality: FilterQuality.high,
+        Row(
+          children: [
+            const Expanded(
+              child: AlvenookLockup(
+                horizontal: true,
+                markSize: 40,
+                wordSize: 18,
+              ),
+            ),
+            _HeaderIconButton(
+              icon: Icons.notifications_none_rounded,
+              onTap: onAlerts,
+              showDot: true,
+            ),
+            const SizedBox(width: 9),
+            IconButton(
+              onPressed: onProfile,
+              tooltip: 'common.profile'.tr(),
+              icon: Icon(Icons.person_outline_rounded, color: text),
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Alvenook',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: text,
-                  fontSize: 18,
-                  height: 1,
-                  fontFamily: 'Montserrat',
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              SizedBox(height: 3),
-              Text(
-                'home.tagline'.tr(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+        const SizedBox(height: 8),
+        Container(
+          height: 3,
+          decoration: BoxDecoration(
+            gradient: AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(99),
           ),
-        ),
-        _HeaderIconButton(
-          icon: Icons.notifications_none_rounded,
-          onTap: onAlerts,
-          showDot: true,
-        ),
-        SizedBox(width: 9),
-        IconButton(
-          onPressed: onProfile,
-          tooltip: 'common.profile'.tr(),
-          icon: Icon(Icons.person_outline_rounded, color: text),
         ),
       ],
     );
@@ -414,7 +395,7 @@ class _CleanSearchBar extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(width: 14),
-          Icon(Icons.search_rounded, color: muted, size: 22),
+          Icon(Icons.search_rounded, color: AppColors.brand, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: GestureDetector(
@@ -698,11 +679,11 @@ class _CashbackBanner extends StatelessWidget {
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isDark
-              ? AppColors.orange.withValues(alpha: 0.10)
-              : const Color(0xFFFFF8F0),
+              ? AppColors.brand.withValues(alpha: 0.14)
+              : AppColors.brandSoft,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.orange.withValues(alpha: isDark ? 0.28 : 0.22),
+            color: AppColors.brand.withValues(alpha: isDark ? 0.35 : 0.16),
           ),
         ),
         child: Row(
@@ -748,15 +729,15 @@ class _CashbackBanner extends StatelessWidget {
             ),
             SizedBox(width: 10),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Color(0xFF1E2022),
+                gradient: AppColors.orangeGradient,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 'home.extraSavingsAction'.tr(),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
@@ -993,8 +974,6 @@ class _CatalogEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppThemeColors.text(context);
     final muted = AppThemeColors.muted(context);
-    final surface = AppThemeColors.surface(context);
-    final border = AppThemeColors.border(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1004,9 +983,8 @@ class _CatalogEmpty extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: surface,
+              color: AppColors.brandSoft,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: border),
             ),
             child: const Icon(
               Icons.local_offer_outlined,
@@ -1037,7 +1015,7 @@ class _CatalogEmpty extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          OutlinedButton(
+          AlvenookCta(
             onPressed: onSearch,
             child: Text('home.searchAction'.tr()),
           ),
@@ -1156,14 +1134,7 @@ class _OfferHighlight extends StatelessWidget {
                         ),
                         if (hasDiscount) ...[
                           const SizedBox(width: 6),
-                          Text(
-                            '-${product.discount}%',
-                            style: const TextStyle(
-                              color: AppColors.brand,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          AlvenookDiscountBadge('-${product.discount}%'),
                         ],
                       ],
                     ),

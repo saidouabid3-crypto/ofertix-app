@@ -27,7 +27,7 @@ class _AdminLogsScreenState extends State<AdminLogsScreen> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isLoadingLogs && provider.adminLogs.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
 
     if (provider.logsError != null && provider.adminLogs.isEmpty) {
@@ -39,7 +39,7 @@ class _AdminLogsScreenState extends State<AdminLogsScreen> {
     }
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadAdminLogs,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),

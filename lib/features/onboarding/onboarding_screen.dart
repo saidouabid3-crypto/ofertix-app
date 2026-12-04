@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_brand.dart';
 import 'onboarding_provider.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -22,6 +23,14 @@ class OnboardingScreen extends StatelessWidget {
             body: SafeArea(
               child: Column(
                 children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: AlvenookLockup(
+                      horizontal: true,
+                      markSize: 36,
+                      wordSize: 16,
+                    ),
+                  ),
                   Expanded(
                     child: PageView(
                       controller: provider.controller,
@@ -112,8 +121,6 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppThemeColors.text(context);
     final muted = AppThemeColors.muted(context);
-    final surface = AppThemeColors.surface(context);
-    final border = AppThemeColors.border(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -124,11 +131,10 @@ class _Page extends StatelessWidget {
             width: 96,
             height: 96,
             decoration: BoxDecoration(
-              color: surface,
+              gradient: AppColors.primaryGradient,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: border),
             ),
-            child: Icon(icon, size: 40, color: AppColors.brand),
+            child: Icon(icon, size: 40, color: Colors.white),
           ),
           const SizedBox(height: 28),
           Text(

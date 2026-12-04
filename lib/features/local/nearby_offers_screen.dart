@@ -9,6 +9,7 @@ import '../../widgets/skeleton_box.dart';
 import '../../providers/local_engine_provider.dart';
 import 'local_widgets.dart';
 import 'store_details_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class NearbyOffersScreen extends StatelessWidget {
   const NearbyOffersScreen({super.key});
@@ -21,7 +22,7 @@ class NearbyOffersScreen extends StatelessWidget {
         builder: (context, provider, _) {
           return Scaffold(
             backgroundColor: AppThemeColors.background(context),
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               title: Text('local.nearbyTitle'.tr()),
               actions: [
                 IconButton(
@@ -31,7 +32,7 @@ class NearbyOffersScreen extends StatelessWidget {
               ],
             ),
             body: RefreshIndicator(
-              color: AppColors.orange,
+              color: AppColors.brand,
               onRefresh: () => provider.loadNearby(radiusKm: 12),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 110),

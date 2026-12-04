@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/config/environment.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_brand.dart';
 import 'legal_copy.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -16,7 +18,7 @@ class AboutScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
         title: const Text('About Alvenook'),
@@ -24,6 +26,8 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const Center(child: AlvenookLockup(markSize: 88, wordSize: 28)),
+          const SizedBox(height: 20),
           Text(
             LegalCopy.about,
             style: TextStyle(color: text, height: 1.45, fontSize: 16),

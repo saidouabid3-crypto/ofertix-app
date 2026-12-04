@@ -27,7 +27,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isLoadingReports && provider.reports.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
 
     if (provider.reportsError != null && provider.reports.isEmpty) {
@@ -39,7 +39,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadReports,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),

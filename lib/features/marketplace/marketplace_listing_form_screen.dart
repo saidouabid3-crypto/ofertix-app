@@ -11,6 +11,7 @@ import '../../models/marketplace_item.dart';
 import '../../services/country_service.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_listing_options.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class MarketplaceListingFormScreen extends StatefulWidget {
   final MarketplaceItem? existingItem;
@@ -331,7 +332,7 @@ class _MarketplaceListingFormScreenState
         : AppColors.lightBackground;
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: background,
         title: Text(
           _isEditing ? 'sell16.editTitle'.tr() : 'sell16.createTitle'.tr(),

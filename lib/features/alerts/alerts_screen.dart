@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/price_utils.dart';
 import '../../models/price_alert.dart';
 import 'alerts_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
@@ -30,7 +31,7 @@ class _AlertsBody extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           'auto.alerts_alerts_screen.mis_alertas'.tr(),
@@ -48,7 +49,7 @@ class _AlertsBody extends StatelessWidget {
   Widget _body(BuildContext context, AlertsProvider provider) {
     if (provider.isLoading && provider.alerts.isEmpty) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
 
@@ -117,7 +118,7 @@ class _AlertsBody extends StatelessWidget {
     }
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: () async {
         await provider.checkAlerts();
         await provider.refresh();

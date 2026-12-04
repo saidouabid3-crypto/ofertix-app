@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/chat_message_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/message_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
@@ -153,7 +154,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: bg,
         foregroundColor: text,
         elevation: 0,
@@ -181,7 +182,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildMessages(String uid, bool isDark) {
     if (loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
     if (error != null) {
@@ -201,7 +202,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: loadMessages,
       child: ListView.builder(
         controller: scrollController,

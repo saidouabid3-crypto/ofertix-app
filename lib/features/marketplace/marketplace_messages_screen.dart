@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_conversation.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_conversation_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 enum MessagesInboxFilter { all, buying, selling, unread }
 
@@ -260,7 +261,7 @@ class _MarketplaceMessagesScreenState extends State<MarketplaceMessagesScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text(
           'mkt.messages.title'.tr(),
           style: TextStyle(color: text, fontWeight: FontWeight.w900),
@@ -310,7 +311,7 @@ class _MarketplaceMessagesScreenState extends State<MarketplaceMessagesScreen> {
       );
     }
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: _loadInbox,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 32),

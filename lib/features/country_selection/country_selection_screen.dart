@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 
 import 'country_selection_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CountrySelectionScreen extends StatelessWidget {
   const CountrySelectionScreen({super.key});
@@ -20,7 +21,7 @@ class CountrySelectionScreen extends StatelessWidget {
           return Scaffold(
             backgroundColor: AppThemeColors.background(context),
 
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: Colors.transparent,
               foregroundColor: AppThemeColors.text(context),
               elevation: 0,

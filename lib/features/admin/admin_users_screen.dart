@@ -27,7 +27,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     final provider = context.watch<AdminProvider>();
 
     if (provider.isLoadingUsers && provider.users.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
 
     if (provider.usersError != null && provider.users.isEmpty) {
@@ -39,7 +39,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
 
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadUsers,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),

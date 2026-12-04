@@ -16,6 +16,7 @@ import 'admin_reports_screen.dart';
 import 'admin_review_screen.dart';
 import 'admin_system_health_screen.dart';
 import 'admin_users_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AdminCommandCenterScreen extends StatelessWidget {
   const AdminCommandCenterScreen({super.key});
@@ -83,7 +84,7 @@ class _AdminBodyState extends State<_AdminBody> {
     if (!provider.isAdmin) {
       return Scaffold(
         backgroundColor: AppThemeColors.background(context),
-        appBar: AppBar(title: Text('admin.title'.tr())),
+        appBar: AlvenookAppBar(title: Text('admin.title'.tr())),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -131,7 +132,7 @@ class _AdminBodyState extends State<_AdminBody> {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text('admin.title'.tr()),
       ),
       body: Row(

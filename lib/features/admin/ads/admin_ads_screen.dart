@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../models/ofertix_ad_model.dart';
 import '../../../services/admin_ads_service.dart';
 import 'admin_ad_form_screen.dart';
+import '../../../widgets/alvenook_app_bar.dart';
 
 class AdminAdsScreen extends StatelessWidget {
   AdminAdsScreen({super.key});
@@ -15,7 +16,7 @@ class AdminAdsScreen extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
+        appBar: AlvenookAppBar(
           backgroundColor: AppColors.background,
           elevation: 0,
           title: Text('auto.admin_ads_admin_ads_screen.ads_manager'.tr()),
@@ -72,7 +73,7 @@ class _AdsPlacementList extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
-              child: CircularProgressIndicator(color: AppColors.orange),
+              child: CircularProgressIndicator(color: AppColors.brand),
             );
           }
 

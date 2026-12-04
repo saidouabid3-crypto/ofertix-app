@@ -7,6 +7,7 @@ import '../../models/conversation_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/message_service.dart';
 import 'chat_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class MessagesInboxScreen extends StatefulWidget {
   const MessagesInboxScreen({super.key, required this.baseUrl});
@@ -73,7 +74,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: bg,
         foregroundColor: text,
         elevation: 0,

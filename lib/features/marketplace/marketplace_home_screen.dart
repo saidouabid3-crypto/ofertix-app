@@ -271,7 +271,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
     return Scaffold(
       backgroundColor: bg,
       body: RefreshIndicator(
-        color: AppColors.orange,
+        color: AppColors.brand,
         onRefresh: () => _fetch(reason: 'refresh'),
         child: CustomScrollView(
           slivers: [

@@ -10,6 +10,7 @@ import '../../services/community_service.dart';
 import '../../services/coupon_service.dart';
 import '../../widgets/coupon_ticket_card.dart';
 import '../../widgets/load_error_view.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CouponsScreen extends StatefulWidget {
   CouponsScreen({super.key});
@@ -74,7 +75,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
       backgroundColor: isDark
           ? AppColors.background
           : AppColors.lightBackground,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text('auto.coupons_coupons_screen.coupons'.tr()),
         actions: [
           IconButton(onPressed: _load, icon: Icon(Icons.refresh_rounded)),

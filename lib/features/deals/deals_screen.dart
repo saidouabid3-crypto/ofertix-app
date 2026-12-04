@@ -6,6 +6,7 @@ import '../../widgets/load_error_view.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
 import 'deals_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class DealsScreen extends StatelessWidget {
   const DealsScreen({super.key});
@@ -24,14 +25,14 @@ class DealsScreen extends StatelessWidget {
             return Scaffold(
               backgroundColor: background,
               body: const Center(
-                child: CircularProgressIndicator(color: AppColors.orange),
+                child: CircularProgressIndicator(color: AppColors.brand),
               ),
             );
           }
 
           return Scaffold(
             backgroundColor: background,
-            appBar: AppBar(
+            appBar: AlvenookAppBar(
               backgroundColor: background,
               foregroundColor: text,
               title: const Text('Deals'),

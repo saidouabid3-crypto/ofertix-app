@@ -7,6 +7,7 @@ import '../../providers/currency_provider.dart';
 import '../../services/firebase_service.dart';
 import '../../services/product_service.dart';
 import 'product_details_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 /// Deep-link entry: `/product/:id` loads Firestore/API then opens details.
 class ProductDetailsLoaderScreen extends StatefulWidget {
@@ -74,7 +75,7 @@ class _ProductDetailsLoaderScreenState extends State<ProductDetailsLoaderScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Product')),
+      appBar: AlvenookAppBar(title: const Text('Product')),
       body: Center(
         child: _error == null
             ? const CircularProgressIndicator()

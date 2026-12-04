@@ -68,7 +68,7 @@ class _AdminProductQualityScreenState extends State<AdminProductQualityScreen> {
 
   Widget _buildList(AdminProvider provider, List<AdminProductQualityItemModel> items) {
     if (provider.isLoadingProductQuality && items.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.orange));
+      return const Center(child: CircularProgressIndicator(color: AppColors.brand));
     }
     if (provider.productQualityError != null && items.isEmpty) {
       return _ErrorRetry(msg: provider.productQualityError!, onRetry: provider.loadProductQuality);
@@ -77,7 +77,7 @@ class _AdminProductQualityScreenState extends State<AdminProductQualityScreen> {
       return _EmptyState('admin.noData'.tr());
     }
     return RefreshIndicator(
-      color: AppColors.orange,
+      color: AppColors.brand,
       onRefresh: provider.loadProductQuality,
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -167,7 +167,7 @@ class _ScanPanel extends StatelessWidget {
           ),
           if (provider.isScanLoading) ...[
             const SizedBox(height: 8),
-            const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: AppColors.orange, strokeWidth: 2))),
+            const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2))),
           ],
           if (provider.scanError != null) ...[
             const SizedBox(height: 6),

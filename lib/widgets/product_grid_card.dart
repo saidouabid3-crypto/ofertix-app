@@ -16,6 +16,7 @@ import '../providers/watchlist_provider.dart';
 import '../services/auth_service.dart';
 import '../services/card_verdict_cache.dart';
 import '../services/favorite_service.dart';
+import 'alvenook_brand.dart';
 import 'product_ai_badge.dart';
 
 class ProductGridCard extends StatefulWidget {
@@ -308,7 +309,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                           width: 18,
                                           height: 18,
                                           child: CircularProgressIndicator(
-                                            color: AppColors.orange,
+                                            color: AppColors.brand,
                                             strokeWidth: 2,
                                           ),
                                         ),
@@ -344,10 +345,8 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                   Positioned(
                                     top: 8,
                                     left: 8,
-                                    child: _Badge(
-                                      text: '-${product.discount}%',
-                                      background: AppColors.orange,
-                                      foreground: Colors.white,
+                                    child: AlvenookDiscountBadge(
+                                      '-${product.discount}%',
                                     ),
                                   ),
 
@@ -588,41 +587,6 @@ class _ProductGridCardState extends State<ProductGridCard> {
                 duration: 160.ms,
                 curve: Curves.easeOut,
               ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  final String text;
-  final Color background;
-  final Color foreground;
-
-  const _Badge({
-    required this.text,
-    required this.background,
-    required this.foreground,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 74),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 10,
-          height: 1,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
     );
   }
 }

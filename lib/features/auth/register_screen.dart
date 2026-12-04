@@ -6,6 +6,7 @@ import '../../core/errors/error_handler.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/validation/input_validators.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/alvenook_brand.dart';
 import '../../providers/watchlist_provider.dart';
 import '../../repositories/auth_repository.dart';
 import '../../services/watchlist_service.dart';
@@ -119,25 +120,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(height: 38),
 
-              Center(
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.brand,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'O',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                    ),
-                  ),
-                ),
+              const Center(
+                child: AlvenookLockup(markSize: 84, wordSize: 28),
               ),
 
               SizedBox(height: 36),
@@ -189,9 +173,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 48,
                 child: Container(
                   decoration: BoxDecoration(
+                    gradient: isLoading ? null : AppColors.orangeGradient,
                     color: isLoading
-                        ? AppColors.brand.withValues(alpha: 0.4)
-                        : AppColors.brand,
+                        ? AppColors.highlight.withValues(alpha: 0.45)
+                        : null,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: ElevatedButton.icon(

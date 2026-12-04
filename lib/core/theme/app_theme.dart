@@ -75,12 +75,14 @@ class AppColors {
     end: Alignment.bottomCenter,
     colors: [surfaceDark, canvasDark],
   );
-  static const LinearGradient primaryGradient = orangeGradient;
-  static const LinearGradient logoGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF6B2FD0), Color(0xFF1E88E5)],
+
+  /// Purple-to-blue mark. Use this for headers and primary surfaces.
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [brand, accentBlue],
   );
+  static const LinearGradient logoGradient = primaryGradient;
   static const LinearGradient lightGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -171,15 +173,15 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.highlight,
-          foregroundColor: AppColors.ink,
-          disabledBackgroundColor: AppColors.brand.withValues(alpha: 0.4),
-          disabledForegroundColor: AppColors.ink,
+          foregroundColor: AppColors.white,
+          disabledBackgroundColor: AppColors.highlight.withValues(alpha: 0.45),
+          disabledForegroundColor: AppColors.white,
           elevation: 0,
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: radius),
           textStyle: textTheme.labelLarge?.copyWith(
-            color: AppColors.ink,
+            color: AppColors.white,
             fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
@@ -223,11 +225,11 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surface,
-        selectedColor: isDark ? AppColors.textDark : AppColors.ink,
+        selectedColor: AppColors.brand,
         disabledColor: isDark ? AppColors.surfaceDark2 : AppColors.canvas,
-        labelStyle: textTheme.labelLarge!,
+        labelStyle: textTheme.labelLarge!.copyWith(color: scheme.onSurface),
         secondaryLabelStyle: textTheme.labelLarge!.copyWith(
-          color: isDark ? AppColors.canvasDark : AppColors.white,
+          color: AppColors.white,
         ),
         side: BorderSide(color: isDark ? AppColors.lineDark : AppColors.line),
         shape: const StadiumBorder(),

@@ -17,6 +17,7 @@ import '../../services/marketplace_service.dart';
 import 'marketplace_conversation_screen.dart';
 import 'marketplace_listing_form_screen.dart';
 import 'marketplace_profile_navigation.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 // ─── Batch 16D: Marketplace Trust + Contact + Detail Polish ─────────────────
 
@@ -487,7 +488,7 @@ class _MarketplaceItemDetailScreenState
     return Scaffold(
       backgroundColor: bg,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: IconThemeData(color: text),
@@ -979,7 +980,7 @@ class _FullscreenGalleryState extends State<_FullscreenGallery> {
     final n = widget.urls.length;
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Directionality(

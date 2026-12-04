@@ -13,6 +13,7 @@ import '../../services/auth_service.dart';
 import '../../services/profile_service.dart';
 import '../marketplace/marketplace_item_detail_screen.dart';
 import '../messages/chat_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class CreatorProfileScreen extends StatefulWidget {
   const CreatorProfileScreen({
@@ -217,7 +218,7 @@ class _CreatorProfileScreenState extends State<CreatorProfileScreen>
     if (error != null) {
       return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(
+        appBar: AlvenookAppBar(
           backgroundColor: Colors.black,
           title: Text('mkt.profile.publicProfile'.tr()),
         ),

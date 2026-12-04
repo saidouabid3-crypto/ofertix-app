@@ -7,6 +7,7 @@ import '../../models/marketplace_item.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_item_detail_screen.dart';
 import 'marketplace_listing_form_screen.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 // ─── Mis Anuncios — premium compact seller control center ────────────────────
 
@@ -202,7 +203,7 @@ class _MarketplaceMyListingsScreenState
       backgroundColor: bg,
       appBar: _buildAppBar(context, isDark, textColor),
       body: RefreshIndicator(
-        color: AppColors.orange,
+        color: AppColors.brand,
         onRefresh: _load,
         child: _loading && _items.isEmpty
             ? _LoadingSkeleton(isDark: isDark)
@@ -288,10 +289,10 @@ class _MarketplaceMyListingsScreenState
     );
   }
 
-  AppBar _buildAppBar(BuildContext context, bool isDark, Color textColor) {
+  PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark, Color textColor) {
     final iconColor = isDark ? AppColors.text : AppColors.lightText;
     final bg = isDark ? const Color(0xFF050D11) : AppColors.lightBackground;
-    return AppBar(
+    return AlvenookAppBar(
       backgroundColor: bg,
       elevation: 0,
       leading: IconButton(

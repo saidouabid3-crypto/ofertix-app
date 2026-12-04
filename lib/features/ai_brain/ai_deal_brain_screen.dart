@@ -5,6 +5,7 @@ import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/ai_brain_model.dart';
 import '../../services/ai_brain_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class AIDealBrainScreen extends StatefulWidget {
   AIDealBrainScreen({
@@ -178,7 +179,7 @@ class _AIDealBrainScreenState extends State<AIDealBrainScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         title: Text(
           'auto.ai_brain_ai_deal_brain_screen.ai_deal_brain_pro'.tr(),
           style: TextStyle(fontWeight: FontWeight.w900, color: text),

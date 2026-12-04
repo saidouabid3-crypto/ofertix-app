@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/skeleton_box.dart';
 import 'rewards_provider.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 class RewardsScreen extends StatelessWidget {
   const RewardsScreen({super.key, this.provider});
@@ -39,7 +40,7 @@ class RewardsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(title: Text('rewards.title'.tr())),
+      appBar: AlvenookAppBar(title: Text('rewards.title'.tr())),
       body: RefreshIndicator(
         color: AppColors.brand,
         onRefresh: provider.refresh,

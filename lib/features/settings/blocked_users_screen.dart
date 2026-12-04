@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../../services/block_service.dart';
+import '../../widgets/alvenook_app_bar.dart';
 
 /// People the signed-in user has blocked. Unblock calls
 /// `DELETE /api/moderation/blocks/{userId}`.
@@ -64,7 +65,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     final signedIn = AuthService.instance.currentUserId != null;
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AppBar(
+      appBar: AlvenookAppBar(
         backgroundColor: AppColors.card,
         title: const Text(
           'Blocked users',
@@ -91,7 +92,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     }
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.orange),
+        child: CircularProgressIndicator(color: AppColors.brand),
       );
     }
     if (_error != null) {
