@@ -291,7 +291,7 @@ class ApiService {
   ) {
     // Best-effort parse; stream body may be empty for 402.
     return const PaymentRequiredException(
-      'Daily AI limit reached. Upgrade to Ofertix Premium for unlimited queries.',
+      'Daily AI limit reached. Upgrade to Alvenook Premium for unlimited queries.',
       code: 'ai_quota_exceeded',
     );
   }
@@ -422,7 +422,7 @@ class ApiService {
         throw PaymentRequiredException(
           hasMessage
               ? safeMessage
-              : 'Daily AI limit reached. Upgrade to Ofertix Premium for unlimited queries.',
+              : 'Daily AI limit reached. Upgrade to Alvenook Premium for unlimited queries.',
           code: 'ai_quota_exceeded',
           limit: meta['limit'] is int
               ? meta['limit'] as int

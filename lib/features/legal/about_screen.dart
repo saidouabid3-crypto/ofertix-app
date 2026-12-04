@@ -19,7 +19,7 @@ class AboutScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: background,
         foregroundColor: text,
-        title: const Text('About Ofertix'),
+        title: const Text('About Alvenook'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

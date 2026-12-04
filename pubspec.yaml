@@ -154,12 +154,16 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-800.ttf
           weight: 800
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
 
   image_path: "assets/images/logo.png"
 
-  adaptive_icon_background: "#111111"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/images/logo.png"

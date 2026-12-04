@@ -3,28 +3,28 @@ class LegalCopy {
   LegalCopy._();
 
   static const privacy = '''
-Ofertix privacy draft
+Alvenook privacy draft
 
-Ofertix helps you compare offers. To do that the app stores:
+Alvenook helps you compare offers. To do that the app stores:
 - the email and user id from your account
 - your country, language, and notification preference
 - products you save, alerts you create, and messages you send
 - a push token so price-drop alerts can reach this phone
 - photos you choose to upload for visual search
 
-The app opens store links that may include an affiliate code. The store, not Ofertix, completes the purchase.
+The app opens store links that may include an affiliate code. The store, not Alvenook, completes the purchase.
 
 We do not sell your account. You can export or delete it from Profile. The public policy URL, once the owner hosts it, replaces this draft.
 ''';
 
   static const terms = '''
-Ofertix terms draft
+Alvenook terms draft
 
-Ofertix shows offers from other stores and from people using the marketplace. Prices can change. A listing is not a promise from Ofertix that the item is still available.
+Alvenook shows offers from other stores and from people using the marketplace. Prices can change. A listing is not a promise from Alvenook that the item is still available.
 
 You must not post scams, prohibited goods, or someone else's private information. You can report a reel or a listing and block the person who posted it.
 
-Buying happens on the store's own site. Affiliate links may earn Ofertix a fee, which does not raise the price you pay.
+Buying happens on the store's own site. Affiliate links may earn Alvenook a fee, which does not raise the price you pay.
 
 The public terms URL, once the owner hosts it, replaces this draft.
 ''';
@@ -36,11 +36,11 @@ Be honest about the price, the condition, and who you are.
 Do not sell prohibited or stolen goods.
 Do not harass other people.
 Report a reel or a listing that breaks these rules, and block the person if you do not want to see them again.
-Ofertix can remove content that breaks these rules.
+Alvenook can remove content that breaks these rules.
 ''';
 
   static const about = '''
-Ofertix finds deals, compares prices, and lets you list things nearby.
+Alvenook finds deals, compares prices, and lets you list things nearby.
 
 Purchases on store links are completed by that store. Marketplace messages stay between you and the other person.
 

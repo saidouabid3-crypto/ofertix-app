@@ -35,7 +35,7 @@ class PremiumUpgradeBottomSheet extends StatelessWidget {
       builder: (ctx) => PremiumUpgradeBottomSheet(
         message:
             message ??
-            'You have used your free AI searches for today. Upgrade to Ofertix Premium.',
+            'You have used your free AI searches for today. Upgrade to Alvenook Premium.',
         dailyLimit: dailyLimit,
         used: used,
         resetsAt: resetsAt,
@@ -84,7 +84,7 @@ class PremiumUpgradeBottomSheet extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'Ofertix Premium',
+                  'Alvenook Premium',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

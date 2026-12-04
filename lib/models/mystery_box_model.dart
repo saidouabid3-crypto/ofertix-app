@@ -76,7 +76,7 @@ class MysteryRewardModel {
       id: json['id']?.toString() ?? '',
       boxId: json['box_id']?.toString() ?? '',
       rewardType: json['reward_type']?.toString() ?? 'coins',
-      title: json['title']?.toString() ?? 'Ofertix Reward',
+      title: json['title']?.toString() ?? 'Alvenook Reward',
       description: json['description']?.toString() ?? '',
       valueLabel: json['value_label']?.toString() ?? '',
       couponCode: json['coupon_code']?.toString() ?? '',

@@ -271,23 +271,11 @@ class _Header extends StatelessWidget {
     final muted = AppThemeColors.muted(context);
     return Row(
       children: [
-        Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColors.brand,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Text(
-            'O',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
-          ),
+        Image.asset(
+          'assets/images/logo.png',
+          width: 32,
+          height: 32,
+          filterQuality: FilterQuality.high,
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -295,15 +283,16 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Ofertix',
+                'Alvenook',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: text,
                   fontSize: 18,
                   height: 1,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
+                  fontFamily: 'Montserrat',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
                 ),
               ),
               SizedBox(height: 3),

@@ -256,7 +256,7 @@ class _CompactHeader extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Ofertix ',
+                        text: 'Alvenook ',
                         style: TextStyle(
                           color: ui.text,
                           fontSize: 32,

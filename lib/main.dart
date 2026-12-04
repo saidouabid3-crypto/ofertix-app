@@ -123,7 +123,7 @@ class OfertixApp extends StatelessWidget {
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
           return MaterialApp(
-            title: 'Ofertix',
+            title: 'Alvenook',
 
             debugShowCheckedModeBanner: false,
 

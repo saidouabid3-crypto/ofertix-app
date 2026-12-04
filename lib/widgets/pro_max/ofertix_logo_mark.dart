@@ -22,43 +22,11 @@ class OfertixLogoMark extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        Image.asset(
+          'assets/images/logo.png',
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            gradient: AppColors.logoGradient,
-            borderRadius: BorderRadius.circular(size * .32),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.orange.withValues(alpha: .32),
-                blurRadius: size * .55,
-                offset: Offset(0, size * .2),
-              ),
-            ],
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.local_offer_rounded,
-                color: Colors.white,
-                size: size * .58,
-              ),
-              Positioned(
-                right: size * .22,
-                top: size * .22,
-                child: Container(
-                  width: size * .16,
-                  height: size * .16,
-                  decoration: BoxDecoration(
-                    color: AppColors.green,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.4),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          filterQuality: FilterQuality.high,
         ),
         if (showText) ...[
           const SizedBox(width: 12),
@@ -67,13 +35,14 @@ class OfertixLogoMark extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Ofertix',
+                'Alvenook',
                 style: TextStyle(
                   color: textColor,
                   fontSize: 23,
                   height: 1,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -.5,
+                  fontFamily: 'Montserrat',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.4,
                 ),
               ),
               const SizedBox(height: 3),

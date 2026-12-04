@@ -72,7 +72,7 @@ class ReelsUploadService {
       fields: {
         'title': filename,
         'description': 'Ad video',
-        'store': 'Ofertix',
+        'store': 'Alvenook',
         'current_price': '1',
         'currency': 'EUR',
       },
