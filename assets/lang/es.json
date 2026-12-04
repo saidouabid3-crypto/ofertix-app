@@ -1579,5 +1579,7 @@
   "account.password": "Contraseña",
   "account.deleteNeedEmail": "Entra con tu correo antes de eliminar la cuenta.",
   "account.deleteNeedPassword": "Escribe tu contraseña para confirmar.",
-  "scan.unavailable": "La cámara no está disponible en este dispositivo. Pega un enlace de producto."
+  "scan.unavailable": "La cámara no está disponible en este dispositivo. Pega un enlace de producto.",
+  "categories.gifts": "Regalos",
+  "coupons.openDeal": "Abrir oferta"
 }

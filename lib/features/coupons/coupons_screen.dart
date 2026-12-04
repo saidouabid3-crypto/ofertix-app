@@ -6,6 +6,7 @@ import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/validation/input_validators.dart';
 import '../../models/coupon_model.dart';
+import '../../core/security/safe_url_launcher.dart';
 import '../../services/community_service.dart';
 import '../../services/coupon_service.dart';
 import '../../widgets/coupon_ticket_card.dart';
@@ -112,9 +113,12 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         final coupon = coupons[index];
                         return CouponTicketCard(
                           coupon: coupon,
+                          onOpen: () => SafeUrlLauncher.open(coupon.sourceUrl ?? ''),
                           onCopy: () async {
+                            final code = coupon.code;
+                            if (code == null || code.isEmpty) return;
                             await Clipboard.setData(
-                              ClipboardData(text: coupon.code),
+                              ClipboardData(text: code),
                             );
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(

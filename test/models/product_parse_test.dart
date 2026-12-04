@@ -32,7 +32,7 @@ void main() {
     expect(product.name, 'Product');
     expect(product.newPrice, 0);
     expect(product.id, isEmpty);
-    expect(product.currency, isEmpty);
+    expect(product.currency, 'EUR');
     expect(product.aiVerdict, isEmpty);
   });
 
@@ -48,6 +48,18 @@ void main() {
     expect(product.currency, 'EUR');
     expect(product.isMonthlyPrice, isTrue);
     expect(product.hasApiVerdict, isTrue);
+  });
+
+  test('catalog currency is used only when the product currency is null', () {
+    final product = Product.fromMap({
+      'name': 'Gift card',
+      'newPrice': 30,
+      'currency': null,
+      'currencyCode': null,
+      'catalogCurrency': 'usd',
+    }, 'gift');
+
+    expect(product.currency, 'USD');
   });
 
   test('a wait placeholder is not a verdict', () {

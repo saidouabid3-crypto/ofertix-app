@@ -1579,5 +1579,7 @@
   "account.password": "Password",
   "account.deleteNeedEmail": "Sign in with email before deleting this account.",
   "account.deleteNeedPassword": "Enter your password to confirm.",
-  "scan.unavailable": "The camera is not available on this device. Paste a product link instead."
+  "scan.unavailable": "The camera is not available on this device. Paste a product link instead.",
+  "categories.gifts": "Gifts",
+  "coupons.openDeal": "Open deal"
 }

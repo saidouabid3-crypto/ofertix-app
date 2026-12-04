@@ -1579,5 +1579,7 @@
   "account.password": "كلمة المرور",
   "account.deleteNeedEmail": "سجّل الدخول بالبريد قبل حذف الحساب.",
   "account.deleteNeedPassword": "أدخل كلمة المرور للتأكيد.",
-  "scan.unavailable": "الكاميرا غير متاحة على هذا الجهاز. الصق رابط منتج."
+  "scan.unavailable": "الكاميرا غير متاحة على هذا الجهاز. الصق رابط منتج.",
+  "categories.gifts": "هدايا",
+  "coupons.openDeal": "فتح العرض"
 }

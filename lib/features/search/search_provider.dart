@@ -155,11 +155,14 @@ class SearchProvider extends ChangeNotifier {
   };
 
   static const _synonyms = <String, List<String>>{
-    'coche': ['car', 'cars', 'auto', 'automotive', 'vehicle'],
+    'coche': ['car', 'cars', 'coches', 'auto', 'automotive', 'vehicle'],
+    'coches': ['car', 'cars', 'coche', 'auto', 'automotive', 'vehicle'],
+    'regalos': ['regalo', 'gift', 'gifts'],
+    'regalo': ['regalos', 'gift', 'gifts'],
     'coches': ['car', 'cars', 'auto', 'automotive', 'vehicle'],
     'cars': ['car', 'automotive', 'coche', 'vehicle'],
     'car': ['cars', 'automotive', 'coche', 'vehicle'],
-    'casa': ['home', 'house', 'hogar', 'furniture'],
+    'casa': ['home', 'house', 'hogar', 'furniture', 'jardín', 'jardin'],
     'home': ['casa', 'hogar', 'house', 'furniture'],
     'moda': ['fashion', 'clothes', 'ropa'],
     'fashion': ['moda', 'clothes', 'ropa'],

@@ -105,7 +105,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       if (!mounted) return;
 
       setState(() {
-        reels = page.items;
+        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
         _cursor = page.cursor;
         _hasMore = page.hasMore;
         loading = false;
@@ -160,7 +160,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       if (!mounted) return;
 
       setState(() {
-        reels = page.items;
+        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
         _cursor = page.cursor;
         _hasMore = page.hasMore;
         currentIndex = 0;

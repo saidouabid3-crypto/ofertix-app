@@ -1,7 +1,7 @@
 class CouponModel {
   final String id;
   final String title;
-  final String code;
+  final String? code;
   final String store;
   final String description;
   final String country;
@@ -43,23 +43,31 @@ class CouponModel {
     return CouponModel(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      code: json['code']?.toString() ?? '',
+      code: _nullableText(json['code']),
       store: json['store']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       country: json['country']?.toString() ?? 'ES',
       currency: json['currency']?.toString() ?? 'EUR',
       discountLabel: json['discount_label']?.toString() ?? '',
       expiresAt: json['expires_at']?.toString(),
-      sourceUrl: json['source_url']?.toString(),
+      sourceUrl: _nullableText(json['source_url'] ?? json['sourceUrl']),
       createdBy: json['created_by']?.toString() ?? 'mobile_user',
       status: json['status']?.toString() ?? 'active',
       verifiedWorks: _int(json['verified_works']),
       verifiedFailed: _int(json['verified_failed']),
-      trustScore: _int(json['trust_score'], fallback: 50),
+      trustScore: _int(json['trust_score']),
       hotVotes: _int(json['hot_votes']),
       coldVotes: _int(json['cold_votes']),
       hotScore: _int(json['hot_score'], fallback: 50),
     );
+  }
+
+  bool get hasCode => code != null && code!.trim().isNotEmpty;
+
+  static String? _nullableText(dynamic value) {
+    final text = value?.toString().trim() ?? '';
+    if (text.isEmpty || text.toLowerCase() == 'null') return null;
+    return text;
   }
 
   static int _int(dynamic value, {int fallback = 0}) {

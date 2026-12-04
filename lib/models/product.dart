@@ -230,8 +230,25 @@ class Product {
 
   static String _currency(dynamic value) {
     final raw = value?.toString().trim().toUpperCase() ?? '';
-    if (raw == 'GLOBAL') return '';
+    if (raw.isEmpty || raw == 'NULL' || raw == 'GLOBAL') return '';
     return RegExp(r'^[A-Z]{3}$').hasMatch(raw) ? raw : '';
+  }
+
+  /// `currency` and `currencyCode` win. Then `catalogCurrency`.
+  /// EUR is used only when every currency field is null.
+  static String _resolveCurrency(Map<String, dynamic> map) {
+    for (final key in [
+      'currency',
+      'currencyCode',
+      'catalogCurrency',
+      'catalog_currency',
+      'normalizedCurrency',
+      'priceCurrency',
+    ]) {
+      final code = _currency(map[key]);
+      if (code.isNotEmpty) return code;
+    }
+    return 'EUR';
   }
 
   static String _cleanToken(dynamic value) {
@@ -384,14 +401,7 @@ class Product {
       countryCode: country,
       availableCountries: available,
       shipsTo: ships,
-      currency: _currency(
-        _firstText(map, [
-          'normalizedCurrency',
-          'currencyCode',
-          'priceCurrency',
-          'currency',
-        ]),
-      ),
+      currency: _resolveCurrency(map),
       lat: lat,
       lng: lng,
       isOnline: online,

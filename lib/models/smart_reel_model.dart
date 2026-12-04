@@ -210,14 +210,12 @@ class SmartReelModel {
   }
 
   bool get isApprovedForFeed {
-    switch (status.trim().toLowerCase()) {
-      case 'approved':
-      case 'active':
-      case 'published':
-        return true;
-      default:
-        return false;
-    }
+    final value = status.trim().toLowerCase();
+    // The feed endpoint already returns approved reels. A missing status
+    // stays visible. An explicit rejected or draft status does not.
+    if (value.isEmpty) return true;
+    const hidden = {'rejected', 'pending', 'draft', 'hidden', 'blocked', 'test'};
+    return !hidden.contains(value);
   }
 
   bool get hasDiscount {

@@ -37,11 +37,12 @@ class _SearchScreenState extends State<SearchScreen> {
   static const List<(String, String)> _categoryChips = [
     ('fashion', 'categories.fashion'),
     ('electronics', 'categories.electronics'),
-    ('home', 'categories.home'),
+    ('casa y jardín', 'categories.home'),
     ('sports', 'categories.sports'),
     ('beauty', 'categories.beauty'),
     ('phones', 'categories.phones'),
-    ('cars', 'categories.cars'),
+    ('coches', 'categories.cars'),
+    ('regalos', 'categories.gifts'),
   ];
 
   SearchProvider? _provider;
