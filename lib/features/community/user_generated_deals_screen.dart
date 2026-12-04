@@ -53,16 +53,7 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
           ? AppColors.background
           : AppColors.lightBackground,
       appBar: AlvenookAppBar(
-        title: Text(
-          'auto.community_user_generated_deals_screen.community_deals'.tr(),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCreateDeal,
-        icon: Icon(Icons.add_a_photo_rounded),
-        label: Text(
-          'auto.community_user_generated_deals_screen.upload_deal'.tr(),
-        ),
+        title: Text('community.title'.tr()),
       ),
       body: loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
@@ -109,6 +100,8 @@ class _UserGeneratedDealsScreenState extends State<UserGeneratedDealsScreen> {
     );
   }
 
+  // Uploading a community deal stays hidden until review is ready.
+  // ignore: unused_element
   Future<void> _openCreateDeal() async {
     final created = await showModalBottomSheet<bool>(
       context: context,

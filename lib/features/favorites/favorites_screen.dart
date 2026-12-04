@@ -148,8 +148,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'auto.favorites_favorites_screen.no_favorite_products_yet'
-                    .tr(),
+                'favorites.empty'.tr(),
                 textAlign: TextAlign.center,
                 style:
                     TextStyle(color: AppThemeColors.muted(context), fontSize: 14),

@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                   final selected = provider.country == country['code'];
 
                   return _OptionTile(
-                    title: country['name']!,
+                    title: 'countries.${country['code']}'.tr(),
                     subtitle: '${country['code']} • ${country['currency']}',
                     selected: selected,
                     icon: Icons.public_rounded,

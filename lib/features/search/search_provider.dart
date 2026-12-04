@@ -101,12 +101,14 @@ class SearchProvider extends ChangeNotifier {
             continue;
           }
         }
-        results = parsed;
+        results = _relevant(q, parsed);
 
-        // Suggestions
         final rawSugg = data['suggestions'];
         suggestions = rawSugg is List
-            ? List<String>.from(rawSugg.whereType<String>())
+            ? rawSugg
+                .whereType<String>()
+                .where((item) => _isUsefulSuggestion(item) && _relatedSuggestion(item, q))
+                .toList()
             : [];
 
         // Intent
@@ -133,6 +135,90 @@ class SearchProvider extends ChangeNotifier {
   }
 
   // ── Re-run with current filters ───────────────────────────────────────────
+
+  static const _categoryNoise = {
+    'automotive',
+    'jewelry',
+    'computers',
+    'phones',
+    'fashion',
+    'home',
+    'food',
+    'general',
+    'tools',
+    'kids',
+    'sports',
+    'beauty',
+    'electronics',
+    'gaming',
+    'travel',
+    'pharmacy',
+    'supermarket',
+    'pets',
+  };
+
+  static const _synonyms = <String, List<String>>{
+    'coche': ['car', 'cars', 'coches', 'auto', 'automotive', 'vehicle'],
+    'coches': ['car', 'cars', 'coche', 'auto', 'automotive', 'vehicle'],
+    'regalos': ['regalo', 'gift', 'gifts'],
+    'regalo': ['regalos', 'gift', 'gifts'],
+    'cars': ['car', 'automotive', 'coche', 'coches', 'vehicle'],
+    'car': ['cars', 'automotive', 'coche', 'vehicle'],
+    'casa': ['home', 'house', 'hogar', 'furniture', 'jardín', 'jardin'],
+    'home': ['casa', 'hogar', 'house', 'furniture'],
+    'moda': ['fashion', 'clothes', 'ropa'],
+    'fashion': ['moda', 'clothes', 'ropa'],
+    'telefono': ['phone', 'phones', 'mobile', 'smartphone'],
+    'teléfono': ['phone', 'phones', 'mobile', 'smartphone'],
+    'phones': ['phone', 'mobile', 'smartphone'],
+  };
+
+  static bool _isUsefulSuggestion(String value) {
+    final text = value.trim().toLowerCase();
+    if (text.length < 3) return false;
+    return !_categoryNoise.contains(text);
+  }
+
+  static bool _relatedSuggestion(String suggestion, String query) {
+    final text = suggestion.trim().toLowerCase();
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty || text.contains(q) || q.contains(text)) return true;
+    final tokens = q.split(RegExp(r'\s+'));
+    for (final token in tokens) {
+      if (token.length < 3) continue;
+      if (text.contains(token)) return true;
+      final synonyms = _synonyms[token] ?? const <String>[];
+      if (synonyms.any((item) => text.contains(item) || item.contains(text))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _matchesQuery(Product product, String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    final hay = [
+      product.name,
+      product.fullTitle,
+      product.store,
+      product.category,
+      product.categoryGroup,
+      product.description,
+    ].join(' ').toLowerCase();
+    if (hay.contains(q)) return true;
+    for (final token in q.split(RegExp(r'\s+'))) {
+      if (token.length < 3) continue;
+      if (hay.contains(token)) return true;
+      final synonyms = _synonyms[token];
+      if (synonyms != null && synonyms.any(hay.contains)) return true;
+    }
+    return false;
+  }
+
+  static List<Product> _relevant(String query, List<Product> parsed) {
+    return parsed.where((product) => _matchesQuery(product, query)).toList();
+  }
 
   Future<void> retry({String? countryCode}) async {
     if (_lastQuery.isEmpty) return;

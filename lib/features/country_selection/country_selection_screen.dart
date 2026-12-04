@@ -61,6 +61,7 @@ class CountrySelectionScreen extends StatelessWidget {
 
                   Expanded(
                     child: ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 12),
                       itemCount: provider.countries.length,
 
                       itemBuilder: (context, index) {
@@ -179,7 +180,7 @@ class CountrySelectionScreen extends StatelessWidget {
                         Navigator.pushReplacementNamed(context, '/home');
                       },
 
-                      child: const Text('Continue'),
+                      child: Text('country.continue'.tr()),
                     ),
                   ),
                 ],

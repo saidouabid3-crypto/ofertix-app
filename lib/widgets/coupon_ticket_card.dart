@@ -9,6 +9,7 @@ class CouponTicketCard extends StatelessWidget {
   final VoidCallback? onWorks;
   final VoidCallback? onFails;
   final VoidCallback? onCopy;
+  final VoidCallback? onOpen;
 
   const CouponTicketCard({
     super.key,
@@ -16,6 +17,7 @@ class CouponTicketCard extends StatelessWidget {
     this.onWorks,
     this.onFails,
     this.onCopy,
+    this.onOpen,
   });
 
   @override
@@ -63,10 +65,11 @@ class CouponTicketCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                '${coupon.trustScore}% trust',
-                style: TextStyle(color: muted, fontWeight: FontWeight.w800),
-              ),
+              if (coupon.trustScore > 0)
+                Text(
+                  '${coupon.trustScore}%',
+                  style: TextStyle(color: muted, fontWeight: FontWeight.w800),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -89,36 +92,46 @@ class CouponTicketCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          GestureDetector(
-            onTap: onCopy,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white10 : AppColors.lightBackground,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.35),
+          if (coupon.hasCode)
+            GestureDetector(
+              onTap: onCopy,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white10 : AppColors.lightBackground,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.35),
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      coupon.code,
-                      style: TextStyle(
-                        color: text,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        coupon.code!,
+                        style: TextStyle(
+                          color: text,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.2,
+                        ),
                       ),
                     ),
-                  ),
-                  const Icon(Icons.copy_rounded, color: AppColors.primary),
-                ],
+                    const Icon(Icons.copy_rounded, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            )
+          else if ((coupon.sourceUrl ?? '').isNotEmpty)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: onOpen,
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text('coupons.openDeal'.tr()),
               ),
             ),
-          ),
           const SizedBox(height: 12),
           Row(
             children: [

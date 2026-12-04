@@ -96,18 +96,17 @@ class _AlertsBody extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'auto.alerts_alerts_screen.no_tienes_alertas_todavia'.tr(),
+                'alerts.emptyTitle'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
                   fontWeight: FontWeight.w900,
                   fontSize: 17,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'auto.alerts_alerts_screen.crea_alertas_desde_los_detalles_del_pr'
-                    .tr(),
+                'alerts.emptyHint'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
               ),

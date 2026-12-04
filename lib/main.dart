@@ -137,9 +137,18 @@ class OfertixApp extends StatelessWidget {
 
             builder: (context, child) {
               final rtl = LanguageConfig.isRtl(context.locale.languageCode);
+              final width = MediaQuery.sizeOf(context).width;
               return Directionality(
                 textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
-                child: child ?? const SizedBox.shrink(),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: width >= 900 ? 1120 : width,
+                    ),
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ),
               );
             },
 

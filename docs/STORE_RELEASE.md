@@ -4,12 +4,32 @@ The owner supplies every secret. The app does not invent a keystore, a privacy U
 
 ## Android signing
 
-1. Create an upload keystore and keep it outside git.
+The release build reads `android/key.properties` when that file exists. It is gitignored. Do not commit a keystore or the passwords.
+
+1. From the `android/` directory, create an upload keystore and keep the `.jks` file outside git:
+
+```bash
+keytool -genkeypair -v \
+  -keystore upload-keystore.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -alias upload
+```
+
 2. Copy `android/key.properties.example` to `android/key.properties`.
-3. Set `storePassword`, `keyPassword`, `keyAlias`, and `storeFile`.
+3. Set `storePassword`, `keyPassword`, `keyAlias`, and `storeFile`. `storeFile` is relative to the `android/` directory, for example `upload-keystore.jks` if you created it there. Prefer storing the keystore outside the repo and pointing `storeFile` at that path.
 4. `flutter build appbundle`.
 
-A release build made without `key.properties` is signed with the debug key so engineers can still run it. Do not upload that file to Play.
+`android/app/build.gradle.kts` uses that file for the release signing config. A release build made without `key.properties` is signed with the debug key so engineers can still run it. Do not upload that file to Play.
+
+## Legal pages
+
+The app links to these pages unless a build flag overrides them:
+
+- Privacy: `https://ofertix-api.onrender.com/privacy`
+- Terms: `https://ofertix-api.onrender.com/terms`
+- Support: `ofertix.app.help@gmail.com`
+
+Account deletion is inside the app and the public page is `https://ofertix-api.onrender.com/delete-account`.
 
 ## iOS
 
@@ -32,9 +52,9 @@ In Xcode, set the Team, a distribution certificate, and an App Store profile. Lo
 | `INCLUDE_ADMIN` | false | Admin screens stay out of the binary's navigation |
 | `SHOW_EXPERIMENTAL` | false | Hides cashback, rewards, and mystery box |
 | `IAP_PREMIUM_PRODUCT_ID` | empty | Hides the Premium purchase button |
-| `PRIVACY_POLICY_URL` | empty | Privacy screen shows the bundled draft |
-| `TERMS_URL` | empty | Terms screen shows the bundled draft |
-| `SUPPORT_EMAIL` | empty | About screen says support is not configured |
+| `PRIVACY_POLICY_URL` | hosted privacy page | Overrides the built-in privacy URL |
+| `TERMS_URL` | hosted terms page | Overrides the built-in terms URL |
+| `SUPPORT_EMAIL` | ofertix.app.help@gmail.com | Overrides the support address |
 | `ONESIGNAL_APP_ID` | empty | OneSignal is not started |
 | `API_URL` | empty | Uses the public production API |
 

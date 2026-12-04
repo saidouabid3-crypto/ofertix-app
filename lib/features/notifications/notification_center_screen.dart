@@ -341,8 +341,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppThemeColors.text(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
               ),

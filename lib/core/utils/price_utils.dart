@@ -1,25 +1,105 @@
+import 'package:flutter/widgets.dart';
+
+/// Formats a real catalog price. Never invents a currency.
 class PriceUtils {
   PriceUtils._();
 
-  static String formatPrice(double price, String currency) {
-    if (price <= 0) return '';
-    final c = currency.trim().toUpperCase();
-    final f = price.toStringAsFixed(2);
-    switch (c) {
-      case 'EUR':
-        return '$f€';
-      case 'USD':
-        return '\$$f';
-      case 'GBP':
-        return '£$f';
-      case 'JPY':
-        return '¥${price.toStringAsFixed(0)}';
-      case 'MAD':
-        return '$f MAD';
-      case 'DZD':
-        return '$f DZD';
+  static bool usesCommaDecimal(String? languageCode) {
+    switch ((languageCode ?? '').toLowerCase().split(RegExp('[-_]')).first) {
+      case 'es':
+      case 'fr':
+      case 'ar':
+      case 'de':
+      case 'it':
+      case 'pt':
+        return true;
       default:
-        return (c.isEmpty || c == 'GLOBAL') ? '$f€' : '$f $c';
+        return false;
+    }
+  }
+
+  /// [monthlySuffix] is a localized string such as `/mes`. It is appended
+  /// only when [monthly] is true and the caller already knows the API said so.
+  static String formatPrice(
+    double price,
+    String currency, {
+    String? languageCode,
+    bool monthly = false,
+    String monthlySuffix = '',
+  }) {
+    if (price <= 0) return '';
+    final code = currency.trim().toUpperCase();
+    if (!_isIso(code)) return '';
+
+    final lang = (languageCode ?? '').toLowerCase().split(RegExp('[-_]')).first;
+    final comma = usesCommaDecimal(lang);
+    final digits = code == 'JPY' ? 0 : 2;
+    final number = _number(price, digits, comma);
+    final money = _withCurrency(number, code, lang);
+    if (!monthly || monthlySuffix.isEmpty) return ltr(money);
+    return ltr('$money$monthlySuffix');
+  }
+
+  /// Keeps digits and signs in left-to-right order inside Arabic text.
+  static String ltr(String value) {
+    if (value.isEmpty) return value;
+    return '\u200E$value\u200E';
+  }
+
+  static Widget ltrText(
+    String value, {
+    TextStyle? style,
+    int? maxLines,
+    TextOverflow? overflow,
+  }) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text(
+        value,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+      ),
+    );
+  }
+
+  static bool _isIso(String code) => RegExp(r'^[A-Z]{3}$').hasMatch(code);
+
+  static String _number(double price, int digits, bool comma) {
+    final fixed = price.toStringAsFixed(digits);
+    final parts = fixed.split('.');
+    final grouped = _groupThousands(parts[0], comma ? '.' : ',');
+    if (digits == 0 || parts.length < 2) return grouped;
+    return comma ? '$grouped,${parts[1]}' : '$grouped.${parts[1]}';
+  }
+
+  static String _groupThousands(String whole, String separator) {
+    final negative = whole.startsWith('-');
+    final digits = negative ? whole.substring(1) : whole;
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(separator);
+      buffer.write(digits[i]);
+    }
+    final grouped = buffer.toString();
+    return negative ? '-$grouped' : grouped;
+  }
+
+  static String _withCurrency(String number, String code, String language) {
+    switch (code) {
+      case 'EUR':
+        return language == 'en' ? '€$number' : '$number €';
+      case 'USD':
+        return language == 'en' || language.isEmpty ? '\$$number' : '$number US\$';
+      case 'GBP':
+        return language == 'en' || language.isEmpty ? '£$number' : '$number £';
+      case 'JPY':
+        return language == 'en' || language.isEmpty ? '¥$number' : '$number ¥';
+      case 'MAD':
+      case 'DZD':
+        return '$number $code';
+      default:
+        return '$number $code';
     }
   }
 }

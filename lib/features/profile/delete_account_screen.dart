@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -30,28 +31,26 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final user = AuthService.instance.currentUser;
     final email = user?.email?.trim() ?? '';
     if (user == null || email.isEmpty) {
-      _snack('Sign in with email before deleting this account.');
+      _snack('account.deleteNeedEmail'.tr());
       return;
     }
     if (_password.text.length < 6) {
-      _snack('Enter your password to confirm.');
+      _snack('account.deleteNeedPassword'.tr());
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete account?'),
-        content: const Text(
-          'This removes your Alvenook account and asks the server to delete your data. It cannot be undone.',
-        ),
+        title: Text('account.deleteConfirmTitle'.tr()),
+        content: Text('account.deleteConfirmBody'.tr()),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text('account.cancel'.tr()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text('account.delete'.tr()),
           ),
         ],
       ),
@@ -91,26 +90,26 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
-        title: const Text('Delete account'),
+        title: Text('account.deleteTitle'.tr()),
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text(
-            'Enter your password. We delete the account on the server first, then remove the sign-in on this phone.',
+            'account.deleteBody'.tr(),
             style: TextStyle(color: text, height: 1.4),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _password,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Password'),
+            decoration: InputDecoration(labelText: 'account.password'.tr()),
           ),
           const SizedBox(height: 20),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: _busy ? null : _delete,
-            child: Text(_busy ? 'Deleting...' : 'Delete my account'),
+            child: Text(_busy ? 'account.deleting'.tr() : 'account.deleteButton'.tr()),
           ),
         ],
       ),

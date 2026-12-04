@@ -67,7 +67,6 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => SearchScreen(
           initialCategory: category.key,
           initialCategoryLabel: category.labelKey.tr(),
-          initialQuery: category.query,
           initialResults: categoryProducts,
         ),
       ),
@@ -121,6 +120,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               AppRoutes.visualSearch,
                             ),
                           ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.coupons,
+                              ),
+                              icon: const Icon(Icons.local_offer_outlined, size: 18),
+                              label: Text('coupons.title'.tr()),
+                            ),
+                          ),
 
                           if (!provider.isLoading &&
                               provider.errorMessage != null) ...[
@@ -158,28 +168,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                 product: hotProducts.first,
                                 onTap: () => openProduct(hotProducts.first),
                               ),
+                              const SizedBox(height: 20),
+                              _SectionHeader(
+                                icon: Icons.local_fire_department_rounded,
+                                iconColor: AppColors.brand,
+                                title: 'home.hotDeals'.tr(),
+                                action: 'common.viewAll'.tr(),
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/deals'),
+                              ),
+                              const SizedBox(height: 10),
+                              _ProductGrid(
+                                products: hotProducts.take(4).toList(),
+                                userPosition: provider.userPosition,
+                                onProductTap: openProduct,
+                              ),
                             ],
-                            const SizedBox(height: 20),
-                            _SectionHeader(
-                              icon: Icons.local_fire_department_rounded,
-                              iconColor: AppColors.brand,
-                              title: 'home.hotDeals'.tr(),
-                              action: 'common.viewAll'.tr(),
-                              onTap: () =>
-                                  Navigator.pushNamed(context, '/deals'),
-                            ),
-                            const SizedBox(height: 10),
-                            hotProducts.isEmpty
-                                ? _EmptyBox(text: 'home.noHotDeals'.tr())
-                                : _ProductGrid(
-                                    products: hotProducts.take(4).toList(),
-                                    userPosition: provider.userPosition,
-                                    onProductTap: openProduct,
-                                  ),
                             const SizedBox(height: 16),
-                            OfertixAdSlot(
+                            const OfertixAdSlot(
                               placement: OfertixAdPlacement.homeTop,
-                              fallback: _AdSlot(),
                             ),
                             if (StoreFlags.showExperimental) ...[
                               const SizedBox(height: 16),
@@ -283,7 +290,6 @@ class _Header extends StatelessWidget {
             _HeaderIconButton(
               icon: Icons.notifications_none_rounded,
               onTap: onAlerts,
-              showDot: true,
             ),
             const SizedBox(width: 9),
             IconButton(
@@ -309,12 +315,10 @@ class _Header extends StatelessWidget {
 class _HeaderIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  final bool showDot;
 
   const _HeaderIconButton({
     required this.icon,
     required this.onTap,
-    this.showDot = false,
   });
 
   @override
@@ -345,20 +349,6 @@ class _HeaderIconButton extends StatelessWidget {
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),
-          if (showDot)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: AppColors.orange,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: surface, width: 1.5),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -411,7 +401,7 @@ class _CleanSearchBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Search by photo',
+            tooltip: 'home.photoSearch'.tr(),
             onPressed: onPhotoSearch,
             icon: Icon(Icons.photo_camera_outlined, color: AppThemeColors.text(context)),
           ),
@@ -480,7 +470,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       aliases: ['electronics', 'electronica', 'electrónica', 'tech', 'gadgets'],
     ),
     HomeCategory(
-      key: 'cars',
+      key: 'coches',
       labelKey: 'categories.cars',
       query: 'cars coche auto car accessories',
       icon: Icons.directions_car_filled_rounded,
@@ -489,19 +479,31 @@ class _CategoryCirclesRow extends StatelessWidget {
         'cars',
         'car',
         'coche',
+        'coches',
         'auto',
         'automovil',
         'automóvil',
         'vehicle',
+        'automotive',
       ],
     ),
     HomeCategory(
-      key: 'home',
+      key: 'casa y jardín',
       labelKey: 'categories.home',
       query: 'home casa hogar furniture',
       icon: Icons.home_rounded,
       color: Color(0xFFF97316),
-      aliases: ['home', 'casa', 'hogar', 'furniture', 'muebles'],
+      aliases: [
+        'home',
+        'casa',
+        'casa y jardín',
+        'casa y jardin',
+        'jardín',
+        'jardin',
+        'hogar',
+        'furniture',
+        'muebles',
+      ],
     ),
     HomeCategory(
       key: 'beauty',
@@ -633,6 +635,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(right: 16),
         itemCount: _categories.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
@@ -752,51 +755,6 @@ class _CashbackBanner extends StatelessWidget {
   }
 }
 
-// ============================================================
-// ✅ WIDGETS الأخرى
-// ============================================================
-
-class _AdSlot extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppThemeColors.muted(context);
-    return Container(
-      height: 44,
-      padding: EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: AppThemeColors.surfaceSoft(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeColors.border(context)),
-      ),
-      child: Row(
-        children: [
-          Text(
-            'common.sponsored'.tr().toUpperCase(),
-            style: TextStyle(
-              color: muted,
-              fontSize: 9,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.7,
-            ),
-          ),
-          Spacer(),
-          Text(
-            'home.yourAdHere'.tr(),
-            style: TextStyle(
-              color: muted,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          SizedBox(width: 6),
-          Icon(Icons.open_in_new_rounded, color: muted, size: 14),
-        ],
-      ),
-    );
-  }
-}
-
-
 class _SectionHeader extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -857,6 +815,12 @@ class _SectionHeader extends StatelessWidget {
 }
 
 
+int _columnsFor(double width) {
+  if (width >= 1000) return 4;
+  if (width >= 700) return 3;
+  return 2;
+}
+
 class _ProductGrid extends StatelessWidget {
   final List<Product> products;
   final dynamic userPosition;
@@ -875,10 +839,10 @@ class _ProductGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+        crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.64,
+        childAspectRatio: 0.58,
       ),
       itemBuilder: (context, index) {
         final product = products[index];
@@ -932,34 +896,6 @@ class _LoadingCard extends StatelessWidget {
           SizedBox(height: 8),
           SkeletonBox(width: 64, height: 12),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyBox extends StatelessWidget {
-  final String text;
-
-  const _EmptyBox({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppThemeColors.muted(context);
-    return Container(
-      height: 70,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppThemeColors.surface(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeColors.border(context)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: muted,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }
@@ -1040,7 +976,13 @@ class _OfferHighlight extends StatelessWidget {
     final hasDiscount =
         product.discount > 0 && product.oldPrice > product.newPrice;
     final price = product.newPrice > 0
-        ? PriceUtils.formatPrice(product.newPrice, product.currency)
+        ? PriceUtils.formatPrice(
+            product.newPrice,
+            product.currency,
+            languageCode: context.locale.languageCode,
+            monthly: product.isMonthlyPrice,
+            monthlySuffix: 'price.perMonth'.tr(),
+          )
         : 'productTrust.priceNeedsReviewShort'.tr();
 
     return Material(

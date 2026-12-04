@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../core/utils/price_utils.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/security/safe_url_launcher.dart';
 import '../../services/block_service.dart';
@@ -104,7 +105,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       if (!mounted) return;
 
       setState(() {
-        reels = page.items;
+        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
         _cursor = page.cursor;
         _hasMore = page.hasMore;
         loading = false;
@@ -137,7 +138,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       final page = await service.getFeed(limit: 10, cursor: _cursor);
       if (!mounted) return;
       setState(() {
-        reels.addAll(page.items);
+        reels.addAll(page.items.where((reel) => reel.isApprovedForFeed));
         _cursor = page.cursor;
         _hasMore = page.hasMore;
         _loadingMore = false;
@@ -159,7 +160,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
       if (!mounted) return;
 
       setState(() {
-        reels = page.items;
+        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
         _cursor = page.cursor;
         _hasMore = page.hasMore;
         currentIndex = 0;
@@ -1248,7 +1249,11 @@ class _ReelInfo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              reel.priceLabel,
+              PriceUtils.formatPrice(
+                reel.currentPrice,
+                reel.currency,
+                languageCode: context.locale.languageCode,
+              ),
               style: TextStyle(
                 color: Color(0xFFFF8A00),
                 fontWeight: FontWeight.w900,
@@ -1261,7 +1266,11 @@ class _ReelInfo extends StatelessWidget {
             if (reel.hasDiscount)
               Flexible(
                 child: Text(
-                  reel.oldPriceLabel,
+                  PriceUtils.formatPrice(
+                    reel.oldPrice ?? 0,
+                    reel.currency,
+                    languageCode: context.locale.languageCode,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

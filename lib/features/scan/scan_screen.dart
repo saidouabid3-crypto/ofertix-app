@@ -164,6 +164,26 @@ class _ScannerView extends StatelessWidget {
         MobileScanner(
           controller: scanner,
           onDetect: (c) => onDetect(c, provider),
+          errorBuilder: (context, error, child) {
+            return ColoredBox(
+              color: const Color(0xFF050D11),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Text(
+                    'scan.unavailable'.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
 
         // Dark overlay outside frame
@@ -546,20 +566,30 @@ class _StatusChip extends StatelessWidget {
                 : Colors.white.withValues(alpha: 0.18),
           ),
         ),
-        child: Row(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width - 48,
+          ),
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: Colors.white, size: 16),
             const SizedBox(width: 7),
-            Text(
-              text,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
+        ),
         ),
       ),
     );
