@@ -404,7 +404,7 @@ class _MyListingCardProxy extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         item.formattedPrice,
-                        style: const TextStyle(color: Color(0xFFFF8A00), fontSize: 13.5, fontWeight: FontWeight.w800),
+                        style: const TextStyle(color: Color(0xFF00675C), fontSize: 13.5, fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 6),
                       Text(

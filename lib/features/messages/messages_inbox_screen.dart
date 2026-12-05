@@ -373,7 +373,7 @@ class _LegacyConversationTile extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.play_circle_outline_rounded,
-                            color: Colors.deepPurpleAccent,
+                            color: AppColors.brand,
                             size: 15,
                           ),
                           const SizedBox(width: 5),

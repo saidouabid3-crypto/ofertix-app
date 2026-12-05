@@ -72,7 +72,7 @@ class _AdminSystemHealthScreenState extends State<AdminSystemHealthScreen> {
           _Section(
             title: 'AI Usage / Errors',
             icon: Icons.psychology_rounded,
-            color: Colors.purple,
+            color: AppColors.brand,
             isEmpty: health?.aiErrors.isEmpty != false,
             children: health?.aiErrors.map((e) => _LogTile(
               title: e.subject ?? 'AI query',

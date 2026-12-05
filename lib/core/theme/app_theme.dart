@@ -1,38 +1,43 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Alvenook palette, taken from the logo.
+/// Alvenook palette, taken from the teal logo.
 ///
-/// Purple is primary, blue is secondary, and the orange gradient is reserved
-/// for calls to action and discount badges. Titles use the wordmark navy.
+/// Primary is #00675C, pressed is #004E46, and the soft canvas is #E6F4F2.
+/// Text on primary is white. The older orange and purple names point at
+/// these teals so existing screens follow the same identity.
 class AppColors {
-  static const Color brand = Color(0xFF6B2FD0);
-  static const Color brandPressed = Color(0xFF5524A8);
-  static const Color brandSoft = Color(0xFFF3EBFF);
-  static const Color accentBlue = Color(0xFF1565C0);
-  static const Color highlight = Color(0xFFFF6A3D);
-  static const Color highlightSoft = Color(0xFFFF9F2E);
+  static const Color brand = Color(0xFF00675C);
+  static const Color brandPressed = Color(0xFF004E46);
+  static const Color brandSoft = Color(0xFFE6F4F2);
 
-  static const Color ink = Color(0xFF12122A);
-  static const Color secondaryText = Color(0xFF5C6570);
-  static const Color mutedText = Color(0xFF8B939C);
-  static const Color line = Color(0xFFE6E8EC);
-  static const Color canvas = Color(0xFFF6F7F8);
+  /// Status accent for “wait” and caution. Blue, so it stays distinct from
+  /// the teal brand, the green success, and the red error.
+  static const Color caution = Color(0xFF1D4E89);
+  static const Color accentBlue = caution;
+  static const Color highlight = brand;
+  static const Color highlightSoft = Color(0xFF1A9A8C);
+
+  static const Color ink = Color(0xFF10211E);
+  static const Color secondaryText = Color(0xFF3E5551);
+  static const Color mutedText = Color(0xFF6A7F7B);
+  static const Color line = Color(0xFFD5E6E3);
+  static const Color canvas = Color(0xFFE6F4F2);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color good = Color(0xFF0E9F6E);
   static const Color danger = Color(0xFFE11D48);
 
-  static const Color canvasDark = Color(0xFF12122A);
-  static const Color surfaceDark = Color(0xFF1C1C32);
-  static const Color surfaceDark2 = Color(0xFF26263C);
-  static const Color lineDark = Color(0xFF2A303A);
-  static const Color textDark = Color(0xFFF4F5F7);
-  static const Color mutedDark = Color(0xFFA0A7B0);
+  static const Color canvasDark = Color(0xFF071412);
+  static const Color surfaceDark = Color(0xFF10211E);
+  static const Color surfaceDark2 = Color(0xFF17302B);
+  static const Color lineDark = Color(0xFF2C4540);
+  static const Color textDark = Color(0xFFF3F7F6);
+  static const Color mutedDark = Color(0xFFA8B8B4);
 
   // Names kept so existing screens pick up the new palette.
   static const Color primary = brand;
-  static const Color secondary = accentBlue;
-  static const Color teal = accentBlue;
+  static const Color secondary = brandPressed;
+  static const Color teal = brand;
   static const Color emerald = good;
   static const Color orange = highlight;
   static const Color orange2 = highlightSoft;
@@ -68,7 +73,7 @@ class AppColors {
   static const LinearGradient orangeGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [highlightSoft, highlight],
+    colors: [highlightSoft, brandPressed],
   );
   static const LinearGradient darkGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -76,11 +81,11 @@ class AppColors {
     colors: [surfaceDark, canvasDark],
   );
 
-  /// Purple-to-blue mark. Use this for headers and primary surfaces.
+  /// Teal mark. Use this for headers and primary surfaces.
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [brand, accentBlue],
+    colors: [brandPressed, highlightSoft],
   );
   static const LinearGradient logoGradient = primaryGradient;
   static const LinearGradient lightGradient = LinearGradient(
@@ -133,10 +138,10 @@ class AppTheme {
       brightness: brightness,
       primary: AppColors.brand,
       onPrimary: AppColors.white,
-      secondary: AppColors.accentBlue,
+      secondary: AppColors.brandPressed,
       onSecondary: AppColors.white,
-      tertiary: AppColors.highlight,
-      onTertiary: AppColors.ink,
+      tertiary: AppColors.caution,
+      onTertiary: AppColors.white,
       error: AppColors.danger,
       onError: AppColors.white,
       surface: isDark ? AppColors.surfaceDark : AppColors.surface,
@@ -172,9 +177,9 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.highlight,
+          backgroundColor: AppColors.brand,
           foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.highlight.withValues(alpha: 0.45),
+          disabledBackgroundColor: AppColors.brand.withValues(alpha: 0.45),
           disabledForegroundColor: AppColors.white,
           elevation: 0,
           minimumSize: const Size(64, 48),

@@ -11,7 +11,7 @@ class DiscountTruthCard extends StatelessWidget {
     final riskColor = risk >= 70
         ? const Color(0xFFDC2626)
         : risk >= 35
-        ? const Color(0xFFF59E0B)
+        ? const Color(0xFF1D4E89)
         : const Color(0xFF16A34A);
     return _Shell(
       icon: Icons.currency_exchange_rounded,
@@ -163,8 +163,8 @@ class _Shell extends StatelessWidget {
         Row(
           children: [
             CircleAvatar(
-              backgroundColor: const Color(0xFFFF8A00).withValues(alpha: .12),
-              child: Icon(icon, color: const Color(0xFFFF8A00)),
+              backgroundColor: const Color(0xFF00675C).withValues(alpha: .12),
+              child: Icon(icon, color: const Color(0xFF00675C)),
             ),
             const SizedBox(width: 12),
             Expanded(

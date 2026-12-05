@@ -94,7 +94,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
               _Field(controller: whatsapp, label: 'WhatsApp'),
               _Field(controller: image, label: 'Image URL'),
               const SizedBox(height: 16),
-              ElevatedButton.icon(onPressed: saving ? null : save, icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_rounded), label: Text('common.save'.tr()), style: ElevatedButton.styleFrom(backgroundColor: AppColors.orange, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 15))),
+              ElevatedButton.icon(onPressed: saving ? null : save, icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_rounded), label: Text('common.save'.tr()), style: ElevatedButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15))),
             ],
           ),
         ),

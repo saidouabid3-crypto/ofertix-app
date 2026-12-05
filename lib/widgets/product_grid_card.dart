@@ -443,7 +443,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                                   maxLines: 1,
                                                   style: TextStyle(
                                                     color: const Color(
-                                                      0xFFFF9800,
+                                                      0xFF00675C,
                                                     ),
                                                     fontSize: compact
                                                         ? 11

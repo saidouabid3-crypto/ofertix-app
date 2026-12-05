@@ -495,7 +495,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.home',
       query: 'home casa hogar furniture',
       icon: Icons.home_rounded,
-      color: Color(0xFFF97316),
+      color: Color(0xFF0F766E),
       aliases: [
         'home',
         'casa',
@@ -513,7 +513,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.beauty',
       query: 'beauty belleza skincare perfume',
       icon: Icons.spa_rounded,
-      color: Color(0xFFDB2777),
+      color: Color(0xFF9F1239),
       aliases: [
         'beauty',
         'belleza',
@@ -536,7 +536,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.kids',
       query: 'kids niños juguetes baby',
       icon: Icons.child_care_rounded,
-      color: Color(0xFF7C3AED),
+      color: Color(0xFF00675C),
       aliases: [
         'kids',
         'niños',
@@ -553,7 +553,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.gaming',
       query: 'gaming playstation xbox pc gamer',
       icon: Icons.sports_esports_rounded,
-      color: Color(0xFF9333EA),
+      color: Color(0xFF004E46),
       aliases: ['gaming', 'gamer', 'playstation', 'xbox', 'nintendo', 'game'],
     ),
     HomeCategory(
@@ -561,7 +561,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.food',
       query: 'food comida supermercado',
       icon: Icons.restaurant_rounded,
-      color: Color(0xFFEA580C),
+      color: Color(0xFF047857),
       aliases: ['food', 'comida', 'restaurant', 'restaurante', 'supermarket'],
     ),
     HomeCategory(
@@ -593,7 +593,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.tools',
       query: 'tools herramientas bricolaje',
       icon: Icons.construction_rounded,
-      color: Color(0xFFB45309),
+      color: Color(0xFF115E59),
       aliases: ['tools', 'herramientas', 'bricolaje', 'construction'],
     ),
     HomeCategory(
@@ -609,7 +609,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.computers',
       query: 'computers laptop pc portátil',
       icon: Icons.laptop_mac_rounded,
-      color: Color(0xFF4F46E5),
+      color: Color(0xFF155E75),
       aliases: [
         'computer',
         'computers',
@@ -624,7 +624,7 @@ class _CategoryCirclesRow extends StatelessWidget {
       labelKey: 'categories.pets',
       query: 'pets mascotas animals',
       icon: Icons.pets_rounded,
-      color: Color(0xFFCA8A04),
+      color: Color(0xFF0E7490),
       aliases: ['pets', 'mascotas', 'pet', 'dog', 'cat', 'perro', 'gato'],
     ),
   ];

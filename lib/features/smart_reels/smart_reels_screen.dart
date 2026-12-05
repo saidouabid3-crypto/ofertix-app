@@ -1260,7 +1260,7 @@ class _ReelInfo extends StatelessWidget {
                   languageCode: context.locale.languageCode,
                 ),
                 style: const TextStyle(
-                  color: Color(0xFFFF8A00),
+                  color: Color(0xFF00675C),
                   fontWeight: FontWeight.w900,
                   fontSize: 22,
                   shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
@@ -1623,7 +1623,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             child: const Text(
               'Guardar',
               style: TextStyle(
-                color: Color(0xFFFF8A00),
+                color: Color(0xFF00675C),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -2451,11 +2451,11 @@ class _DiscountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFFF8A00),
+        color: const Color(0xFF00675C),
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFF8A00).withValues(alpha: 0.38),
+            color: const Color(0xFF00675C).withValues(alpha: 0.38),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -2495,7 +2495,7 @@ class _ReelCtaButton extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFF8A00),
+          backgroundColor: const Color(0xFF00675C),
           foregroundColor: Colors.white,
           elevation: 0,
           shadowColor: Colors.transparent,
@@ -2524,7 +2524,7 @@ class _LoadingReels extends StatelessWidget {
           height: 32,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: Color(0xFFFF8A00),
+            color: Color(0xFF00675C),
           ),
         ),
       ),

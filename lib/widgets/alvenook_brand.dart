@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Logo mark plus the Montserrat wordmark and the OFFERS line.
+/// Logo mark plus the Plus Jakarta Sans wordmark and the OFFERS line.
 class AlvenookLockup extends StatelessWidget {
   final double markSize;
   final double wordSize;
@@ -35,7 +35,7 @@ class AlvenookLockup extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: wordColor,
-            fontFamily: 'Montserrat',
+            fontFamily: AppTheme.fontFamily,
             fontWeight: FontWeight.w700,
             fontSize: wordSize,
             height: 1,
@@ -50,7 +50,7 @@ class AlvenookLockup extends StatelessWidget {
           child: Text(
             'OFFERS',
             style: TextStyle(
-              fontFamily: 'Montserrat',
+              fontFamily: AppTheme.fontFamily,
               fontWeight: FontWeight.w700,
               fontSize: offersSize.clamp(9, 16),
               height: 1,

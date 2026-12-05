@@ -217,7 +217,7 @@ class _ScanSummaryCard extends StatelessWidget {
             _stat('admin.missingLink'.tr(), summary.missingLink, AppColors.orange),
             _stat('admin.missingPrice'.tr(), summary.missingPrice, AppColors.red),
             _stat('admin.singleImageOnly'.tr(), summary.singleImageOnly, Colors.amber.shade700),
-            _stat('admin.duplicates'.tr(), summary.duplicates, Colors.purple),
+            _stat('admin.duplicates'.tr(), summary.duplicates, AppColors.brand),
             _stat('admin.quarantined'.tr(), summary.quarantined, AppColors.red),
             _stat('admin.needsReview'.tr(), summary.needsReview, Colors.amber),
             _stat('admin.trusted'.tr(), summary.trusted, AppColors.green),
@@ -497,7 +497,7 @@ class _ProductCard extends StatelessWidget {
     if (flag == 'missing_link' || flag == 'invalid_link') return AppColors.red;
     if (flag == 'missing_price' || flag == 'suspicious_price') return AppColors.orange;
     if (flag == 'single_image_only') return Colors.amber;
-    if (flag == 'duplicate_images' || flag == 'duplicate_candidate') return Colors.purple;
+    if (flag == 'duplicate_images' || flag == 'duplicate_candidate') return AppColors.brand;
     return AppColors.gray;
   }
 
@@ -643,7 +643,7 @@ class _MediaRow extends StatelessWidget {
       ),
       if (media.duplicateImageCount > 0) ...[
         const SizedBox(width: 6),
-        Text('·  ${media.duplicateImageCount} dup', style: const TextStyle(color: Colors.purple, fontSize: 11)),
+        Text('·  ${media.duplicateImageCount} dup', style: const TextStyle(color: AppColors.brand, fontSize: 11)),
       ],
       if (!media.hasMultipleImages && media.validImageCount == 1) ...[
         const SizedBox(width: 6),

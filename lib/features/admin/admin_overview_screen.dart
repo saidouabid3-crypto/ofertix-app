@@ -49,7 +49,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
           const SizedBox(height: 16),
           _buildGrid([
             _MetricCard(label: 'admin.totalUsers'.tr(), value: ov?.totalUsers ?? 0, icon: Icons.people_alt_rounded, color: AppColors.orange),
-            _MetricCard(label: 'admin.totalReels'.tr(), value: ov?.totalReels ?? 0, icon: Icons.play_circle_rounded, color: Colors.purple),
+            _MetricCard(label: 'admin.totalReels'.tr(), value: ov?.totalReels ?? 0, icon: Icons.play_circle_rounded, color: AppColors.brand),
             _MetricCard(label: 'admin.pendingReels'.tr(), value: ov?.pendingReels ?? 0, icon: Icons.hourglass_top_rounded, color: Colors.amber, warn: (ov?.pendingReels ?? 0) > 0),
             _MetricCard(label: 'admin.reportedReels'.tr(), value: ov?.reportedReels ?? 0, icon: Icons.flag_rounded, color: AppColors.red, warn: (ov?.reportedReels ?? 0) > 0),
             _MetricCard(label: 'admin.totalSellItems'.tr(), value: ov?.totalSellItems ?? 0, icon: Icons.storefront_rounded, color: AppColors.green),

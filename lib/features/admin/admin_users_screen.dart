@@ -121,7 +121,7 @@ class _UserCard extends StatelessWidget {
                       ],
                       if (user.isAdmin) ...[
                         const SizedBox(width: 4),
-                        const Icon(Icons.admin_panel_settings_rounded, color: Colors.purple, size: 15),
+                        const Icon(Icons.admin_panel_settings_rounded, color: AppColors.brand, size: 15),
                       ],
                     ]),
                     if (user.username.isNotEmpty)
