@@ -725,7 +725,7 @@ class _MessageContextCard extends StatelessWidget {
     final sourceLabel = isListing
         ? 'mkt.inbox.contextListing'.tr()
         : 'mkt.inbox.contextReel'.tr();
-    final sourceColor = isListing ? AppColors.orange : Colors.purple;
+    final sourceColor = isListing ? AppColors.orange : AppColors.brand;
     final sourceIcon = isListing
         ? Icons.shopping_bag_outlined
         : Icons.play_circle_outline_rounded;

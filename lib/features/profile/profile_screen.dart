@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/config/api_config.dart';
 import '../../core/config/store_flags.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../services/account_api.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_service.dart';
 import '../alerts/alerts_screen.dart';
@@ -20,6 +24,36 @@ import 'profile_provider.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
 // ─── Premium profile screen ───────────────────────────────────────────────────
+
+Future<void> _exportAccount(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+  var dialogOpen = true;
+  try {
+    final data = await AccountApi().exportAccount();
+    final text = const JsonEncoder.withIndent('  ').convert(data);
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+      dialogOpen = false;
+    }
+    await SharePlus.instance.share(
+      ShareParams(text: text, subject: 'account.exportSubject'.tr()),
+    );
+  } catch (_) {
+    if (dialogOpen && context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    if (context.mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('account.exportFailed'.tr())),
+      );
+    }
+  }
+}
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -216,6 +250,13 @@ class ProfileScreen extends StatelessWidget {
                             builder: (_) => const RewardsScreen(),
                           ),
                         ),
+                      ),
+                    if (user != null)
+                      _SectionTile(
+                        icon: Icons.download_rounded,
+                        title: 'account.export'.tr(),
+                        isDark: isDark,
+                        onTap: () => _exportAccount(context),
                       ),
                     if (user != null)
                       _SectionTile(
@@ -521,7 +562,7 @@ class _HeaderCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 const Icon(
                   Icons.star_rounded,
-                  color: Color(0xFFFFC857),
+                  color: AppColors.brand,
                   size: 16,
                 ),
               ],

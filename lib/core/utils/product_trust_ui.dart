@@ -133,7 +133,7 @@ class ProductTrustUi {
   static Color color(ProductTrustState state) {
     switch (state) {
       case ProductTrustState.priceNeedsReview:
-        return const Color(0xFFFF9800);
+        return const Color(0xFF00675C);
       case ProductTrustState.offerUnderReview:
         return const Color(0xFF78909C);
       case ProductTrustState.verified:

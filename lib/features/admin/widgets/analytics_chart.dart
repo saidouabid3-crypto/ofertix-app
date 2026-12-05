@@ -28,7 +28,7 @@ class AnalyticsChart extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [AppColors.orange, Color(0xFF7C3AED)],
+                    colors: [AppColors.orange, Color(0xFF00675C)],
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),

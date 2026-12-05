@@ -26,7 +26,7 @@ class _DealVerdictCardState extends State<DealVerdictCard> {
   Color _verdictColor(String v) => switch (v) {
     'buy_now' => AppColors.green,
     'avoid' => AppColors.red,
-    'wait' => const Color(0xFFF59E0B),
+    'wait' => const Color(0xFF1D4E89),
     _ => const Color(0xFF38BDF8),
   };
 

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/api_config.dart';
@@ -100,21 +101,9 @@ class AppRouter {
       case AppRoutes.settings:
         return _page(SettingsScreen());
       case AppRoutes.privacy:
-        return _page(
-          LegalScreen(
-            title: 'Privacy Policy',
-            url: Environment.privacyPolicyUrl,
-            draft: LegalCopy.privacy,
-          ),
-        );
+        return _page(const _HostedLegalPage(kind: _LegalKind.privacy));
       case AppRoutes.terms:
-        return _page(
-          LegalScreen(
-            title: 'Terms of Use',
-            url: Environment.termsUrl,
-            draft: LegalCopy.terms,
-          ),
-        );
+        return _page(const _HostedLegalPage(kind: _LegalKind.terms));
       case AppRoutes.about:
         return _page(const AboutScreen());
       case AppRoutes.communityRules:
@@ -236,4 +225,25 @@ class AppRouter {
 
   static PageRoute _page(Widget child) =>
       MaterialPageRoute(builder: (_) => child);
+}
+
+enum _LegalKind { privacy, terms }
+
+class _HostedLegalPage extends StatelessWidget {
+  const _HostedLegalPage({required this.kind});
+
+  final _LegalKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final languageCode = context.locale.languageCode;
+    final privacy = kind == _LegalKind.privacy;
+    return LegalScreen(
+      title: privacy ? 'Privacy Policy' : 'Terms of Use',
+      url: privacy
+          ? Environment.privacyFor(languageCode: languageCode)
+          : Environment.termsFor(languageCode: languageCode),
+      draft: privacy ? LegalCopy.privacy : LegalCopy.terms,
+    );
+  }
 }

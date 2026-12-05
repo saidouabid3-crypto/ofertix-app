@@ -247,7 +247,7 @@ class _Hero extends StatelessWidget {
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF141414), Color(0xFF37220F), Color(0xFFFF7A1A)],
+          colors: [Color(0xFF071412), Color(0xFF004E46), Color(0xFF00675C)],
         ),
         borderRadius: BorderRadius.circular(30),
       ),

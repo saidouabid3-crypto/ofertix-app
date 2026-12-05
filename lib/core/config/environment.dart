@@ -43,30 +43,81 @@ class Environment {
       _read('AMAZON_AFFILIATE_TAG', amazonTagFromDefine);
 
   static const String defaultPrivacyPolicyUrl =
-      'https://ofertix-api.onrender.com/privacy';
-  static const String defaultTermsUrl =
-      'https://ofertix-api.onrender.com/terms';
+      'https://alvenook.com/privacidad/';
+  static const String defaultTermsUrl = 'https://alvenook.com/terminos/';
   static const String defaultSupportEmail = 'ofertix.app.help@gmail.com';
   static const String defaultDeleteAccountUrl =
-      'https://ofertix-api.onrender.com/delete-account';
+      'https://alvenook.com/eliminar-cuenta/';
 
   static String _orDefault(String value, String fallback) =>
       value.trim().isEmpty ? fallback : value.trim();
 
-  static String get privacyPolicyUrl => _orDefault(
-    _read('PRIVACY_POLICY_URL', privacyPolicyUrlFromDefine),
-    defaultPrivacyPolicyUrl,
-  );
+  static String get privacyPolicyUrl =>
+      privacyFor(languageCode: 'es');
 
-  static String get termsUrl => _orDefault(
-    _read('TERMS_URL', termsUrlFromDefine),
-    defaultTermsUrl,
-  );
+  static String get termsUrl => termsFor(languageCode: 'es');
+
+  /// Hosted page for [languageCode] (`es`, `en`, `fr`, `ar`).
+  /// A non-empty `PRIVACY_POLICY_URL` replaces every language.
+  static String privacyFor({required String languageCode}) {
+    return _localized(
+      languageCode: languageCode,
+      override: _read('PRIVACY_POLICY_URL', privacyPolicyUrlFromDefine),
+      es: defaultPrivacyPolicyUrl,
+      en: 'https://alvenook.com/en/privacy/',
+      fr: 'https://alvenook.com/fr/confidentialite/',
+      ar: 'https://alvenook.com/ar/privacy/',
+    );
+  }
+
+  static String termsFor({required String languageCode}) {
+    return _localized(
+      languageCode: languageCode,
+      override: _read('TERMS_URL', termsUrlFromDefine),
+      es: defaultTermsUrl,
+      en: 'https://alvenook.com/en/terms/',
+      fr: 'https://alvenook.com/fr/conditions/',
+      ar: 'https://alvenook.com/ar/terms/',
+    );
+  }
+
+  static String deleteAccountFor({required String languageCode}) {
+    return _localized(
+      languageCode: languageCode,
+      override: '',
+      es: defaultDeleteAccountUrl,
+      en: 'https://alvenook.com/en/delete-account/',
+      fr: 'https://alvenook.com/fr/supprimer-compte/',
+      ar: 'https://alvenook.com/ar/delete-account/',
+    );
+  }
+
+  static String _localized({
+    required String languageCode,
+    required String override,
+    required String es,
+    required String en,
+    required String fr,
+    required String ar,
+  }) {
+    final custom = override.trim();
+    if (custom.isNotEmpty) return custom;
+    switch (languageCode.trim().toLowerCase()) {
+      case 'en':
+        return en;
+      case 'fr':
+        return fr;
+      case 'ar':
+        return ar;
+      default:
+        return es;
+    }
+  }
 
   static String get supportEmail => _orDefault(
     _read('SUPPORT_EMAIL', supportEmailFromDefine),
     defaultSupportEmail,
   );
 
-  static String get deleteAccountUrl => defaultDeleteAccountUrl;
+  static String get deleteAccountUrl => deleteAccountFor(languageCode: 'es');
 }

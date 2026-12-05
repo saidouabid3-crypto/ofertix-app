@@ -8,7 +8,7 @@ class VerdictCard extends StatelessWidget {
       ? const Color(0xFF16A34A)
       : data.color == 'RED'
       ? const Color(0xFFDC2626)
-      : const Color(0xFFF59E0B);
+      : const Color(0xFF1D4E89);
   IconData get icon => data.command == 'BUY_NOW'
       ? Icons.shopping_bag_rounded
       : data.command == 'AVOID'

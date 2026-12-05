@@ -707,7 +707,7 @@ class _CompactContextStrip extends StatelessWidget {
     final label = isListing
         ? 'mkt.inbox.contextListing'.tr()
         : 'mkt.inbox.contextReel'.tr();
-    final color = isListing ? AppColors.orange : Colors.deepPurpleAccent;
+    final color = isListing ? AppColors.orange : AppColors.brand;
     final icon = isListing
         ? Icons.shopping_bag_outlined
         : Icons.play_circle_outline;

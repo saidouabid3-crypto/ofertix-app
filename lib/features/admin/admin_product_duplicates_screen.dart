@@ -386,11 +386,11 @@ class _DuplicateGroupCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.purple.withValues(alpha: 0.1),
+        color: AppColors.brand.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.purple.withValues(alpha: 0.25)),
+        border: Border.all(color: AppColors.brand.withValues(alpha: 0.25)),
       ),
-      child: Text(label, style: const TextStyle(color: Colors.purple, fontSize: 9, fontWeight: FontWeight.w700)),
+      child: Text(label, style: const TextStyle(color: AppColors.brand, fontSize: 9, fontWeight: FontWeight.w700)),
     );
   }
 
@@ -416,7 +416,7 @@ class _DuplicateProductRow extends StatelessWidget {
   Color _statusColor() => switch (product.duplicateStatus) {
         'master' => AppColors.green,
         'duplicate' => AppColors.gray,
-        'dismissed' => Colors.purple,
+        'dismissed' => AppColors.brand,
         _ => AppColors.orange,
       };
 
@@ -511,7 +511,7 @@ class _DuplicateProductRow extends StatelessWidget {
             ),
             _ActionBtn(
               label: 'admin.dismissDuplicate'.tr(),
-              color: Colors.purple,
+              color: AppColors.brand,
               icon: Icons.do_not_disturb_rounded,
               onTap: () => _confirmAction(
                 context,

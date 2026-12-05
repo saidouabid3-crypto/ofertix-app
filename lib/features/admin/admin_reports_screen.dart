@@ -70,7 +70,7 @@ class _ReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typeColors = {
-      'reel_report': Colors.purple,
+      'reel_report': AppColors.brand,
       'marketplace_report': AppColors.orange,
       'product_report': Colors.blue,
     };

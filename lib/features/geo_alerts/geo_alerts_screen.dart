@@ -111,8 +111,8 @@ class _GeoAlertsScreenState extends State<GeoAlertsScreen> {
                         loading ? 'common.loading'.tr() : 'geo.scan'.tr(),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.orange,
-                        foregroundColor: Colors.black,
+                        backgroundColor: AppColors.brand,
+                        foregroundColor: Colors.white,
                         padding: EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),

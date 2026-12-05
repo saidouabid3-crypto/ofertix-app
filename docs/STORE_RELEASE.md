@@ -25,11 +25,11 @@ keytool -genkeypair -v \
 
 The app links to these pages unless a build flag overrides them:
 
-- Privacy: `https://ofertix-api.onrender.com/privacy`
-- Terms: `https://ofertix-api.onrender.com/terms`
+- Privacy: `https://alvenook.com/privacidad/` (English, French, and Arabic pages are linked from that page)
+- Terms: `https://alvenook.com/terminos/`
 - Support: `ofertix.app.help@gmail.com`
 
-Account deletion is inside the app and the public page is `https://ofertix-api.onrender.com/delete-account`.
+Account deletion is inside the app (Profile, then Delete account). The public page is `https://alvenook.com/eliminar-cuenta/`.
 
 ## iOS
 

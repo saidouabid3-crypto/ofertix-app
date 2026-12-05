@@ -97,7 +97,7 @@ class _CreateStoreScreenState extends State<CreateStoreScreen> {
                 onPressed: saving ? null : save,
                 icon: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_rounded),
                 label: Text('common.save'.tr()),
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.orange, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 15)),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15)),
               ),
             ],
           ),

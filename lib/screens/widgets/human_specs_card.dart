@@ -80,7 +80,7 @@ class HumanSpecsCard extends StatelessWidget {
                         ? const Color(0xFF16A34A)
                         : i.importance == 'LOW'
                         ? Colors.black45
-                        : const Color(0xFFF59E0B),
+                        : const Color(0xFF1D4E89),
                     size: 22,
                   ),
                   const SizedBox(width: 10),

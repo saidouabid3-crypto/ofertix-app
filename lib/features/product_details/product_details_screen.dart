@@ -711,7 +711,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 style: TextStyle(
                   color: product.newPrice > 0
                       ? AppThemeColors.text(context)
-                      : const Color(0xFFFF9800),
+                      : const Color(0xFF00675C),
                   fontSize: product.newPrice > 0 ? 28 : 18,
                   fontWeight: FontWeight.w800,
                   height: 1,
@@ -1271,7 +1271,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   style: TextStyle(
                     color: product.newPrice > 0
                         ? AppThemeColors.text(context)
-                        : const Color(0xFFFF9800),
+                        : const Color(0xFF00675C),
                     fontSize: product.newPrice > 0 ? 16 : 12,
                     fontWeight: FontWeight.w900,
                     height: 1,

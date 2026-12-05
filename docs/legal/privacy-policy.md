@@ -1,9 +1,19 @@
-# Alvenook privacy policy (draft)
+# Alvenook privacy policy
 
-Replace this file on your website and set `PRIVACY_POLICY_URL` to that address.
+The public pages are the source of truth:
 
-Alvenook helps people compare offers. The app stores the account email and Firebase user id, the chosen country and language, notification preference, saved products, price alerts, marketplace messages, and a push token. Photos used for visual search are uploaded to the Alvenook API.
+- https://alvenook.com/privacidad/
+- https://alvenook.com/en/privacy/
+- https://alvenook.com/fr/confidentialite/
+- https://alvenook.com/ar/privacy/
 
-Store links may include an affiliate code. The store completes the purchase. Alvenook does not sell the account. People can export or delete the account inside the app.
+Account deletion:
 
-Contact the address in `SUPPORT_EMAIL` for privacy requests.
+- https://alvenook.com/eliminar-cuenta/
+- https://alvenook.com/en/delete-account/
+- https://alvenook.com/fr/supprimer-compte/
+- https://alvenook.com/ar/delete-account/
+
+The app uses Firebase Authentication, Firestore, Firebase Analytics, and Crashlytics. Android builds can read the advertising ID through Firebase Analytics. Sponsored banners come from the API, not from AdMob. Profile includes a download of `GET /api/account/export`. That file does not include marketplace listings, reels, chat, or AI logs. Deleting the account removes those, along with the profile.
+
+Contact: ofertix.app.help@gmail.com

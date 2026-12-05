@@ -140,7 +140,7 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      prefixIcon: Icon(icon, color: Color(0xFFFF7A1A)),
+      prefixIcon: Icon(icon, color: Color(0xFF00675C)),
       labelStyle: TextStyle(color: Colors.white70),
       hintStyle: TextStyle(color: Colors.white38),
       filled: true,
@@ -155,7 +155,7 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: Color(0xFFFF7A1A), width: 1.6),
+        borderSide: BorderSide(color: Color(0xFF00675C), width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
@@ -319,7 +319,7 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFFFF7A1A),
+                          backgroundColor: Color(0xFF00675C),
                           foregroundColor: Colors.white,
                           disabledBackgroundColor: Colors.white24,
                           shape: RoundedRectangleBorder(
@@ -362,7 +362,7 @@ class _HeroUploadCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Color(0xFFFF7A1A).withValues(alpha: 0.24),
+              Color(0xFF00675C).withValues(alpha: 0.24),
               Colors.white.withValues(alpha: 0.07),
             ],
             begin: Alignment.topLeft,
@@ -370,11 +370,11 @@ class _HeroUploadCard extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: hasVideo ? Color(0xFFFF7A1A) : Colors.white24,
+            color: hasVideo ? Color(0xFF00675C) : Colors.white24,
           ),
           boxShadow: [
             BoxShadow(
-              color: Color(0xFFFF7A1A).withValues(alpha: 0.18),
+              color: Color(0xFF00675C).withValues(alpha: 0.18),
               blurRadius: 24,
               offset: Offset(0, 14),
             ),
@@ -388,7 +388,7 @@ class _HeroUploadCard extends StatelessWidget {
                 hasVideo
                     ? Icons.check_circle_rounded
                     : Icons.video_call_rounded,
-                color: Color(0xFFFF7A1A),
+                color: Color(0xFF00675C),
                 size: 52,
               ),
               SizedBox(height: 12),

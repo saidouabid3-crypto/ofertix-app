@@ -103,8 +103,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => SafeUrlLauncher.open(Environment.deleteAccountUrl),
-            child: Text(Environment.deleteAccountUrl),
+            onPressed: () => SafeUrlLauncher.open(
+              Environment.deleteAccountFor(
+                languageCode: context.locale.languageCode,
+              ),
+            ),
+            child: Text(
+              Environment.deleteAccountFor(
+                languageCode: context.locale.languageCode,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
