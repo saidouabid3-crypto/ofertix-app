@@ -125,21 +125,30 @@ class HomeFeed {
 
     List<Product> parseProducts(dynamic raw, {_HomeFeedProductDedupe? dedupe}) {
       if (raw is! List) return const [];
-      return raw
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .where(_isVisibleHomeProduct)
-          .where((e) => dedupe?.add(e) ?? true)
-          .map((e) => Product.fromMap(e, e['id']?.toString() ?? ''))
-          .toList();
+      final products = <Product>[];
+      for (final item in raw) {
+        if (item is! Map) continue;
+        try {
+          final data = Map<String, dynamic>.from(item);
+          if (!_isVisibleHomeProduct(data)) continue;
+          if (!(dedupe?.add(data) ?? true)) continue;
+          products.add(Product.fromMap(data, data['id']?.toString() ?? ''));
+        } catch (_) {}
+      }
+      return products;
     }
 
     List<HomeFacet> parseFacets(dynamic raw) {
       if (raw is! List) return const [];
-      return raw
-          .map((e) => HomeFacet.fromMap(Map<String, dynamic>.from(e)))
-          .where((e) => e.name.isNotEmpty)
-          .toList();
+      final facets = <HomeFacet>[];
+      for (final item in raw) {
+        if (item is! Map) continue;
+        try {
+          final facet = HomeFacet.fromMap(Map<String, dynamic>.from(item));
+          if (facet.name.isNotEmpty) facets.add(facet);
+        } catch (_) {}
+      }
+      return facets;
     }
 
     return HomeFeed(

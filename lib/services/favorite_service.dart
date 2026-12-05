@@ -15,14 +15,23 @@ class FavoriteService {
 
   static final FavoriteService instance = FavoriteService._();
 
-  final AuthService _authService = AuthService.instance;
-  final SavedItemsApi _api = SavedItemsApi.instance;
-
   static const String _localKey = 'ofertix_local_favorites_v1';
 
+  SavedItemsApi get _api {
+    try {
+      return SavedItemsApi.instance;
+    } catch (error) {
+      throw StateError('Saved items are unavailable');
+    }
+  }
+
   bool get _isAuthenticated {
-    final uid = _authService.currentUserId;
-    return uid != null && uid.trim().isNotEmpty;
+    try {
+      final uid = AuthService.instance.currentUserId;
+      return uid != null && uid.trim().isNotEmpty;
+    } catch (_) {
+      return false;
+    }
   }
 
   Stream<Set<String>> watchFavoriteIds() async* {

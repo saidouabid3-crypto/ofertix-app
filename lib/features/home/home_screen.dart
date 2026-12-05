@@ -31,7 +31,13 @@ class HomeSurfaceVisibility {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.catalog, this.showRemoteSections = true});
+
+  /// When set, Home loads from this catalog instead of the network.
+  final HomeCatalog? catalog;
+
+  /// Live ads and the daily AI hunt. Tests turn this off so they stay offline.
+  final bool showRemoteSections;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -79,189 +85,207 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<HomeProvider>(
-      create: (_) => HomeProvider()..initialize(),
+      create: (_) => HomeProvider(catalog: widget.catalog)..initialize(),
       child: Consumer<HomeProvider>(
         builder: (context, provider, child) {
-          final products = provider.products;
-          final background = AppThemeColors.background(context);
-
-          final hotProducts = provider.hotProducts.take(8).toList();
-
-          final onlineProducts = provider.onlineProducts.take(8).toList();
-
-          final trendingProducts = provider.featuredProducts.take(8).toList();
-
-          return Scaffold(
-            backgroundColor: background,
-            body: SafeArea(
-              child: RefreshIndicator(
-                color: AppColors.brand,
-                onRefresh: () => provider.initialize(isRefresh: true),
-                child: CustomScrollView(
-                  physics: AlwaysScrollableScrollPhysics(),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          _Header(
-                            onAlerts: () =>
-                                Navigator.pushNamed(context, '/notifications'),
-                            onProfile: () =>
-                                Navigator.pushNamed(context, '/profile'),
-                          ),
-                          SizedBox(height: 14),
-
-                          _CleanSearchBar(
-                            controller: searchController,
-                            onTap: openSearch,
-                            onSubmitted: (_) => openSearch(),
-                            onPhotoSearch: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.visualSearch,
-                            ),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              onPressed: () => Navigator.pushNamed(
-                                context,
-                                AppRoutes.coupons,
-                              ),
-                              icon: const Icon(Icons.local_offer_outlined, size: 18),
-                              label: Text('coupons.title'.tr()),
-                            ),
-                          ),
-
-                          if (!provider.isLoading &&
-                              provider.errorMessage != null) ...[
-                            const SizedBox(height: 14),
-                            LoadErrorView(
-                              message: _homeMessage(
-                                products.isEmpty
-                                    ? provider.errorMessage!
-                                    : 'home.feedStale',
-                              ),
-                              retryLabel: 'home.retry'.tr(),
-                              onRetry: () =>
-                                  provider.initialize(isRefresh: true),
-                            ),
-                          ],
-
-                          if (HomeSurfaceVisibility.showTopCategoryRail) ...[
-                            const SizedBox(height: 12),
-                            _CategoryCirclesRow(
-                              onCategoryTap: (category) =>
-                                  openCategory(category, products),
-                            ),
-                          ],
-
-                          if (provider.isLoading && products.isEmpty) ...[
-                            const SizedBox(height: 20),
-                            _LoadingGrid(),
-                          ] else if (products.isEmpty) ...[
-                            const SizedBox(height: 36),
-                            _CatalogEmpty(onSearch: openSearch),
-                          ] else ...[
-                            if (hotProducts.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              _OfferHighlight(
-                                product: hotProducts.first,
-                                onTap: () => openProduct(hotProducts.first),
-                              ),
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.local_fire_department_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.hotDeals'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/deals'),
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: hotProducts.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            const SizedBox(height: 16),
-                            const OfertixAdSlot(
-                              placement: OfertixAdPlacement.homeTop,
-                            ),
-                            if (StoreFlags.showExperimental) ...[
-                              const SizedBox(height: 16),
-                              _CashbackBanner(
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  '/cashback',
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 16),
-                            const DailyAiHuntSection(),
-                            if (provider.forYouToday.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.auto_awesome_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.discovery.forYouToday'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/deals'),
-                              ),
-                              const SizedBox(height: 8),
-                              _ProductGrid(
-                                products: provider.forYouToday.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            if (onlineProducts.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.public_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.globalOnline'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: openSearch,
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: onlineProducts.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            if (trendingProducts.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.trending_up_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.trending'.tr(),
-                                action: 'common.explore'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/trending'),
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: trendingProducts,
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                          ],
-                        ]),
-                      ),
-                    ),
-                  ],
+          try {
+            return _buildHome(context, provider);
+          } catch (_) {
+            return Scaffold(
+              backgroundColor: AppThemeColors.background(context),
+              body: SafeArea(
+                child: LoadErrorView(
+                  message: 'home.feedError'.tr(),
+                  retryLabel: 'home.retry'.tr(),
+                  onRetry: () => provider.initialize(isRefresh: true),
                 ),
               ),
-            ),
-          );
+            );
+          }
         },
+      ),
+    );
+  }
+
+  Widget _buildHome(BuildContext context, HomeProvider provider) {
+    final products = provider.products;
+    final background = AppThemeColors.background(context);
+
+    final hotProducts = provider.hotProducts.take(8).toList();
+
+    final onlineProducts = provider.onlineProducts.take(8).toList();
+
+    final trendingProducts = provider.featuredProducts.take(8).toList();
+
+    return Scaffold(
+      backgroundColor: background,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: AppColors.brand,
+          onRefresh: () => provider.initialize(isRefresh: true),
+          child: CustomScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    _Header(
+                      onAlerts: () =>
+                          Navigator.pushNamed(context, '/notifications'),
+                      onProfile: () => Navigator.pushNamed(context, '/profile'),
+                    ),
+                    SizedBox(height: 14),
+
+                    _CleanSearchBar(
+                      controller: searchController,
+                      onTap: openSearch,
+                      onSubmitted: (_) => openSearch(),
+                      onPhotoSearch: () =>
+                          Navigator.pushNamed(context, AppRoutes.visualSearch),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            Navigator.pushNamed(context, AppRoutes.coupons),
+                        icon: const Icon(Icons.local_offer_outlined, size: 18),
+                        label: Text('coupons.title'.tr()),
+                      ),
+                    ),
+
+                    if (!provider.isLoading &&
+                        provider.errorMessage != null &&
+                        products.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      LoadErrorView(
+                        message: _homeMessage('home.feedStale'),
+                        retryLabel: 'home.retry'.tr(),
+                        onRetry: () => provider.initialize(isRefresh: true),
+                      ),
+                    ],
+
+                    if (HomeSurfaceVisibility.showTopCategoryRail) ...[
+                      const SizedBox(height: 12),
+                      _CategoryCirclesRow(
+                        onCategoryTap: (category) =>
+                            openCategory(category, products),
+                      ),
+                    ],
+
+                    if (provider.isLoading && products.isEmpty) ...[
+                      const SizedBox(height: 20),
+                      _LoadingGrid(),
+                    ] else if (products.isEmpty &&
+                        provider.errorMessage != null) ...[
+                      const SizedBox(height: 28),
+                      LoadErrorView(
+                        message: _homeMessage(provider.errorMessage!),
+                        retryLabel: 'home.retry'.tr(),
+                        onRetry: () => provider.initialize(isRefresh: true),
+                      ),
+                    ] else if (products.isEmpty) ...[
+                      const SizedBox(height: 36),
+                      _CatalogEmpty(
+                        onSearch: openSearch,
+                        onRetry: () => provider.initialize(isRefresh: true),
+                      ),
+                    ] else ...[
+                      if (hotProducts.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _OfferHighlight(
+                          product: hotProducts.first,
+                          onTap: () => openProduct(hotProducts.first),
+                        ),
+                        const SizedBox(height: 20),
+                        _SectionHeader(
+                          icon: Icons.local_fire_department_rounded,
+                          iconColor: AppColors.brand,
+                          title: 'home.hotDeals'.tr(),
+                          action: 'common.viewAll'.tr(),
+                          onTap: () => Navigator.pushNamed(context, '/deals'),
+                        ),
+                        const SizedBox(height: 10),
+                        _ProductGrid(
+                          products: hotProducts.take(4).toList(),
+                          userPosition: provider.userPosition,
+                          onProductTap: openProduct,
+                        ),
+                      ],
+                      if (widget.showRemoteSections) ...[
+                        const SizedBox(height: 16),
+                        const OfertixAdSlot(
+                          placement: OfertixAdPlacement.homeTop,
+                        ),
+                      ],
+                      if (StoreFlags.showExperimental) ...[
+                        const SizedBox(height: 16),
+                        _CashbackBanner(
+                          onTap: () =>
+                              Navigator.pushNamed(context, '/cashback'),
+                        ),
+                      ],
+                      if (widget.showRemoteSections) ...[
+                        const SizedBox(height: 16),
+                        const DailyAiHuntSection(),
+                      ],
+                      if (provider.forYouToday.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        _SectionHeader(
+                          icon: Icons.auto_awesome_rounded,
+                          iconColor: AppColors.brand,
+                          title: 'home.discovery.forYouToday'.tr(),
+                          action: 'common.viewAll'.tr(),
+                          onTap: () => Navigator.pushNamed(context, '/deals'),
+                        ),
+                        const SizedBox(height: 8),
+                        _ProductGrid(
+                          products: provider.forYouToday.take(4).toList(),
+                          userPosition: provider.userPosition,
+                          onProductTap: openProduct,
+                        ),
+                      ],
+                      if (onlineProducts.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        _SectionHeader(
+                          icon: Icons.public_rounded,
+                          iconColor: AppColors.brand,
+                          title: 'home.globalOnline'.tr(),
+                          action: 'common.viewAll'.tr(),
+                          onTap: openSearch,
+                        ),
+                        const SizedBox(height: 10),
+                        _ProductGrid(
+                          products: onlineProducts.take(4).toList(),
+                          userPosition: provider.userPosition,
+                          onProductTap: openProduct,
+                        ),
+                      ],
+                      if (trendingProducts.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        _SectionHeader(
+                          icon: Icons.trending_up_rounded,
+                          iconColor: AppColors.brand,
+                          title: 'home.trending'.tr(),
+                          action: 'common.explore'.tr(),
+                          onTap: () =>
+                              Navigator.pushNamed(context, '/trending'),
+                        ),
+                        const SizedBox(height: 10),
+                        _ProductGrid(
+                          products: trendingProducts,
+                          userPosition: provider.userPosition,
+                          onProductTap: openProduct,
+                        ),
+                      ],
+                    ],
+                  ]),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -319,10 +343,7 @@ class _HeaderIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _HeaderIconButton({
-    required this.icon,
-    required this.onTap,
-  });
+  const _HeaderIconButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +427,10 @@ class _CleanSearchBar extends StatelessWidget {
           IconButton(
             tooltip: 'home.photoSearch'.tr(),
             onPressed: onPhotoSearch,
-            icon: Icon(Icons.photo_camera_outlined, color: AppThemeColors.text(context)),
+            icon: Icon(
+              Icons.photo_camera_outlined,
+              color: AppThemeColors.text(context),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -785,8 +809,8 @@ class _SectionHeader extends StatelessWidget {
             title,
             style: TextStyle(
               color: text,
-            fontSize: 17,
-                fontWeight: FontWeight.w700,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -816,7 +840,6 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
 
 int _columnsFor(double width) {
   if (width >= 1000) return 4;
@@ -858,7 +881,6 @@ class _ProductGrid extends StatelessWidget {
     );
   }
 }
-
 
 class _LoadingGrid extends StatelessWidget {
   @override
@@ -906,8 +928,9 @@ class _LoadingCard extends StatelessWidget {
 
 class _CatalogEmpty extends StatelessWidget {
   final VoidCallback onSearch;
+  final VoidCallback onRetry;
 
-  const _CatalogEmpty({required this.onSearch});
+  const _CatalogEmpty({required this.onSearch, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -954,6 +977,12 @@ class _CatalogEmpty extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text('home.retry'.tr()),
+          ),
+          const SizedBox(height: 8),
           AlvenookCta(
             onPressed: onSearch,
             child: Text('home.searchAction'.tr()),

@@ -28,6 +28,9 @@ class ApiService {
 
   static const Duration defaultTimeout = Duration(seconds: 20);
 
+  /// Free Render instances often spend half a minute waking the catalog.
+  static const Duration catalogTimeout = Duration(seconds: 60);
+
   String? _token;
 
   void setToken(String? token) =>
@@ -58,6 +61,7 @@ class ApiService {
     Map<String, dynamic>? queryParameters,
     Map<String, String>? extraHeaders,
     Duration? timeout,
+    int retries = 0,
   }) {
     return _send(
       () => _client.get(
@@ -69,6 +73,7 @@ class ApiService {
         ),
       ),
       timeout: timeout,
+      retries: retries,
     );
   }
 
@@ -152,6 +157,8 @@ class ApiService {
     final response = await get(
       ApiEndpoints.products,
       queryParameters: {'page': page, 'limit': limit, 'country': countryCode},
+      timeout: catalogTimeout,
+      retries: 1,
     );
 
     final rawItems = response is Map
@@ -299,27 +306,42 @@ class ApiService {
   Future<dynamic> _send(
     Future<http.Response> Function() request, {
     Duration? timeout,
+    int retries = 0,
   }) async {
-    try {
-      final response = await request().timeout(timeout ?? defaultTimeout);
-      return _handleResponse(response);
-    } on TimeoutException catch (e) {
-      throw TimeoutAppException(
-        'Connection timeout. Please check your internet and try again.',
-        cause: e,
-      );
-    } on SocketException catch (e) {
-      throw NetworkException(
-        'No internet connection. Please try again.',
-        cause: e,
-      );
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw NetworkException(
-        'Network request failed. Please try again.',
-        cause: e,
-      );
+    var attempt = 0;
+    while (true) {
+      try {
+        final response = await request().timeout(timeout ?? defaultTimeout);
+        return _handleResponse(response);
+      } on TimeoutException catch (e) {
+        if (attempt >= retries) {
+          throw TimeoutAppException(
+            'Connection timeout. Please check your internet and try again.',
+            cause: e,
+          );
+        }
+      } on SocketException catch (e) {
+        if (attempt >= retries) {
+          throw NetworkException(
+            'No internet connection. Please try again.',
+            cause: e,
+          );
+        }
+      } on ServerException catch (e) {
+        final code = e.statusCode ?? 0;
+        final retryable = code == 502 || code == 503 || code == 504;
+        if (!retryable || attempt >= retries) rethrow;
+      } on AppException {
+        rethrow;
+      } catch (e) {
+        if (attempt >= retries) {
+          throw NetworkException(
+            'Network request failed. Please try again.',
+            cause: e,
+          );
+        }
+      }
+      attempt++;
     }
   }
 
@@ -483,5 +505,8 @@ class ApiService {
 }
 
 String _withoutLegacyBrand(String message) {
-  return message.replaceAll(RegExp('Ofertix', caseSensitive: false), 'Alvenook');
+  return message.replaceAll(
+    RegExp('Ofertix', caseSensitive: false),
+    'Alvenook',
+  );
 }
