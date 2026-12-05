@@ -28,9 +28,26 @@ void main() {
     expect(denied.get('/me'), throwsA(isA<UnauthorizedException>()));
 
     final down = ApiService.withClient(
-      MockClient((_) async => http.Response('{"message":"Busy"}', 503)),
+      MockClient(
+        (_) async => http.Response(
+          '{"message":"Ofertix data service is temporarily busy"}',
+          503,
+        ),
+      ),
     );
-    expect(down.get('/home-feed'), throwsA(isA<ServerException>()));
+    expect(
+      down.get('/home-feed'),
+      throwsA(
+        isA<ServerException>()
+            .having((error) => error.statusCode, 'status', 503)
+            .having((error) => error.message, 'message', 'errors.serviceBusy')
+            .having(
+              (error) => error.message.toLowerCase().contains('ofertix'),
+              'brand',
+              isFalse,
+            ),
+      ),
+    );
   });
 
   test('maps a slow response to a timeout', () async {

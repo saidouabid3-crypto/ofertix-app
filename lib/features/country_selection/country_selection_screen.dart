@@ -118,7 +118,7 @@ class CountrySelectionScreen extends StatelessWidget {
 
                                       children: [
                                         Text(
-                                          item['name']!,
+                                          'country.name.${item['country']}'.tr(),
 
                                           style: TextStyle(
                                             color: AppThemeColors.text(context),

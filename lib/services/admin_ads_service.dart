@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../core/ads/banner_session_cache.dart';
 import '../core/config/api_endpoints.dart';
 import '../models/ofertix_ad_model.dart';
 import 'api_service.dart';
@@ -90,7 +91,7 @@ class AdminAdsService {
   }
 
   Future<void> registerImpression(String adId) async {
-    if (adId.trim().isEmpty) return;
+    if (!BannerSessionCache.instance.claimImpression(adId)) return;
     try {
       await _api.post(ApiEndpoints.adsImpression, body: {'slot': adId.trim()});
     } catch (_) {}
@@ -122,20 +123,25 @@ class AdminAdsService {
   Future<List<OfertixAdModel>> _listPublic({
     required OfertixAdPlacement placement,
     required String countryCode,
-  }) async {
-    try {
-      final response = await _api.get(
-        ApiEndpoints.adsBanners,
-        queryParameters: {
-          'placement': OfertixAdModel.placementKey(placement),
-          if (countryCode.trim().isNotEmpty) 'country': countryCode.trim(),
-          'limit': 20,
-        },
-      );
-      return OfertixAdModel.listFromResponse(response);
-    } catch (_) {
-      return const [];
-    }
+  }) {
+    final placementKey = OfertixAdModel.placementKey(placement);
+    final country = countryCode.trim().toLowerCase();
+    final cacheKey = 'public|$placementKey|$country';
+    return BannerSessionCache.instance.getOrLoad(cacheKey, () async {
+      try {
+        final response = await _api.get(
+          ApiEndpoints.adsBanners,
+          queryParameters: {
+            'placement': placementKey,
+            if (country.isNotEmpty) 'country': country,
+            'limit': 20,
+          },
+        );
+        return OfertixAdModel.listFromResponse(response);
+      } catch (_) {
+        return <OfertixAdModel>[];
+      }
+    });
   }
 
   Stream<List<OfertixAdModel>> _watch(

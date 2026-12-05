@@ -28,6 +28,8 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
 
   _HuntStatus _status = _HuntStatus.idle;
   List<Map<String, dynamic>> _items = const [];
+  Locale? _locale;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -38,19 +40,32 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = context.locale;
+    final previous = _locale;
+    _locale = next;
+    if (previous != null && previous != next) {
+      _items = const [];
+      _status = _HuntStatus.idle;
+      _load();
+    }
+  }
+
   Future<void> _load() async {
-    if (_status == _HuntStatus.loading) return;
+    final generation = ++_loadGeneration;
     if (mounted) setState(() => _status = _HuntStatus.loading);
     try {
       final country = await _settings.getCountry();
       final currency = await _settings.getCurrency();
-      final language = await _settings.getLanguage();
+      final language = context.locale.languageCode;
       final result = await _ai.dailyHunt(
         countryCode: country,
         currency: currency,
         language: language,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       if (result.dailyHunt.isEmpty) {
         setState(() => _status = _HuntStatus.empty);
       } else {
@@ -61,38 +76,41 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
       }
     } on PaymentRequiredException {
       // Treat quota issues as unavailable — don't surface payment flows here.
-      if (mounted) setState(() => _status = _HuntStatus.unavailable);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _status = _HuntStatus.unavailable);
+      }
     } on AppException catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _status = e.code == 'AI_NOT_CONFIGURED'
           ? _HuntStatus.notConfigured
           : _HuntStatus.unavailable);
     } catch (_) {
-      if (mounted) setState(() => _status = _HuntStatus.unavailable);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _status = _HuntStatus.unavailable);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Hide section entirely when idle or not configured to keep Home clean.
+    // Hide the section when there is nothing to show. An empty hunt used to
+    // leave two Retry buttons on the home screen.
     if (_status == _HuntStatus.idle ||
-        _status == _HuntStatus.notConfigured) {
+        _status == _HuntStatus.notConfigured ||
+        _status == _HuntStatus.empty) {
       return const SizedBox.shrink();
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(onRetry: _canRetry ? _load : null),
+        _SectionHeader(onRetry: null),
         const SizedBox(height: 10),
         _body(),
         const SizedBox(height: 4),
       ],
     );
   }
-
-  bool get _canRetry =>
-      _status == _HuntStatus.unavailable || _status == _HuntStatus.empty;
 
   Widget _body() {
     switch (_status) {
@@ -101,12 +119,7 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
       case _HuntStatus.loaded:
         return _HuntList(items: _items);
       case _HuntStatus.empty:
-        return _StateBox(
-          icon: Icons.search_off_rounded,
-          text: 'home.aiHunt.empty'.tr(),
-          canRetry: true,
-          onRetry: _load,
-        );
+        return const SizedBox.shrink();
       case _HuntStatus.unavailable:
         return _StateBox(
           icon: Icons.cloud_off_rounded,

@@ -2,7 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/config/environment.dart';
 import '../../core/errors/error_handler.dart';
+import '../../core/security/safe_url_launcher.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/account_api.dart';
@@ -98,6 +100,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           Text(
             'account.deleteBody'.tr(),
             style: TextStyle(color: text, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => SafeUrlLauncher.open(Environment.deleteAccountUrl),
+            child: Text(Environment.deleteAccountUrl),
           ),
           const SizedBox(height: 16),
           TextField(

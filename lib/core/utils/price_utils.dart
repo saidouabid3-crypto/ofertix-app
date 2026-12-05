@@ -28,8 +28,8 @@ class PriceUtils {
     String monthlySuffix = '',
   }) {
     if (price <= 0) return '';
-    final code = currency.trim().toUpperCase();
-    if (!_isIso(code)) return '';
+    final code = canonicalCurrency(currency);
+    if (code == null) return '';
 
     final lang = (languageCode ?? '').toLowerCase().split(RegExp('[-_]')).first;
     final comma = usesCommaDecimal(lang);
@@ -40,10 +40,33 @@ class PriceUtils {
     return ltr('$money$monthlySuffix');
   }
 
-  /// Keeps digits and signs in left-to-right order inside Arabic text.
+  /// Keeps the amount and the currency together inside Arabic text.
+  ///
+  /// An LTR isolate is stronger than a mark: the trailing `US$` stays on the
+  /// amount instead of being reordered out of the line.
   static String ltr(String value) {
     if (value.isEmpty) return value;
-    return '\u200E$value\u200E';
+    return '\u2066$value\u2069';
+  }
+
+  /// `US$`, `$`, and `USD` are the same currency. Anything else must be ISO.
+  static String? canonicalCurrency(String currency) {
+    final compact = currency.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    if (compact.isEmpty || compact == 'NULL' || compact == 'GLOBAL') {
+      return null;
+    }
+    const aliases = <String, String>{
+      r'US$': 'USD',
+      r'$': 'USD',
+      'US': 'USD',
+      '€': 'EUR',
+      'EURO': 'EUR',
+      '£': 'GBP',
+      '¥': 'JPY',
+    };
+    final code = aliases[compact] ?? compact;
+    if (RegExp(r'^[A-Z]{3}$').hasMatch(code)) return code;
+    return null;
   }
 
   static Widget ltrText(
@@ -62,8 +85,6 @@ class PriceUtils {
       ),
     );
   }
-
-  static bool _isIso(String code) => RegExp(r'^[A-Z]{3}$').hasMatch(code);
 
   static String _number(double price, int digits, bool comma) {
     final fixed = price.toStringAsFixed(digits);

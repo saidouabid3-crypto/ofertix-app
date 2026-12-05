@@ -20,6 +20,7 @@ class AiDealBrainResult {
   final String provider;
   final String model;
   final String createdAt;
+  final bool verdictProvided;
 
   const AiDealBrainResult({
     required this.success,
@@ -43,7 +44,16 @@ class AiDealBrainResult {
     required this.provider,
     required this.model,
     required this.createdAt,
+    this.verdictProvided = false,
   });
+
+  /// A real model answer, not the local `watch_price` fallback.
+  bool get hasSourcedVerdict =>
+      success &&
+      verdictProvided &&
+      (summary.trim().isNotEmpty ||
+          reasons.isNotEmpty ||
+          provider.trim().isNotEmpty);
 
   factory AiDealBrainResult.fromMap(Map<String, dynamic> map) {
     return AiDealBrainResult(
@@ -70,6 +80,8 @@ class AiDealBrainResult {
       provider: _string(map['provider']),
       model: _string(map['model']),
       createdAt: _string(map['createdAt']),
+      verdictProvided:
+          map['verdict'] != null && map['verdict'].toString().trim().isNotEmpty,
     );
   }
 

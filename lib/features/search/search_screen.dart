@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/category_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/product.dart';
 import '../../core/errors/user_facing_error.dart';
@@ -34,15 +35,18 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
 
-  static const List<(String, String)> _categoryChips = [
-    ('fashion', 'categories.fashion'),
-    ('electronics', 'categories.electronics'),
-    ('casa y jardín', 'categories.home'),
-    ('sports', 'categories.sports'),
-    ('beauty', 'categories.beauty'),
-    ('phones', 'categories.phones'),
-    ('coches', 'categories.cars'),
-    ('regalos', 'categories.gifts'),
+  static const List<String> _categoryChips = [
+    'fashion',
+    'electronics',
+    'home',
+    'sports',
+    'beauty',
+    'phones',
+    'cars',
+    'gifts',
+    'computers',
+    'jewelry',
+    'general',
   ];
 
   SearchProvider? _provider;
@@ -153,10 +157,14 @@ class _SearchScreenState extends State<SearchScreen> {
                             itemCount: _categoryChips.length,
                             separatorBuilder: (_, __) => const SizedBox(width: 8),
                             itemBuilder: (_, i) {
-                              final chip = _categoryChips[i];
+                              final key = CategoryLabels.canonicalKey(
+                                _categoryChips[i],
+                              );
+                              final label =
+                                  CategoryLabels.translationKey(key) ?? key;
                               return CategoryChip(
-                                category: chip.$2.tr(),
-                                onTap: () => _onCategoryChip(context, chip.$1),
+                                category: label.tr(),
+                                onTap: () => _onCategoryChip(context, key),
                               );
                             },
                           ),

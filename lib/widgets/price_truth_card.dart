@@ -1,7 +1,10 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/utils/price_utils.dart';
 import '../models/price_truth_result.dart';
 
 class PriceTruthCard extends StatelessWidget {
@@ -230,12 +233,19 @@ class _PriceRow extends StatelessWidget {
           label,
           style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
         ),
-        Text(
-          '${price.toStringAsFixed(2)} $currency',
-          style: TextStyle(
-            color: AppThemeColors.text(context),
-            fontWeight: FontWeight.w800,
-            fontSize: 13,
+        Directionality(
+          textDirection: ui.TextDirection.ltr,
+          child: Text(
+            PriceUtils.formatPrice(
+              price,
+              currency,
+              languageCode: context.locale.languageCode,
+            ),
+            style: TextStyle(
+              color: AppThemeColors.text(context),
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
           ),
         ),
       ],

@@ -353,6 +353,15 @@ class ApiService {
     final statusCode = response.statusCode;
     final decoded = _decodeBody(response.body);
 
+    if (statusCode == 503) {
+      throw ServerException(
+        'errors.serviceBusy',
+        statusCode: statusCode,
+        code: 'service_unavailable',
+        cause: decoded,
+      );
+    }
+
     if (statusCode >= 200 && statusCode < 300) {
       if (decoded is Map && decoded.containsKey('success')) {
         return _unwrapSuccessBody(decoded, statusCode);
@@ -445,9 +454,18 @@ class ApiService {
           hasMessage ? safeMessage : 'Resource not found.',
           cause: decoded,
         );
+      case 503:
+        throw ServerException(
+          'errors.serviceBusy',
+          statusCode: statusCode,
+          code: 'service_unavailable',
+          cause: decoded,
+        );
       case >= 500:
         throw ServerException(
-          hasMessage ? safeMessage : 'Server error. Please try again later.',
+          _withoutLegacyBrand(
+            hasMessage ? safeMessage : 'Server error. Please try again later.',
+          ),
           statusCode: statusCode,
           cause: decoded,
         );
@@ -462,4 +480,8 @@ class ApiService {
   }
 
   void dispose() => _client.close();
+}
+
+String _withoutLegacyBrand(String message) {
+  return message.replaceAll(RegExp('Ofertix', caseSensitive: false), 'Alvenook');
 }

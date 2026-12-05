@@ -47,6 +47,8 @@ class Environment {
   static const String defaultTermsUrl =
       'https://ofertix-api.onrender.com/terms';
   static const String defaultSupportEmail = 'ofertix.app.help@gmail.com';
+  static const String defaultDeleteAccountUrl =
+      'https://ofertix-api.onrender.com/delete-account';
 
   static String _orDefault(String value, String fallback) =>
       value.trim().isEmpty ? fallback : value.trim();
@@ -65,4 +67,6 @@ class Environment {
     _read('SUPPORT_EMAIL', supportEmailFromDefine),
     defaultSupportEmail,
   );
+
+  static String get deleteAccountUrl => defaultDeleteAccountUrl;
 }

@@ -14,6 +14,7 @@ class CouponModel {
   final int verifiedWorks;
   final int verifiedFailed;
   final int trustScore;
+  final bool trustScoreProvided;
   final int hotVotes;
   final int coldVotes;
   final int hotScore;
@@ -34,6 +35,7 @@ class CouponModel {
     required this.verifiedWorks,
     required this.verifiedFailed,
     required this.trustScore,
+    this.trustScoreProvided = false,
     required this.hotVotes,
     required this.coldVotes,
     required this.hotScore,
@@ -56,6 +58,7 @@ class CouponModel {
       verifiedWorks: _int(json['verified_works']),
       verifiedFailed: _int(json['verified_failed']),
       trustScore: _int(json['trust_score']),
+      trustScoreProvided: json['trust_score'] != null,
       hotVotes: _int(json['hot_votes']),
       coldVotes: _int(json['cold_votes']),
       hotScore: _int(json['hot_score'], fallback: 50),
@@ -63,6 +66,16 @@ class CouponModel {
   }
 
   bool get hasCode => code != null && code!.trim().isNotEmpty;
+
+  /// 50 with no votes is the API default, not a measured trust score.
+  bool get hasRealTrustScore {
+    if (!trustScoreProvided || trustScore <= 0 || trustScore > 100) {
+      return false;
+    }
+    final votes = verifiedWorks + verifiedFailed + hotVotes + coldVotes;
+    if (trustScore == 50 && votes == 0) return false;
+    return true;
+  }
 
   static String? _nullableText(dynamic value) {
     final text = value?.toString().trim() ?? '';

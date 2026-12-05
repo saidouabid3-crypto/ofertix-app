@@ -21,6 +21,7 @@ import 'services/push_identity_service.dart';
 import 'core/navigation/app_routes.dart';
 
 import 'core/localization/language_config.dart';
+import 'core/network/locale_resolver.dart';
 import 'core/startup/startup_guard.dart';
 import 'core/theme/app_theme.dart';
 
@@ -136,6 +137,9 @@ class OfertixApp extends StatelessWidget {
             localizationsDelegates: context.localizationDelegates,
 
             builder: (context, child) {
+              LocaleResolver.instance.update(
+                languageCode: context.locale.languageCode,
+              );
               final rtl = LanguageConfig.isRtl(context.locale.languageCode);
               final width = MediaQuery.sizeOf(context).width;
               return Directionality(

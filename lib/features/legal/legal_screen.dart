@@ -6,7 +6,7 @@ import '../../core/security/link_validator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
-/// Shows the hosted policy when a URL is configured, and the bundled draft otherwise.
+/// Opens the hosted policy and keeps a short copy on this screen.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({
     super.key,
@@ -60,9 +60,13 @@ class LegalScreen extends StatelessWidget {
               ),
             ),
           Text(
-            hosted ? 'legal.hostedNote'.tr() : 'legal.draftNote'.tr(),
+            'legal.hostedNote'.tr(),
             style: TextStyle(color: muted, height: 1.4),
           ),
+          if (hosted) ...[
+            const SizedBox(height: 8),
+            SelectableText(url.trim(), style: TextStyle(color: text, height: 1.4)),
+          ],
           const SizedBox(height: 16),
           Text(draft, style: TextStyle(color: text, height: 1.45, fontSize: 15)),
         ],
