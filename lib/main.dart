@@ -24,6 +24,7 @@ import 'core/localization/language_config.dart';
 import 'core/network/locale_resolver.dart';
 import 'core/startup/startup_guard.dart';
 import 'core/theme/app_theme.dart';
+import 'widgets/neutral_error_fallback.dart';
 
 import 'providers/theme_provider.dart';
 import 'providers/locale_provider.dart';
@@ -36,6 +37,9 @@ import 'providers/rewards_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kReleaseMode) {
+    ErrorWidget.builder = (_) => const NeutralErrorFallback();
+  }
 
   // Local only. A failure here must not keep the window on the native splash.
   await runStartupStep(dotenv.load(fileName: '.env.example', isOptional: true));
@@ -52,7 +56,9 @@ Future<void> main() async {
 
   if (firebaseReady && !kIsWeb) {
     await runStartupStep(
-      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode),
+      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        kReleaseMode,
+      ),
     );
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
     ui.PlatformDispatcher.instance.onError = (error, stack) {
@@ -143,7 +149,9 @@ class OfertixApp extends StatelessWidget {
               final rtl = LanguageConfig.isRtl(context.locale.languageCode);
               final width = MediaQuery.sizeOf(context).width;
               return Directionality(
-                textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                textDirection: rtl
+                    ? ui.TextDirection.rtl
+                    : ui.TextDirection.ltr,
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(

@@ -50,6 +50,28 @@ void main() {
     );
   });
 
+  test('retries a catalog timeout once', () async {
+    var calls = 0;
+    final api = ApiService.withClient(
+      MockClient((_) async {
+        calls += 1;
+        if (calls == 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+        }
+        return http.Response('{"success":true,"data":{"ok":true}}', 200);
+      }),
+    );
+
+    final body = await api.get(
+      '/products',
+      timeout: const Duration(milliseconds: 10),
+      retries: 1,
+    );
+    expect(body, {'ok': true});
+    expect(calls, 2);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  });
+
   test('maps a slow response to a timeout', () async {
     final api = ApiService.withClient(
       MockClient((_) async {

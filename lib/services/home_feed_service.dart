@@ -53,9 +53,11 @@ class HomeFeedService {
   }
 
   void _persistSeen() {
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setStringList(_seenKey, List<String>.from(_seenIds));
-    }).catchError((_) {});
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          prefs.setStringList(_seenKey, List<String>.from(_seenIds));
+        })
+        .catchError((_) {});
   }
 
   Future<String> _country([String countryCode = 'auto']) async {
@@ -98,6 +100,8 @@ class HomeFeedService {
           variant: variant,
           seenIds: seenParam,
         ),
+        timeout: ApiService.catalogTimeout,
+        retries: 1,
       );
       if (response is Map) {
         final payload = Map<String, dynamic>.from(response);

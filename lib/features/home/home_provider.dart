@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -10,7 +12,37 @@ import '../../services/local_engine_service.dart';
 import '../../services/settings_service.dart';
 import 'home_repository.dart';
 
+/// Test seam for the home catalog. Production leaves this null.
+class HomeCatalog {
+  const HomeCatalog({required this.loadFeed, this.loadProducts});
+
+  final Future<HomeFeed> Function(String countryCode) loadFeed;
+  final Future<List<Product>> Function(String countryCode)? loadProducts;
+}
+
+/// Localization key for a catalog failure. Never a raw exception string.
+String catalogFailureKey(Object error) {
+  final text = '${error.runtimeType} ${ErrorHandler.message(error)}'
+      .toLowerCase();
+  if (text.contains('timeout') ||
+      text.contains('future not completed') ||
+      text.contains('socket') ||
+      text.contains('network') ||
+      text.contains('internet')) {
+    return 'errors.catalogBusy';
+  }
+  if (text.contains('503') ||
+      text.contains('service_unavailable') ||
+      text.contains('servicebusy')) {
+    return 'errors.serviceBusy';
+  }
+  return 'home.feedError';
+}
+
 class HomeProvider extends ChangeNotifier {
+  HomeProvider({this.catalog});
+
+  final HomeCatalog? catalog;
   final HomeRepository _repository = HomeRepository();
   final HomeFeedService _homeFeedService = HomeFeedService.instance;
   final LocalEngineService _localEngineService = LocalEngineService.instance;
@@ -38,10 +70,15 @@ class HomeProvider extends ChangeNotifier {
   }
 
   Future<void> initialize({String? countryCode, bool isRefresh = false}) async {
-    if (isRefresh) _homeFeedService.rotateVariant();
+    if (isRefresh && catalog == null) _homeFeedService.rotateVariant();
     isLoading = true;
     errorMessage = null;
     notifyListeners();
+
+    if (catalog != null) {
+      await _loadScriptedCatalog(countryCode ?? 'es');
+      return;
+    }
 
     try {
       await _loadUserLocation().timeout(const Duration(seconds: 4));
@@ -52,24 +89,9 @@ class HomeProvider extends ChangeNotifier {
     final country = countryCode ?? await SettingsService.instance.getCountry();
 
     try {
-      homeFeed = await _homeFeedService
-          .getHomeFeed(countryCode: country)
-          .timeout(const Duration(seconds: 12));
-      products = _dedupe([
-        ...homeFeed.heroDeals,
-        ...homeFeed.hotDeals,
-        ...homeFeed.globalOnline,
-        ...homeFeed.topRated,
-        ...homeFeed.bestSellers,
-        ...homeFeed.under10,
-        ...homeFeed.under25,
-        ...homeFeed.recentlyAdded,
-        ...homeFeed.surpriseDeals,
-        ...homeFeed.recommended,
-        ...homeFeed.products,
-      ]);
-      _buildDisplaySections();
-      nearbyProducts = _filterNearbyProducts(products);
+      // The HTTP client already waits catalogTimeout and retries once.
+      // A shorter outer timeout made every slow Render wake look like a failure.
+      _applyFeed(await _homeFeedService.getHomeFeed(countryCode: country));
       localStores = await _loadLocalStores(country);
       if (_homeFeedService.lastServedFromCache) {
         errorMessage = 'home.offlineCache';
@@ -79,12 +101,11 @@ class HomeProvider extends ChangeNotifier {
         _homeFeedService.markSeen(p.id);
       }
     } catch (e) {
-      errorMessage = ErrorHandler.message(e);
+      errorMessage = catalogFailureKey(e);
       try {
         final fallback = await _repository
             .getProducts(countryCode: country)
-            .first
-            .timeout(const Duration(seconds: 20));
+            .first;
         if (fallback.isNotEmpty) {
           products = fallback;
           _buildFallbackDisplaySections(fallback);
@@ -99,6 +120,48 @@ class HomeProvider extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _loadScriptedCatalog(String country) async {
+    final scripted = catalog!;
+    try {
+      _applyFeed(await scripted.loadFeed(country));
+    } catch (error) {
+      errorMessage = catalogFailureKey(error);
+      final loadProducts = scripted.loadProducts;
+      if (loadProducts != null) {
+        try {
+          final fallback = await loadProducts(country);
+          if (fallback.isNotEmpty) {
+            products = fallback;
+            _buildFallbackDisplaySections(fallback);
+            errorMessage = null;
+          }
+        } catch (_) {}
+      }
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyFeed(HomeFeed feed) {
+    homeFeed = feed;
+    products = _dedupe([
+      ...homeFeed.heroDeals,
+      ...homeFeed.hotDeals,
+      ...homeFeed.globalOnline,
+      ...homeFeed.topRated,
+      ...homeFeed.bestSellers,
+      ...homeFeed.under10,
+      ...homeFeed.under25,
+      ...homeFeed.recentlyAdded,
+      ...homeFeed.surpriseDeals,
+      ...homeFeed.recommended,
+      ...homeFeed.products,
+    ]);
+    _buildDisplaySections();
+    nearbyProducts = _filterNearbyProducts(products);
   }
 
   Future<List<LocalStoreModel>> _loadLocalStores(String countryCode) async {
