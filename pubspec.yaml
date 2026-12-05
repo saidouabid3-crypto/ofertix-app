@@ -165,5 +165,9 @@ flutter_launcher_icons:
 
   image_path: "assets/images/logo.png"
 
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/logo.png"
+  adaptive_icon_background: "#00675C"
+  adaptive_icon_foreground: "assets/images/logo_foreground.png"
+  # The foreground mark is sized for this inset. Together they keep the
+  # feet inside the 66dp adaptive safe circle, so circle and squircle
+  # masks do not clip them.
+  adaptive_icon_foreground_inset: 16
