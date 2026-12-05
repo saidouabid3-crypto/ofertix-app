@@ -28,15 +28,6 @@
 }
 
 @font-face {
-  font-family: Montserrat;
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("fonts/montserrat-latin-700.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-weight: 800;
@@ -79,20 +70,15 @@
   --ink: #12122A;
   --muted: #5C6570;
   --line: #E6E8EC;
-  --brand: #6B2FD0;
-  --brand-pressed: #5524A8;
-  --brand-soft: #F3EBFF;
-  --blue: #1565C0;
-  --orange: #FF6A3D;
-  --orange-soft: #FF9F2E;
-  --orange-ink: #9A3412;
-  --good: #0E9F6E;
+  --brand: #00675C;
+  --brand-pressed: #004E46;
+  --brand-soft: #E6F4F2;
   --shadow: 0 8px 24px rgba(18, 18, 42, 0.05);
   --radius-btn: 12px;
   --radius-card: 16px;
   --max: 1120px;
   --font: "Plus Jakarta Sans", "Noto Sans Arabic", sans-serif;
-  --word: Montserrat, "Plus Jakarta Sans", "Noto Sans Arabic", sans-serif;
+  --word: "Plus Jakarta Sans", "Noto Sans Arabic", sans-serif;
   color-scheme: light;
 }
 
@@ -109,8 +95,8 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(900px 420px at 100% -8%, rgba(107, 47, 208, 0.09), transparent 58%),
-    radial-gradient(720px 360px at -8% 0%, rgba(21, 101, 192, 0.07), transparent 55%);
+    radial-gradient(900px 420px at 100% -8%, rgba(0, 103, 92, 0.10), transparent 58%),
+    radial-gradient(720px 360px at -8% 0%, rgba(0, 103, 92, 0.06), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font);
@@ -138,7 +124,7 @@ a { color: inherit; }
 }
 
 ::selection {
-  background: #F3EBFF;
+  background: var(--brand-soft);
   color: var(--ink);
 }
 
@@ -188,7 +174,7 @@ a { color: inherit; }
   content: "";
   display: block;
   height: 3px;
-  background: linear-gradient(90deg, var(--brand), var(--blue));
+  background: var(--brand);
 }
 
 .header-inner {
@@ -216,28 +202,13 @@ a { color: inherit; }
   height: 36px;
 }
 
-.wordmark {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1;
-}
-
 .word {
   font-family: var(--word);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: -0.03em;
   color: var(--ink);
-}
-
-.offers {
-  margin-top: 3px;
-  font-family: var(--word);
-  font-weight: 700;
-  font-size: 0.62rem;
-  letter-spacing: 0.22em;
-  color: var(--orange-ink);
+  line-height: 1;
 }
 
 .primary-nav ul,
@@ -291,7 +262,7 @@ a { color: inherit; }
 }
 
 .langs a[aria-current="true"] {
-  background: linear-gradient(90deg, var(--brand), var(--blue));
+  background: var(--brand);
   color: #fff;
 }
 
@@ -337,10 +308,23 @@ a { color: inherit; }
 }
 
 .hero-lockup {
-  display: block;
-  width: min(240px, 72%);
-  height: auto;
-  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.hero-lockup img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.hero-lockup span {
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
 .eyebrow {
@@ -394,9 +378,9 @@ h1 {
 
 .soon {
   margin: 0;
-  background: linear-gradient(135deg, var(--orange-soft), var(--orange));
-  color: var(--ink);
-  box-shadow: 0 10px 22px rgba(255, 106, 61, 0.22);
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(0, 103, 92, 0.22);
   cursor: default;
 }
 
@@ -448,7 +432,7 @@ h1 {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: var(--good);
+  background: var(--brand);
   flex: none;
 }
 
@@ -495,8 +479,7 @@ h1 {
 
 .appbar img { width: 28px; height: 28px; }
 
-.appbar .word { font-size: 0.82rem; }
-.appbar .offers { font-size: 0.48rem; letter-spacing: 0.16em; margin-top: 2px; }
+.appbar .word { font-size: 0.82rem; color: var(--ink); }
 
 .app-actions {
   margin-inline-start: auto;
@@ -518,7 +501,7 @@ h1 {
 .brand-line {
   height: 3px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--brand), var(--blue));
+  background: var(--brand);
 }
 
 .search {
@@ -576,10 +559,10 @@ h1 {
   font-style: normal;
 }
 
-.cat-fashion { background: #E11D48; }
-.cat-electronics { background: #2563EB; }
-.cat-home { background: #F97316; }
-.cat-beauty { background: #DB2777; }
+.cat-fashion,
+.cat-electronics,
+.cat-home,
+.cat-beauty { background: var(--brand); }
 
 .section-label {
   display: flex;
@@ -679,7 +662,7 @@ h1 {
   width: 0.7rem;
   height: 3px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--brand), var(--blue));
+  background: var(--brand);
 }
 
 .tab svg { width: 14px; height: 14px; display: block; flex: none; }
@@ -740,7 +723,7 @@ h1 {
   display: grid;
   place-items: center;
   margin-bottom: 0.75rem;
-  background: linear-gradient(135deg, var(--brand), var(--blue));
+  background: var(--brand);
   color: #fff;
   font-weight: 800;
 }
@@ -765,7 +748,7 @@ h1 {
 
 .country.featured {
   background: linear-gradient(180deg, #fff 0%, var(--brand-soft) 100%);
-  border-color: #d7c4f4;
+  border-color: #B7DDD7;
 }
 
 .tag {
@@ -775,8 +758,8 @@ h1 {
   font-weight: 800;
   border-radius: 999px;
   padding: 0.28rem 0.6rem;
-  background: linear-gradient(135deg, var(--orange-soft), var(--orange));
-  color: var(--ink);
+  background: var(--brand);
+  color: #fff;
 }
 
 .tag.waiting {
@@ -801,7 +784,7 @@ h1 {
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, var(--brand), var(--blue));
+  background: var(--brand);
 }
 
 .cta-band h2 { margin-bottom: 0.45rem; }
@@ -866,7 +849,7 @@ details p {
   font-weight: 800;
   letter-spacing: -0.03em;
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--brand);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.16em;
   width: fit-content;
@@ -878,7 +861,7 @@ details p {
 .disclosure {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--orange);
+  border-inline-start: 4px solid var(--brand);
   border-radius: var(--radius-card);
   padding: 1rem 1.1rem;
   margin-bottom: 1.5rem;
@@ -995,7 +978,7 @@ details p {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--orange-ink);
+    color: var(--brand-pressed);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -1005,7 +988,7 @@ details p {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--brand);
   }
   .float-title {
     margin-top: 0.3rem;
@@ -1043,7 +1026,6 @@ details p {
 @media (max-width: 979px) {
   .logo img { width: 32px; height: 32px; }
   .word { font-size: 0.95rem; }
-  .offers { font-size: 0.55rem; letter-spacing: 0.16em; }
   .langs a {
     min-width: 1.9rem;
     min-height: 1.85rem;
@@ -1072,8 +1054,6 @@ details p {
 [dir="rtl"] h3,
 [dir="rtl"] .word { letter-spacing: 0; }
 
-[dir="rtl"] .offers { letter-spacing: 0.12em; }
-
 [dir="rtl"] .soon::before { transform: scaleX(-1); }
 
 [dir="rtl"] .site-header::after,
@@ -1081,7 +1061,7 @@ details p {
 [dir="rtl"] .brand-line,
 [dir="rtl"] .tab.on::before,
 [dir="rtl"] .cta-band::before {
-  background: linear-gradient(270deg, var(--brand), var(--blue));
+  background: var(--brand);
 }
 
 [dir="rtl"] .float-kicker { letter-spacing: 0; text-transform: none; }
