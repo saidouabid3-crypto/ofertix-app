@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://saidouabid3-crypto.github.io/ofertix-app/sitemap.xml
+Sitemap: https://alvenook.com/sitemap.xml
