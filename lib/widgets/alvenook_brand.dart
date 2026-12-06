@@ -45,8 +45,12 @@ class AlvenookLockup extends StatelessWidget {
         SizedBox(height: horizontal ? 3 : 6),
         ShaderMask(
           blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) =>
-              AppColors.orangeGradient.createShader(bounds),
+          shaderCallback: (bounds) {
+            final rect = bounds.width <= 0 || bounds.height <= 0
+                ? const Rect.fromLTWH(0, 0, 1, 1)
+                : bounds;
+            return AppColors.orangeGradient.createShader(rect);
+          },
           child: Text(
             'OFFERS',
             style: TextStyle(
@@ -80,6 +84,8 @@ class AlvenookLockup extends StatelessWidget {
       width: markSize,
       height: markSize,
       filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) =>
+          SizedBox(width: markSize, height: markSize),
     );
 
     if (horizontal) {

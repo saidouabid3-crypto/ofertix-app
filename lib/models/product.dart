@@ -164,7 +164,7 @@ class Product {
 
   static double toDouble(dynamic value) {
     if (value == null) return 0.0;
-    if (value is num) return value.toDouble();
+    if (value is num) return _finite(value.toDouble());
     if (value is String) {
       var raw = value
           .replaceAll('€', '')
@@ -178,10 +178,12 @@ class Product {
       } else {
         raw = raw.replaceAll(',', '.');
       }
-      return double.tryParse(raw) ?? 0.0;
+      return _finite(double.tryParse(raw) ?? 0.0);
     }
     return 0.0;
   }
+
+  static double _finite(double value) => value.isFinite ? value : 0.0;
 
   static int toInt(dynamic value) {
     if (value == null) return 0;
@@ -225,10 +227,26 @@ class Product {
   }
 
   static String _text(dynamic value, {String fallback = '', int max = 500}) {
-    final raw = value?.toString().trim() ?? '';
+    final raw = _decodeEntities(value?.toString().trim() ?? '');
     final resolved = raw.isEmpty ? fallback : raw;
     if (resolved.length <= max) return resolved;
     return resolved.substring(0, max).trimRight();
+  }
+
+  /// Impact.com titles arrive with HTML entities such as `&#039;`.
+  static String _decodeEntities(String value) {
+    if (!value.contains('&')) return value;
+    final decoded = value.replaceAllMapped(RegExp(r'&#(\d{1,7});'), (match) {
+      final code = int.tryParse(match.group(1)!);
+      if (code == null || code <= 0 || code > 0x10FFFF) return match.group(0)!;
+      return String.fromCharCode(code);
+    });
+    return decoded
+        .replaceAll('&amp;', '&')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>');
   }
 
   static String _currency(dynamic value) {
@@ -296,6 +314,15 @@ class Product {
     }
   }
 
+  /// One bad catalog row must not take down the list that contains it.
+  static Product? tryFromMap(Map<String, dynamic> map, String documentId) {
+    try {
+      return Product.fromMap(map, documentId);
+    } catch (_) {
+      return null;
+    }
+  }
+
   factory Product.fromMap(Map<String, dynamic> map, String documentId) {
     final rawName = _text(
       map['name'] ?? map['title'],
@@ -356,8 +383,11 @@ class Product {
     );
     int finalDiscount = toInt(map['discount']);
     if (finalDiscount == 0 && oldPrice > 0 && oldPrice > newPrice) {
-      finalDiscount = (((oldPrice - newPrice) / oldPrice) * 100).round();
+      final ratio = ((oldPrice - newPrice) / oldPrice) * 100;
+      finalDiscount = ratio.isFinite ? ratio.round() : 0;
     }
+    if (finalDiscount < 0) finalDiscount = 0;
+    if (finalDiscount > 99) finalDiscount = 99;
     final lat = toDouble(map['lat']);
     final lng = toDouble(map['lng']);
     var online = lat == 0 && lng == 0;
@@ -374,7 +404,11 @@ class Product {
       oldPrice: oldPrice,
       newPrice: newPrice,
       discount: finalDiscount,
-      store: map['store']?.toString() ?? map['source']?.toString() ?? 'Store',
+      store: _text(
+        map['store'] ?? map['source'],
+        fallback: 'Store',
+        max: 80,
+      ),
       category: _text(map['category'], fallback: 'General', max: 80),
       categoryGroup: _text(
         map['categoryGroup'] ?? map['category'],

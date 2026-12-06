@@ -24,6 +24,7 @@ import 'core/localization/language_config.dart';
 import 'core/network/locale_resolver.dart';
 import 'core/startup/startup_guard.dart';
 import 'core/theme/app_theme.dart';
+import 'widgets/release_error_fallback.dart';
 
 import 'providers/theme_provider.dart';
 import 'providers/locale_provider.dart';
@@ -49,6 +50,12 @@ Future<void> main() async {
         return true;
       }()) ??
       false;
+
+  if (kReleaseMode) {
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      return const ReleaseErrorFallback();
+    };
+  }
 
   if (firebaseReady && !kIsWeb) {
     await runStartupStep(

@@ -27,7 +27,7 @@ class PriceUtils {
     bool monthly = false,
     String monthlySuffix = '',
   }) {
-    if (price <= 0) return '';
+    if (!price.isFinite || price <= 0) return '';
     final code = canonicalCurrency(currency);
     if (code == null) return '';
 

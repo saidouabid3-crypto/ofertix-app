@@ -130,14 +130,23 @@ class HomeFeed {
           .map((e) => Map<String, dynamic>.from(e))
           .where(_isVisibleHomeProduct)
           .where((e) => dedupe?.add(e) ?? true)
-          .map((e) => Product.fromMap(e, e['id']?.toString() ?? ''))
+          .map((e) => Product.tryFromMap(e, e['id']?.toString() ?? ''))
+          .whereType<Product>()
           .toList();
     }
 
     List<HomeFacet> parseFacets(dynamic raw) {
       if (raw is! List) return const [];
       return raw
-          .map((e) => HomeFacet.fromMap(Map<String, dynamic>.from(e)))
+          .whereType<Map>()
+          .map((e) {
+            try {
+              return HomeFacet.fromMap(Map<String, dynamic>.from(e));
+            } catch (_) {
+              return null;
+            }
+          })
+          .whereType<HomeFacet>()
           .where((e) => e.name.isNotEmpty)
           .toList();
     }
@@ -335,23 +344,22 @@ class ProductDetailAi {
         : <String, dynamic>{};
     List<Product> parseProducts(dynamic raw) {
       if (raw is! List) return const [];
-      return raw
-          .map(
-            (e) => Product.fromMap(
-              Map<String, dynamic>.from(e),
-              e['id']?.toString() ?? '',
-            ),
-          )
-          .toList();
+      return raw.whereType<Map>().map((e) {
+        final data = Map<String, dynamic>.from(e);
+        return Product.tryFromMap(data, data['id']?.toString() ?? '');
+      }).whereType<Product>().toList();
     }
 
+    final rawProduct = map['product'];
+    final parsedProduct = rawProduct is Map
+        ? Product.tryFromMap(
+            Map<String, dynamic>.from(rawProduct),
+            rawProduct['id']?.toString() ?? fallback.id,
+          )
+        : null;
+
     return ProductDetailAi(
-      product: map['product'] is Map
-          ? Product.fromMap(
-              Map<String, dynamic>.from(map['product']),
-              map['product']['id']?.toString() ?? fallback.id,
-            )
-          : fallback,
+      product: parsedProduct ?? fallback,
       verdict: map['aiVerdict'] is Map
           ? Map<String, dynamic>.from(map['aiVerdict'])
           : const {},
