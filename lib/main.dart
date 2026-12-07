@@ -51,9 +51,11 @@ Future<void> main() async {
       }()) ??
       false;
 
-  if (kReleaseMode) {
+  if (!kDebugMode) {
     ErrorWidget.builder = (FlutterErrorDetails details) {
-      return const ReleaseErrorFallback();
+      final message = details.exceptionAsString();
+      debugPrint('Alvenook FlutterError: $message');
+      return ReleaseErrorFallback(message: message);
     };
   }
 
@@ -61,7 +63,11 @@ Future<void> main() async {
     await runStartupStep(
       FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode),
     );
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    final crashlytics = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      debugPrint('Alvenook FlutterError: ${details.exceptionAsString()}');
+      crashlytics(details);
+    };
     ui.PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: false);
       return false;

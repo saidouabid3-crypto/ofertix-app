@@ -50,8 +50,19 @@ class _ProductGridCardState extends State<ProductGridCard> {
   void initState() {
     super.initState();
     isFavorite = widget.isFavorite;
-    loadFavorite();
-    _syncWatchState();
+    try {
+      loadFavorite();
+      _syncWatchState();
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'product card',
+          context: ErrorDescription('while preparing a product card'),
+        ),
+      );
+    }
   }
 
   @override

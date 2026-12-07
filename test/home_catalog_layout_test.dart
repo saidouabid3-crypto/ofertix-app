@@ -4,10 +4,12 @@ import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ofertix/core/theme/app_theme.dart';
+import 'package:ofertix/features/home/home_screen.dart';
 import 'package:ofertix/models/home_feed.dart';
 import 'package:ofertix/models/product.dart';
 import 'package:ofertix/providers/watchlist_provider.dart';
 import 'package:ofertix/widgets/daily_ai_hunt_section.dart';
+import 'package:ofertix/widgets/home_section.dart';
 import 'package:ofertix/widgets/product_grid_card.dart';
 import 'package:ofertix/widgets/release_error_fallback.dart';
 import 'package:provider/provider.dart';
@@ -264,11 +266,51 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('spanish Home shows the header and a live-shaped product', (
+    tester,
+  ) async {
+    final feed = HomeFeed.fromMap(_liveFeed());
+    await tester.binding.setSurfaceSize(const Size(411, 914));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: const [Locale('es')],
+        path: 'assets/lang',
+        assetLoader: const _Loader(),
+        fallbackLocale: const Locale('es'),
+        startLocale: const Locale('es'),
+        child: Builder(
+          builder: (context) {
+            return ChangeNotifierProvider(
+              create: (_) => WatchlistProvider(),
+              child: MaterialApp(
+                locale: context.locale,
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: context.localizationDelegates,
+                theme: AppTheme.lightTheme,
+                home: HomeScreen(initialFeed: feed),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Alvenook'), findsOneWidget);
+    expect(find.textContaining('OPPO Reno13'), findsWidgets);
+    expect(find.text('No se pudo mostrar esta sección'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a section error stays one row and leaves the rest visible', (
     tester,
   ) async {
     final previous = ErrorWidget.builder;
-    ErrorWidget.builder = (_) => const ReleaseErrorFallback();
+    ErrorWidget.builder = (details) =>
+        ReleaseErrorFallback(message: details.exception.toString());
     addTearDown(() => ErrorWidget.builder = previous);
 
     await tester.pumpWidget(
@@ -290,9 +332,48 @@ void main() {
     expect(find.text('Inicio sigue aquí'), findsOneWidget);
     expect(find.text('El resto del inicio sigue aquí'), findsOneWidget);
     expect(find.byType(ReleaseErrorFallback), findsOneWidget);
+    expect(find.text('No se pudo mostrar esta sección'), findsOneWidget);
     final box = tester.getSize(find.byType(ReleaseErrorFallback));
-    expect(box.height, 72);
+    expect(box.height, lessThan(160));
+
+    await tester.longPress(find.byIcon(Icons.error_outline));
+    await tester.pump();
+    expect(find.textContaining('section failed'), findsOneWidget);
   });
+
+  testWidgets('one broken Home section leaves the header and the next section', (
+    tester,
+  ) async {
+    final previous = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    addTearDown(() => FlutterError.onError = previous);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              Text('Alvenook'),
+              HomeSection(builder: _boomSection),
+              Text('Ofertas'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Alvenook'), findsOneWidget);
+    expect(find.text('Ofertas'), findsOneWidget);
+    expect(find.text('No se pudo mostrar esta sección'), findsOneWidget);
+    await tester.longPress(find.byIcon(Icons.error_outline));
+    await tester.pump();
+    expect(find.textContaining('section failed'), findsOneWidget);
+  });
+}
+
+Widget _boomSection(BuildContext context) {
+  throw StateError('section failed');
 }
 
 class _Boom extends StatelessWidget {

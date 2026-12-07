@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../core/errors/app_exception.dart';
 import 'api_service.dart';
 import 'fcm_token_service.dart';
-import 'firebase_service.dart';
 import 'push_identity_service.dart';
 
 class AuthService {
@@ -13,23 +13,33 @@ class AuthService {
 
   factory AuthService() => instance;
 
-  final FirebaseAuth _auth = FirebaseService.instance.auth;
+  /// Null when [Firebase.initializeApp] was skipped or timed out.
+  FirebaseAuth? get _auth {
+    if (Firebase.apps.isEmpty) return null;
+    return FirebaseAuth.instance;
+  }
 
-  User? get currentUser => _auth.currentUser;
+  User? get currentUser => _auth?.currentUser;
 
   String? get currentUserId => currentUser?.uid;
 
   bool get isLoggedIn => currentUser != null;
 
   Stream<User?> authStateChanges() {
-    return _auth.authStateChanges();
+    final auth = _auth;
+    if (auth == null) return const Stream<User?>.empty();
+    return auth.authStateChanges();
   }
 
   Future<UserCredential> login({
     required String email,
     required String password,
   }) async {
-    final credential = await _auth.signInWithEmailAndPassword(
+    final auth = _auth;
+    if (auth == null) {
+      throw const UnauthorizedException('Please log in to continue.');
+    }
+    final credential = await auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -50,7 +60,11 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
+    final auth = _auth;
+    if (auth == null) {
+      throw const UnauthorizedException('Please log in to continue.');
+    }
+    final credential = await auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -70,11 +84,15 @@ class AuthService {
   Future<void> logout() async {
     ApiService.instance.clearToken();
     await PushIdentityService.instance.login(null);
-    await _auth.signOut();
+    await _auth?.signOut();
   }
 
   Future<void> resetPassword({required String email}) async {
-    await _auth.sendPasswordResetEmail(email: email.trim());
+    final auth = _auth;
+    if (auth == null) {
+      throw const UnauthorizedException('Please log in to continue.');
+    }
+    await auth.sendPasswordResetEmail(email: email.trim());
   }
 
   Future<String?> getIdToken() async {
