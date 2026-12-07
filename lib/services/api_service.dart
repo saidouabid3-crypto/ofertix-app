@@ -160,8 +160,8 @@ class ApiService {
     final products = rawItems is List
         ? rawItems.whereType<Map>().map((item) {
             final data = Map<String, dynamic>.from(item);
-            return Product.fromMap(data, data['id']?.toString() ?? '');
-          }).toList()
+            return Product.tryFromMap(data, data['id']?.toString() ?? '');
+          }).whereType<Product>().toList()
         : <Product>[];
 
     final total = response is Map

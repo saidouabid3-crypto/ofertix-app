@@ -10,6 +10,7 @@ import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/image_utils.dart';
 import '../../core/utils/price_utils.dart';
+import '../../models/home_feed.dart';
 import '../../models/product.dart';
 import '../../models/ofertix_ad_model.dart';
 import '../../services/home_feed_service.dart';
@@ -19,6 +20,7 @@ import '../../widgets/load_error_view.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/product_grid_card.dart';
 import '../../widgets/alvenook_brand.dart';
+import '../../widgets/home_section.dart';
 import '../../widgets/ofertix_ad_slot.dart';
 import '../product_details/product_details_screen.dart';
 import '../search/search_screen.dart';
@@ -31,7 +33,10 @@ class HomeSurfaceVisibility {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.initialFeed});
+
+  /// Skips the network load. Widget tests use this with a captured feed.
+  final HomeFeed? initialFeed;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -79,7 +84,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<HomeProvider>(
-      create: (_) => HomeProvider()..initialize(),
+      create: (_) {
+        final provider = HomeProvider();
+        final seed = widget.initialFeed;
+        if (seed != null) {
+          provider.showFeed(seed);
+        } else {
+          provider.initialize();
+        }
+        return provider;
+      },
       child: Consumer<HomeProvider>(
         builder: (context, provider, child) {
           final products = provider.products;
@@ -106,153 +120,85 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
-                          _Header(
-                            onAlerts: () =>
-                                Navigator.pushNamed(context, '/notifications'),
-                            onProfile: () =>
-                                Navigator.pushNamed(context, '/profile'),
-                          ),
-                          SizedBox(height: 14),
-
-                          _CleanSearchBar(
-                            controller: searchController,
-                            onTap: openSearch,
-                            onSubmitted: (_) => openSearch(),
-                            onPhotoSearch: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.visualSearch,
-                            ),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              onPressed: () => Navigator.pushNamed(
+                          HomeSection(
+                            builder: (context) => _Header(
+                              onAlerts: () => Navigator.pushNamed(
                                 context,
-                                AppRoutes.coupons,
+                                '/notifications',
                               ),
-                              icon: const Icon(Icons.local_offer_outlined, size: 18),
-                              label: Text('coupons.title'.tr()),
+                              onProfile: () =>
+                                  Navigator.pushNamed(context, '/profile'),
                             ),
                           ),
-
-                          if (!provider.isLoading &&
-                              provider.errorMessage != null) ...[
-                            const SizedBox(height: 14),
-                            LoadErrorView(
-                              message: _homeMessage(
-                                products.isEmpty
-                                    ? provider.errorMessage!
-                                    : 'home.feedStale',
+                          const SizedBox(height: 14),
+                          HomeSection(
+                            builder: (context) => _CleanSearchBar(
+                              controller: searchController,
+                              onTap: openSearch,
+                              onSubmitted: (_) => openSearch(),
+                              onPhotoSearch: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.visualSearch,
                               ),
-                              retryLabel: 'home.retry'.tr(),
-                              onRetry: () =>
-                                  provider.initialize(isRefresh: true),
                             ),
-                          ],
-
-                          if (HomeSurfaceVisibility.showTopCategoryRail) ...[
-                            const SizedBox(height: 12),
-                            _CategoryCirclesRow(
-                              onCategoryTap: (category) =>
-                                  openCategory(category, products),
-                            ),
-                          ],
-
-                          if (provider.isLoading && products.isEmpty) ...[
-                            const SizedBox(height: 20),
-                            _LoadingGrid(),
-                          ] else if (products.isEmpty) ...[
-                            const SizedBox(height: 36),
-                            _CatalogEmpty(onSearch: openSearch),
-                          ] else ...[
-                            if (hotProducts.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              _OfferHighlight(
-                                product: hotProducts.first,
-                                onTap: () => openProduct(hotProducts.first),
-                              ),
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.local_fire_department_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.hotDeals'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/deals'),
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: hotProducts.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            const SizedBox(height: 16),
-                            const OfertixAdSlot(
-                              placement: OfertixAdPlacement.homeTop,
-                            ),
-                            if (StoreFlags.showExperimental) ...[
-                              const SizedBox(height: 16),
-                              _CashbackBanner(
-                                onTap: () => Navigator.pushNamed(
+                          ),
+                          HomeSection(
+                            builder: (context) => Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                onPressed: () => Navigator.pushNamed(
                                   context,
-                                  '/cashback',
+                                  AppRoutes.coupons,
+                                ),
+                                icon: const Icon(
+                                  Icons.local_offer_outlined,
+                                  size: 18,
+                                ),
+                                label: Text('coupons.title'.tr()),
+                              ),
+                            ),
+                          ),
+                          HomeSection(
+                            builder: (context) {
+                              if (provider.isLoading ||
+                                  provider.errorMessage == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: LoadErrorView(
+                                  message: _homeMessage(
+                                    products.isEmpty
+                                        ? provider.errorMessage!
+                                        : 'home.feedStale',
+                                  ),
+                                  retryLabel: 'home.retry'.tr(),
+                                  onRetry: () =>
+                                      provider.initialize(isRefresh: true),
+                                ),
+                              );
+                            },
+                          ),
+                          if (HomeSurfaceVisibility.showTopCategoryRail)
+                            HomeSection(
+                              builder: (context) => Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: _CategoryCirclesRow(
+                                  onCategoryTap: (category) =>
+                                      openCategory(category, products),
                                 ),
                               ),
-                            ],
-                            const SizedBox(height: 16),
-                            const DailyAiHuntSection(),
-                            if (provider.forYouToday.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.auto_awesome_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.discovery.forYouToday'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/deals'),
-                              ),
-                              const SizedBox(height: 8),
-                              _ProductGrid(
-                                products: provider.forYouToday.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            if (onlineProducts.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.public_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.globalOnline'.tr(),
-                                action: 'common.viewAll'.tr(),
-                                onTap: openSearch,
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: onlineProducts.take(4).toList(),
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                            if (trendingProducts.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              _SectionHeader(
-                                icon: Icons.trending_up_rounded,
-                                iconColor: AppColors.brand,
-                                title: 'home.trending'.tr(),
-                                action: 'common.explore'.tr(),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/trending'),
-                              ),
-                              const SizedBox(height: 10),
-                              _ProductGrid(
-                                products: trendingProducts,
-                                userPosition: provider.userPosition,
-                                onProductTap: openProduct,
-                              ),
-                            ],
-                          ],
+                            ),
+                          HomeSection(
+                            builder: (context) => _HomeCatalog(
+                              provider: provider,
+                              hotProducts: hotProducts,
+                              onlineProducts: onlineProducts,
+                              trendingProducts: trendingProducts,
+                              onProduct: openProduct,
+                              onSearch: openSearch,
+                            ),
+                          ),
                         ]),
                       ),
                     ),
@@ -265,6 +211,165 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+class _HomeCatalog extends StatelessWidget {
+  const _HomeCatalog({
+    required this.provider,
+    required this.hotProducts,
+    required this.onlineProducts,
+    required this.trendingProducts,
+    required this.onProduct,
+    required this.onSearch,
+  });
+
+  final HomeProvider provider;
+  final List<Product> hotProducts;
+  final List<Product> onlineProducts;
+  final List<Product> trendingProducts;
+  final ValueChanged<Product> onProduct;
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final products = provider.products;
+    if (provider.isLoading && products.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: _LoadingGrid(),
+      );
+    }
+    if (products.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 36),
+        child: _CatalogEmpty(onSearch: onSearch),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (hotProducts.isNotEmpty)
+          HomeSection(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 16),
+                _OfferHighlight(
+                  product: hotProducts.first,
+                  onTap: () => onProduct(hotProducts.first),
+                ),
+                const SizedBox(height: 20),
+                _SectionHeader(
+                  icon: Icons.local_fire_department_rounded,
+                  iconColor: AppColors.brand,
+                  title: 'home.hotDeals'.tr(),
+                  action: 'common.viewAll'.tr(),
+                  onTap: () => Navigator.pushNamed(context, '/deals'),
+                ),
+                const SizedBox(height: 10),
+                _ProductGrid(
+                  products: hotProducts.take(4).toList(),
+                  userPosition: provider.userPosition,
+                  onProductTap: onProduct,
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 16),
+        const HomeSection(
+          builder: _homeAd,
+        ),
+        if (StoreFlags.showExperimental)
+          HomeSection(
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: _CashbackBanner(
+                onTap: () => Navigator.pushNamed(context, '/cashback'),
+              ),
+            ),
+          ),
+        const Padding(
+          padding: EdgeInsets.only(top: 16),
+          child: HomeSection(builder: _homeHunt),
+        ),
+        if (provider.forYouToday.isNotEmpty)
+          HomeSection(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 20),
+                _SectionHeader(
+                  icon: Icons.auto_awesome_rounded,
+                  iconColor: AppColors.brand,
+                  title: 'home.discovery.forYouToday'.tr(),
+                  action: 'common.viewAll'.tr(),
+                  onTap: () => Navigator.pushNamed(context, '/deals'),
+                ),
+                const SizedBox(height: 8),
+                _ProductGrid(
+                  products: provider.forYouToday.take(4).toList(),
+                  userPosition: provider.userPosition,
+                  onProductTap: onProduct,
+                ),
+              ],
+            ),
+          ),
+        if (onlineProducts.isNotEmpty)
+          HomeSection(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 20),
+                _SectionHeader(
+                  icon: Icons.public_rounded,
+                  iconColor: AppColors.brand,
+                  title: 'home.globalOnline'.tr(),
+                  action: 'common.viewAll'.tr(),
+                  onTap: onSearch,
+                ),
+                const SizedBox(height: 10),
+                _ProductGrid(
+                  products: onlineProducts.take(4).toList(),
+                  userPosition: provider.userPosition,
+                  onProductTap: onProduct,
+                ),
+              ],
+            ),
+          ),
+        if (trendingProducts.isNotEmpty)
+          HomeSection(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 20),
+                _SectionHeader(
+                  icon: Icons.trending_up_rounded,
+                  iconColor: AppColors.brand,
+                  title: 'home.trending'.tr(),
+                  action: 'common.explore'.tr(),
+                  onTap: () => Navigator.pushNamed(context, '/trending'),
+                ),
+                const SizedBox(height: 10),
+                _ProductGrid(
+                  products: trendingProducts,
+                  userPosition: provider.userPosition,
+                  onProductTap: onProduct,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+Widget _homeAd(BuildContext context) {
+  return const OfertixAdSlot(placement: OfertixAdPlacement.homeTop);
+}
+
+Widget _homeHunt(BuildContext context) {
+  return const DailyAiHuntSection();
 }
 
 // ============================================================

@@ -24,6 +24,7 @@ import 'core/localization/language_config.dart';
 import 'core/network/locale_resolver.dart';
 import 'core/startup/startup_guard.dart';
 import 'core/theme/app_theme.dart';
+import 'widgets/release_error_fallback.dart';
 
 import 'providers/theme_provider.dart';
 import 'providers/locale_provider.dart';
@@ -50,11 +51,23 @@ Future<void> main() async {
       }()) ??
       false;
 
+  if (!kDebugMode) {
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      final message = details.exceptionAsString();
+      debugPrint('Alvenook FlutterError: $message');
+      return ReleaseErrorFallback(message: message);
+    };
+  }
+
   if (firebaseReady && !kIsWeb) {
     await runStartupStep(
       FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode),
     );
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    final crashlytics = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      debugPrint('Alvenook FlutterError: ${details.exceptionAsString()}');
+      crashlytics(details);
+    };
     ui.PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: false);
       return false;

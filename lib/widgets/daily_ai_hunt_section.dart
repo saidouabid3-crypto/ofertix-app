@@ -14,7 +14,10 @@ import '../services/settings_service.dart';
 ///   propagates to the parent widget tree.
 /// * No fake data: only displays what the backend returns.
 class DailyAiHuntSection extends StatefulWidget {
-  const DailyAiHuntSection({super.key});
+  const DailyAiHuntSection({super.key, this.forceLoading = false});
+
+  /// Shows the loading skeletons without calling the API. Used by layout tests.
+  final bool forceLoading;
 
   @override
   State<DailyAiHuntSection> createState() => _DailyAiHuntSectionState();
@@ -35,6 +38,7 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
   void initState() {
     super.initState();
     // Defer so Home product feed renders first.
+    if (widget.forceLoading) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _load();
     });
@@ -95,9 +99,10 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
   Widget build(BuildContext context) {
     // Hide the section when there is nothing to show. An empty hunt used to
     // leave two Retry buttons on the home screen.
-    if (_status == _HuntStatus.idle ||
-        _status == _HuntStatus.notConfigured ||
-        _status == _HuntStatus.empty) {
+    if (!widget.forceLoading &&
+        (_status == _HuntStatus.idle ||
+            _status == _HuntStatus.notConfigured ||
+            _status == _HuntStatus.empty)) {
       return const SizedBox.shrink();
     }
 
@@ -113,6 +118,7 @@ class _DailyAiHuntSectionState extends State<DailyAiHuntSection> {
   }
 
   Widget _body() {
+    if (widget.forceLoading) return const _LoadingRow();
     switch (_status) {
       case _HuntStatus.loading:
         return const _LoadingRow();
@@ -214,6 +220,7 @@ class _LoadingRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFFE8ECEF)),
           ),
+          clipBehavior: Clip.hardEdge,
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,12 +267,16 @@ class _LoadingRow extends StatelessWidget {
               const Spacer(),
               Row(
                 children: [
-                  Text(
-                    'home.aiHunt.loading'.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFF9AA1AA),
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      'home.aiHunt.loading'.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF9AA1AA),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -302,7 +313,10 @@ class _HuntList extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) => _HuntCard(item: items[index]),
+        itemBuilder: (context, index) => SizedBox(
+          height: 130,
+          child: _HuntCard(item: items[index]),
+        ),
       ),
     );
   }
@@ -388,19 +402,23 @@ class _HuntCard extends StatelessWidget {
           // Verdict badge + score
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  _verdictLabel,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.4,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    _verdictLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                 ),
               ),

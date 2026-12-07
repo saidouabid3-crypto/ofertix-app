@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../models/product.dart';
 import 'api_service.dart';
@@ -6,7 +7,11 @@ import 'api_service.dart';
 class ProductService {
   static final ProductService instance = ProductService();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  /// Null when startup skipped Firebase. Home must still render the HTTP catalog.
+  FirebaseFirestore? get _db {
+    if (Firebase.apps.isEmpty) return null;
+    return FirebaseFirestore.instance;
+  }
 
   // Session-level cache: avoids repeated 200-doc Firestore reads when
   // multiple Product Details screens open in the same session.
@@ -57,7 +62,9 @@ class ProductService {
     String query, {
     String countryCode = 'es',
   }) async {
-    final snapshot = await _db.collection('products').limit(300).get();
+    final db = _db;
+    if (db == null) return [];
+    final snapshot = await db.collection('products').limit(300).get();
 
     final q = query.toLowerCase();
     final country = countryCode.toLowerCase();
@@ -98,7 +105,9 @@ class ProductService {
     required String countryCode,
     required int limit,
   }) async {
-    final snapshot = await _db
+    final db = _db;
+    if (db == null) return [];
+    final snapshot = await db
         .collection('products')
         .where('visibleToUsers', isEqualTo: true)
         .limit(limit.clamp(1, 80).toInt())

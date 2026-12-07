@@ -33,6 +33,27 @@ class HomeProvider extends ChangeNotifier {
 
   int userPoints = 0;
 
+  /// Shows an already parsed feed. Does not touch the network.
+  void showFeed(HomeFeed feed) {
+    homeFeed = feed;
+    products = _dedupe([
+      ...feed.heroDeals,
+      ...feed.hotDeals,
+      ...feed.globalOnline,
+      ...feed.topRated,
+      ...feed.bestSellers,
+      ...feed.under10,
+      ...feed.under25,
+      ...feed.recentlyAdded,
+      ...feed.surpriseDeals,
+      ...feed.recommended,
+      ...feed.products,
+    ]);
+    _buildDisplaySections();
+    isLoading = false;
+    errorMessage = null;
+  }
+
   void markProductSeen(Product product) {
     _homeFeedService.markSeen(product.id);
   }

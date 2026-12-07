@@ -18,7 +18,10 @@ class AdminAdsService {
 
   final ApiService _api = ApiService.instance;
   final AuthService _auth = AuthService.instance;
-  final ProfileService _profileService = ProfileService.instance;
+
+  /// Looked up on use. Constructing [ProfileService] touches Firestore, and
+  /// Home must be able to ask for banners when Firebase startup was skipped.
+  ProfileService get _profileService => ProfileService.instance;
   final StreamController<int> _refresh = StreamController<int>.broadcast();
   int _generation = 0;
 
