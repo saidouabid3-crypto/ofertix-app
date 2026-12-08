@@ -128,7 +128,7 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://alvenook.com/fr/affiliation/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://alvenook.com/ar/affiliates/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://alvenook.com/afiliados/"/>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
@@ -200,5 +200,70 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://alvenook.com/eliminar-cuenta/"/>
     <lastmod>2026-12-05</lastmod>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/sobre-nosotros/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/contacto/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/saber-si-una-oferta-es-descuento/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/como-usar-el-historial-de-precios/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/black-friday-y-rebajas-en-espana/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/comprar-electronica-online-en-espana/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/devoluciones-y-garantia-en-espana/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/elegir-portatil-para-estudiantes/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/elegir-zapatillas-de-running/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/elegir-robot-aspirador/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/ahorrar-en-la-compra-online/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://alvenook.com/guias/como-funcionan-las-alertas-de-precio/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.7</priority>
   </url>
 </urlset>
