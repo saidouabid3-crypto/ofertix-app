@@ -50,6 +50,30 @@ class HtmlText {
     return value;
   }
 
+  static final RegExp _quotedPiece = RegExp('["“]([^"”]+)["”]');
+
+  /// Turns a catalog value that is only a list of quoted fragments into text.
+  ///
+  /// OPPO feature lines arrive as `"AI Livephoto", "AI Editor"`. A normal
+  /// sentence that happens to contain a quotation is left unchanged.
+  static String unwrapQuotedList(String input) {
+    final trimmed = input.trim();
+    if (trimmed.length < 5) return input;
+    final matches = _quotedPiece.allMatches(trimmed).toList();
+    if (matches.length < 2) return input;
+    final parts = matches
+        .map((match) => match.group(1)!.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.length < 2) return input;
+    var rest = trimmed;
+    for (final match in matches) {
+      rest = rest.replaceFirst(match.group(0)!, '');
+    }
+    if (rest.replaceAll(RegExp(r'[\s,]+'), '').isNotEmpty) return input;
+    return parts.join(', ');
+  }
+
   static String _once(String value) {
     final numeric = value
         .replaceAllMapped(_hex, (match) {

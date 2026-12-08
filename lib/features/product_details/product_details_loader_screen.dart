@@ -1,13 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/product.dart';
-import '../../services/firebase_service.dart';
 import '../../services/product_service.dart';
+import '../../services/settings_service.dart';
 import 'product_details_screen.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
-/// Deep-link entry: `/product/:id` loads Firestore/API then opens details.
+/// Deep-link entry: `/product/:id` loads the live catalog, then opens details.
 class ProductDetailsLoaderScreen extends StatefulWidget {
   final String productId;
 
@@ -21,7 +21,7 @@ class ProductDetailsLoaderScreen extends StatefulWidget {
 class _ProductDetailsLoaderScreenState
     extends State<ProductDetailsLoaderScreen> {
   Product? _product;
-  String? _error;
+  String? _errorKey;
 
   @override
   void initState() {
@@ -31,35 +31,20 @@ class _ProductDetailsLoaderScreenState
 
   Future<void> _load() async {
     try {
-      final doc = await FirebaseService.instance.firestore
-          .collection('products')
-          .doc(widget.productId)
-          .get();
-
-      if (doc.exists && doc.data() != null) {
-        if (!mounted) return;
-        setState(() {
-          _product = Product.fromMap(doc.data()!, doc.id);
-        });
-        return;
-      }
-
-      final list = await ProductService.instance.getProductsOnce(limit: 400);
-      final match = list.where((p) => p.id == widget.productId).toList();
-
+      final country = await SettingsService.instance.getCountry();
+      final product = await ProductService.instance.getProductById(
+        widget.productId,
+        countryCode: country,
+      );
       if (!mounted) return;
-
-      if (match.isNotEmpty) {
-        setState(() => _product = match.first);
+      if (product != null) {
+        setState(() => _product = product);
       } else {
-        setState(() => _error = 'Product not found');
+        setState(() => _errorKey = 'product.notFound');
       }
-    } on FirebaseException catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() => _error = e.message ?? 'Failed to load product');
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
+      setState(() => _errorKey = 'product.loadError');
     }
   }
 
@@ -70,13 +55,13 @@ class _ProductDetailsLoaderScreenState
     }
 
     return Scaffold(
-      appBar: AlvenookAppBar(title: const Text('Product')),
+      appBar: AlvenookAppBar(title: Text('common.loading'.tr())),
       body: Center(
-        child: _error == null
+        child: _errorKey == null
             ? const CircularProgressIndicator()
             : Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(_error!, textAlign: TextAlign.center),
+                child: Text(_errorKey!.tr(), textAlign: TextAlign.center),
               ),
       ),
     );

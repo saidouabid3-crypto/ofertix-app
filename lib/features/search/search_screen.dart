@@ -95,9 +95,9 @@ class _SearchScreenState extends State<SearchScreen> {
         p.setInitialResults(widget.initialResults);
         if (widget.initialCategory != null) {
           p.selectedCategory = widget.initialCategory;
-          if (widget.initialResults.isEmpty) {
-            p.search(widget.initialCategory!);
-          }
+          // The home chip used to show only products already on screen.
+          // Ask the catalog for that category as well.
+          p.search(widget.initialCategory!);
         }
         _provider = p;
         return p;

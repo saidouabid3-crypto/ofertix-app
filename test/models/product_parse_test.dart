@@ -204,4 +204,47 @@ void main() {
     expect(product.description, isNot(contains('&quot;')));
     expect(product.description, isNot(contains('&amp;')));
   });
+
+  test('a store page is not used as the product photo', () {
+    final product = Product.fromMap({
+      'name': 'OPPO Reno13 Pro 5G',
+      'newPrice': 599,
+      'oldPrice': 799,
+      'currency': 'EUR',
+      'image':
+          'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
+      'images': [
+        'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
+        'https://cdn.example/reno.webp',
+      ],
+      'description':
+          '"Estética urbana vanguardista", "AI Livephoto", "AI Editor"',
+    }, 'oppo');
+
+    expect(product.newPrice, 599);
+    expect(product.oldPrice, 799);
+    expect(product.currency, 'EUR');
+    expect(product.discount, 25);
+    expect(product.isMonthlyPrice, isFalse);
+    expect(product.image, 'https://cdn.example/reno.webp');
+    expect(product.images, ['https://cdn.example/reno.webp']);
+    expect(
+      product.description,
+      'Estética urbana vanguardista, AI Livephoto, AI Editor',
+    );
+  });
+
+  test('an svg logo is not treated as a product photo', () {
+    final product = Product.fromMap({
+      'name': 'Mulerun Plus (Monthly)',
+      'newPrice': 20,
+      'currency': 'USD',
+      'priceType': 'monthly',
+      'image': 'https://mulerun.com/assets/static/mule_logo.CJBZava4.svg',
+    }, 'mule');
+
+    expect(product.image, isEmpty);
+    expect(product.currency, 'USD');
+    expect(product.isMonthlyPrice, isTrue);
+  });
 }

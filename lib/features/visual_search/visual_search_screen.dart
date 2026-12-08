@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -13,10 +14,8 @@ import '../../widgets/load_error_view.dart';
 import '../product_details/product_details_screen.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
-typedef ImageSearchFn = Future<List<Product>> Function(
-  Uint8List bytes,
-  String filename,
-);
+typedef ImageSearchFn =
+    Future<List<Product>> Function(Uint8List bytes, String filename);
 
 /// Pick or take a photo, upload it, and show matching products.
 class VisualSearchScreen extends StatefulWidget {
@@ -232,6 +231,10 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                     product.newPrice,
                     product.currency,
                     languageCode: Localizations.localeOf(context).languageCode,
+                    monthly: product.isMonthlyPrice,
+                    monthlySuffix: product.isMonthlyPrice
+                        ? 'price.perMonth'.tr()
+                        : '',
                   )
                 : product.store,
             style: TextStyle(color: muted),

@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../core/config/api_endpoints.dart';
+import '../core/search/catalog_search.dart';
 import '../models/product.dart';
 import 'api_service.dart';
 
@@ -73,7 +75,6 @@ class ProductService {
         .map((doc) => Product.tryFromMap(doc.data(), doc.id))
         .whereType<Product>()
         .where((p) {
-          if (p.image.isEmpty) return false;
           if (p.newPrice <= 0) return false;
 
           if (!p.isOnline && p.country.toLowerCase() != country) {
@@ -126,21 +127,68 @@ class ProductService {
   }
 
   bool _isDisplayableProduct(Product p, {String? country}) {
-    if (p.image.isEmpty) return false;
     if (p.newPrice <= 0) return false;
+    if (p.name.trim().isEmpty) return false;
     if (p.isOnline) return true;
     final target = (country ?? 'es').toLowerCase();
     return p.country.toLowerCase() == target;
   }
 
+  /// The detail route wraps the product. The envelope currency is the
+  /// shopper's country, not the price currency, so only the nested product
+  /// is parsed.
+  static Product? productFromDetailPayload(dynamic payload, String productId) {
+    if (payload is! Map) return null;
+    final nested = payload['product'];
+    if (nested is! Map) return null;
+    final data = Map<String, dynamic>.from(nested);
+    final id = productId.trim().isNotEmpty
+        ? productId.trim()
+        : (data['id']?.toString() ?? '');
+    return Product.tryFromMap(data, id);
+  }
+
+  Future<Product?> getProductById(
+    String productId, {
+    String countryCode = 'es',
+  }) async {
+    final id = productId.trim();
+    if (id.isEmpty) return null;
+    try {
+      final response = await ApiService.instance.get(
+        ApiEndpoints.productDetailForCountry(id, countryCode),
+      );
+      final product = productFromDetailPayload(response, id);
+      if (product != null && product.id.isNotEmpty) return product;
+    } catch (_) {}
+
+    final db = _db;
+    if (db == null) return null;
+    try {
+      final doc = await db.collection('products').doc(id).get();
+      if (doc.exists && doc.data() != null) {
+        return Product.tryFromMap(doc.data()!, doc.id);
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<List<Product>> _searchBackend(
     String query, {
     String countryCode = 'es',
+    String? category,
   }) async {
     try {
       final response = await ApiService.instance.post(
         '/api/products/search',
-        body: {'query': query, 'country': countryCode},
+        body: {
+          'query': query,
+          'country': countryCode,
+          if (category != null &&
+              category.trim().isNotEmpty &&
+              category.trim().toLowerCase() != 'general')
+            'category': category.trim(),
+        },
       );
 
       if (response is List) {
@@ -185,28 +233,49 @@ class ProductService {
     return map.values.toList();
   }
 
-  /// Returns products in the same category, excluding the current product.
+  /// Products that share a category and a real word with this one.
+  ///
+  /// The first catalog page is not "similar": it is whichever rows the API
+  /// put first. Search is filtered again so a phone does not pick up a pump
+  /// that only shares the word "pro".
   Future<List<Product>> getSimilarProducts({
     required String category,
     required String excludeId,
+    String name = '',
+    String store = '',
+    String countryCode = 'es',
     int limit = 8,
   }) async {
+    final query = CatalogSearch.similarQuery(name, category);
+    if (query.isNotEmpty) {
+      try {
+        final remote = await _searchBackend(
+          query,
+          countryCode: countryCode,
+          category: category,
+        );
+        final ranked = CatalogSearch.rankSimilar(
+          remote,
+          excludeId: excludeId,
+          category: category,
+          name: name,
+          store: store,
+          limit: limit,
+        );
+        if (ranked.isNotEmpty) return ranked;
+      } catch (_) {}
+    }
+
     try {
       _similarProductsCache ??= await getProductsOnce(limit: 200);
-      final all = _similarProductsCache!;
-      final q = category.toLowerCase().trim();
-      return all
-          .where((p) {
-            if (p.id == excludeId) return false;
-            if (p.image.isEmpty || p.newPrice <= 0) return false;
-            if (q.isEmpty || q == 'general') return p.id != excludeId;
-            final hay = '${p.category} ${p.categoryGroup} ${p.name}'
-                .toLowerCase();
-            return hay.contains(q) ||
-                q.contains(p.category.toLowerCase().trim());
-          })
-          .take(limit)
-          .toList();
+      return CatalogSearch.rankSimilar(
+        _similarProductsCache!,
+        excludeId: excludeId,
+        category: category,
+        name: name,
+        store: store,
+        limit: limit,
+      );
     } catch (_) {
       _similarProductsCache = null;
       return [];
