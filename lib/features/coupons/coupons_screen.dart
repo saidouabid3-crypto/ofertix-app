@@ -113,12 +113,12 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         final coupon = coupons[index];
                         return CouponTicketCard(
                           coupon: coupon,
-                          onOpen: () => SafeUrlLauncher.open(coupon.sourceUrl ?? ''),
-                          onCopy: () async {
-                            final code = coupon.code;
-                            if (code == null || code.isEmpty) return;
+                          onOpen: () =>
+                              SafeUrlLauncher.open(coupon.sourceUrl ?? ''),
+                          onCopyCode: (code) async {
+                            if (code.trim().isEmpty) return;
                             await Clipboard.setData(
-                              ClipboardData(text: code),
+                              ClipboardData(text: code.trim()),
                             );
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(

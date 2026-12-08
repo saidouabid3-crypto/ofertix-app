@@ -204,4 +204,92 @@ void main() {
     expect(product.description, isNot(contains('&quot;')));
     expect(product.description, isNot(contains('&amp;')));
   });
+
+  test('a store page is not used as the product photo', () {
+    final product = Product.fromMap({
+      'name': 'OPPO Reno13 Pro 5G',
+      'newPrice': 599,
+      'oldPrice': 799,
+      'currency': 'EUR',
+      'image':
+          'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
+      'images': [
+        'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
+        'https://cdn.example/reno.webp',
+      ],
+      'description':
+          '"Estética urbana vanguardista", "AI Livephoto", "AI Editor"',
+    }, 'oppo');
+
+    expect(product.newPrice, 599);
+    expect(product.oldPrice, 799);
+    expect(product.currency, 'EUR');
+    expect(product.discount, 25);
+    expect(product.isMonthlyPrice, isFalse);
+    expect(product.image, 'https://cdn.example/reno.webp');
+    expect(product.images, ['https://cdn.example/reno.webp']);
+    expect(
+      product.description,
+      'Estética urbana vanguardista, AI Livephoto, AI Editor',
+    );
+  });
+
+  test('quoted feature lines stay readable when a quote is extra or cut off', () {
+    final extra = Product.fromMap({
+      'name': 'OPPO Find X9 Ultra',
+      'newPrice': 1499,
+      'currency': 'EUR',
+      'description':
+          '"Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×", "Cámaras Hasselblad | doble sensor de 200 MP", "Video Ultra Nítido 8K""',
+    }, 'ultra');
+    expect(
+      extra.description,
+      'Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×, Cámaras Hasselblad | doble sensor de 200 MP, Video Ultra Nítido 8K',
+    );
+
+    final single = Product.fromMap({
+      'name': 'OPPO SUPERVOOC',
+      'newPrice': 29,
+      'currency': 'EUR',
+      'description': '"SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto"',
+    }, 'charger');
+    expect(
+      single.description,
+      'SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto',
+    );
+
+    final clipped = Product.fromMap({
+      'name': 'OPPO Reno13 F',
+      'newPrice': 279,
+      'currency': 'EUR',
+      'description':
+          '"Livephoto Pro", "Diseño Iridiscente", "AI Flash Photo: brilla',
+    }, 'f');
+    expect(
+      clipped.description,
+      'Livephoto Pro, Diseño Iridiscente, AI Flash Photo: brilla',
+    );
+
+    final sentence = Product.fromMap({
+      'name': 'Panel',
+      'newPrice': 10,
+      'currency': 'USD',
+      'description': '"Hello" is a normal sentence, not a list',
+    }, 'sentence');
+    expect(sentence.description, '"Hello" is a normal sentence, not a list');
+  });
+
+  test('an svg logo is not treated as a product photo', () {
+    final product = Product.fromMap({
+      'name': 'Mulerun Plus (Monthly)',
+      'newPrice': 20,
+      'currency': 'USD',
+      'priceType': 'monthly',
+      'image': 'https://mulerun.com/assets/static/mule_logo.CJBZava4.svg',
+    }, 'mule');
+
+    expect(product.image, isEmpty);
+    expect(product.currency, 'USD');
+    expect(product.isMonthlyPrice, isTrue);
+  });
 }

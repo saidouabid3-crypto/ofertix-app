@@ -85,9 +85,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   Future<void> _loadSimilarProducts() async {
     try {
+      final country = await _settingsService.getCountry();
       final results = await ProductService.instance.getSimilarProducts(
         category: widget.product.category,
         excludeId: widget.product.id,
+        name: widget.product.name,
+        store: widget.product.store,
+        countryCode: country,
       );
       if (mounted) setState(() => _similarProducts = results);
     } catch (_) {}
@@ -576,7 +580,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         color: AppThemeColors.surfaceSoft(context),
         child: Center(
           child: Icon(
-            Icons.image_not_supported_rounded,
+            Icons.image_outlined,
             color: AppThemeColors.muted(context),
             size: 64,
           ),
@@ -627,8 +631,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
                 child: Text(
                   PriceUtils.ltr('${_imageIndex + 1} / ${images.length}'),
-                  style: TextStyle(
-                    color: AppThemeColors.text(context),
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1105,7 +1109,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ? AppColors.orange
                     : AppThemeColors.muted(context).withValues(alpha: 0.4),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              minimumSize: const Size(0, 48),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -1129,6 +1135,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               _isWatching
                   ? 'product.watchlist.added'.tr()
                   : 'product.watchlist.add'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
@@ -1139,7 +1148,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.orange,
               side: BorderSide(color: AppColors.orange.withValues(alpha: 0.55)),
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              minimumSize: const Size(0, 48),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -1148,6 +1159,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             icon: const Icon(Icons.notifications_rounded),
             label: Text(
               'product.priceAlert.priceDrop'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
@@ -1160,7 +1174,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
           child: IconButton(
             onPressed: _shareProduct,
-            icon: const Icon(Icons.share_rounded, color: Colors.white),
+            icon: Icon(
+              Icons.share_rounded,
+              color: AppThemeColors.text(context),
+            ),
           ),
         ),
       ],
@@ -1211,20 +1228,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(18),
                         ),
-                        child: CachedNetworkImage(
-                          imageUrl: p.image,
-                          height: 120,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => Container(
-                            height: 120,
-                            color: AppThemeColors.surfaceSoft(context),
-                            child: Icon(
-                              Icons.image_not_supported_rounded,
-                              color: AppThemeColors.muted(context),
-                            ),
-                          ),
-                        ),
+                        child: p.image.trim().isEmpty
+                            ? Container(
+                                height: 120,
+                                color: AppThemeColors.surfaceSoft(context),
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  color: AppThemeColors.muted(context),
+                                ),
+                              )
+                            : CachedNetworkImage(
+                                imageUrl: p.image,
+                                height: 120,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  height: 120,
+                                  color: AppThemeColors.surfaceSoft(context),
+                                  child: Icon(
+                                    Icons.image_not_supported_rounded,
+                                    color: AppThemeColors.muted(context),
+                                  ),
+                                ),
+                              ),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(10),
@@ -1244,7 +1270,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _formatProductPrice(p),
+                              _formatProductPrice(p, monthly: true),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.orange,
                                 fontSize: 15,
@@ -1520,7 +1548,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
             if (currentPrice > 0)
               Text(
                 '${'product.priceAlert.currentPrice'.tr()}: '
-                '${PriceUtils.formatListed(currentPrice, _currency, languageCode: context.locale.languageCode)}',
+                '${PriceUtils.formatListed(currentPrice, _currency, languageCode: context.locale.languageCode, monthly: widget.product.isMonthlyPrice, monthlySuffix: 'price.perMonth'.tr())}',
                 style: TextStyle(
                   color: AppThemeColors.muted(context),
                   fontSize: 13,
@@ -1539,7 +1567,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
               ),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
-                hintText: 'Optional. Leave empty for any drop.',
+                hintText: 'product.priceAlert.optionalHint'.tr(),
                 labelStyle: TextStyle(color: AppThemeColors.muted(context)),
                 suffixText: _currency,
                 suffixStyle: const TextStyle(
@@ -1579,8 +1607,9 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(context)
-                            .withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(
+                          context,
+                        ).withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

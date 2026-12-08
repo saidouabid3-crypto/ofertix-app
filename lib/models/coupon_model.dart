@@ -72,6 +72,57 @@ class CouponModel {
 
   bool get hasCode => code != null && code!.trim().isNotEmpty;
 
+  /// Codes the coupon text already names. The live feed leaves `code` null
+  /// and writes `Use the code “PROSALES06”` in the description.
+  List<String> get copyableCodes {
+    if (hasCode) return [code!.trim()];
+    return explicitCodes('$title\n$description');
+  }
+
+  /// A label and its code stay on the same line. `\s` would let "Coupon" at
+  /// the end of "October Coupon" capture "October" from the next line.
+  static final RegExp _labeledCode = RegExp(
+    '(?<![A-Za-z0-9])(?:coupon|c[oó]digo|code)(?![A-Za-z0-9])[ \\t]*[:：]?[ \\t]*["“\']?([A-Za-z0-9][A-Za-z0-9_-]{2,39})',
+    caseSensitive: false,
+  );
+
+  static const _codeStopwords = <String>{
+    'the',
+    'and',
+    'for',
+    'with',
+    'off',
+    'any',
+    'all',
+    'new',
+    'use',
+    'save',
+    'extra',
+    'code',
+    'coupon',
+  };
+
+  static List<String> explicitCodes(String text) {
+    final found = <String>[];
+    for (final match in _labeledCode.allMatches(text)) {
+      final code = match.group(1)!.trim();
+      if (!_looksLikeCode(code)) continue;
+      if (found.any((item) => item.toLowerCase() == code.toLowerCase())) {
+        continue;
+      }
+      found.add(code);
+    }
+    return found;
+  }
+
+  /// A labeled token is a code when it contains a digit (PROSALES06, M15)
+  /// or is written in capitals (KNEW). "October" is neither.
+  static bool _looksLikeCode(String code) {
+    if (_codeStopwords.contains(code.toLowerCase())) return false;
+    if (RegExp(r'\d').hasMatch(code)) return true;
+    return RegExp(r'^[A-Z][A-Z0-9_-]{2,39}$').hasMatch(code);
+  }
+
   /// 50 with no votes is the API default, not a measured trust score.
   bool get hasRealTrustScore {
     if (!trustScoreProvided || trustScore <= 0 || trustScore > 100) {

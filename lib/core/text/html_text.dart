@@ -50,6 +50,57 @@ class HtmlText {
     return value;
   }
 
+  static final RegExp _quotedPiece = RegExp('["“]([^"”]*)["”]');
+  static final RegExp _truncatedQuote = RegExp('^[\\s,]*["“]([^"”]*)\$');
+  static final RegExp _strayQuotes = RegExp('^["“”]+\$');
+
+  /// Turns a catalog value that is only a list of quoted fragments into text.
+  ///
+  /// OPPO feature lines arrive as `"AI Livephoto", "AI Editor"`. A single
+  /// quoted feature, a list cut off mid-quote, and a trailing extra quote
+  /// (`8K""`) are still readable text. A normal sentence that happens to
+  /// contain a quotation is left unchanged.
+  static String unwrapQuotedList(String input) {
+    final trimmed = input.trim();
+    if (trimmed.length < 2) return input;
+    if (!trimmed.startsWith('"') && !trimmed.startsWith('“')) return input;
+    final matches = _quotedPiece.allMatches(trimmed).toList();
+    if (matches.isEmpty) return input;
+
+    final parts = <String>[];
+    var cursor = 0;
+    for (var i = 0; i < matches.length; i++) {
+      final match = matches[i];
+      if (!_quotedGap(trimmed.substring(cursor, match.start), first: i == 0)) {
+        return input;
+      }
+      final piece = match.group(1)!.trim();
+      if (piece.isNotEmpty) parts.add(piece);
+      cursor = match.end;
+    }
+
+    final tail = trimmed.substring(cursor);
+    final tailTrim = tail.trim();
+    if (tailTrim.isNotEmpty && !_strayQuotes.hasMatch(tailTrim)) {
+      final truncated = _truncatedQuote.firstMatch(tail);
+      if (truncated == null) return input;
+      final piece = truncated.group(1)!.trim();
+      if (piece.isNotEmpty) parts.add(piece);
+    }
+
+    if (parts.isEmpty) return input;
+    final singleComplete =
+        matches.length == 1 && tailTrim.isEmpty && parts.length == 1;
+    if (parts.length < 2 && !singleComplete) return input;
+    return parts.join(', ');
+  }
+
+  static bool _quotedGap(String gap, {required bool first}) {
+    final trimmed = gap.trim();
+    if (first) return trimmed.isEmpty;
+    return trimmed == ',';
+  }
+
   static String _once(String value) {
     final numeric = value
         .replaceAllMapped(_hex, (match) {

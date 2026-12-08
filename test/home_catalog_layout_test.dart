@@ -347,6 +347,9 @@ void main() {
     await tester.longPress(find.byIcon(Icons.error_outline));
     await tester.pump();
     expect(find.textContaining('section failed'), findsOneWidget);
+    // The binding checks this before tearDown. Leaving the fallback builder
+    // in place fails the test even though tearDown would restore it.
+    ErrorWidget.builder = previous;
   });
 
   testWidgets('one broken Home section leaves the header and the next section', (

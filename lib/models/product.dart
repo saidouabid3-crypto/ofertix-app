@@ -213,7 +213,13 @@ class Product {
   }
 
   static String _text(dynamic value, {String fallback = '', int max = 500}) {
-    final raw = HtmlText.decode(value?.toString().trim() ?? '');
+    final source = value is List
+        ? value
+              .map((item) => item?.toString().trim() ?? '')
+              .where((item) => item.isNotEmpty)
+              .join(', ')
+        : value?.toString().trim() ?? '';
+    final raw = HtmlText.unwrapQuotedList(HtmlText.decode(source));
     final resolved = raw.isEmpty ? fallback : raw;
     if (resolved.length <= max) return resolved;
     return resolved.substring(0, max).trimRight();
@@ -315,6 +321,13 @@ class Product {
     return ImageUtils.secureImageUrl(raw);
   }
 
+  /// Affiliate links stay on [_url]. Photos have to be bitmaps.
+  static String _imageUrl(dynamic value) {
+    final url = _url(value);
+    if (url.isEmpty || !ImageUtils.isValidImageUrl(url)) return '';
+    return url;
+  }
+
   static DateTime? toDate(dynamic value) {
     try {
       if (value == null) return null;
@@ -363,13 +376,13 @@ class Product {
     ]) {
       rawImages.addAll(toList(map[key]));
     }
-    final image = _url(
+    final image = _imageUrl(
       map['mainImage'] ?? map['image'] ?? map['imageUrl'] ?? map['image_url'],
     );
     final images = <String>[
       if (image.trim().isNotEmpty) image.trim(),
       ...rawImages,
-    ].map(_url).where((e) => e.isNotEmpty).toSet().take(8).toList();
+    ].map(_imageUrl).where((e) => e.isNotEmpty).toSet().take(8).toList();
     final mainImage = images.isNotEmpty ? images.first : image;
     final country =
         (map['countryCode'] ??
@@ -381,9 +394,9 @@ class Product {
     final available = toList(
       map['availableCountries'] ?? map['available_countries'],
     ).map((e) => e.toLowerCase()).toList();
-    final ships = toList(map['shipsTo'] ?? map['ships_to'])
-        .map((e) => e.toLowerCase())
-        .toList();
+    final ships = toList(
+      map['shipsTo'] ?? map['ships_to'],
+    ).map((e) => e.toLowerCase()).toList();
     final productCurrency = _resolveCurrency(map);
     final productUnit = CatalogPrice.unitHint(map);
     final currentPick = _pickPrice(

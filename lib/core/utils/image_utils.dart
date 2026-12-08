@@ -9,13 +9,29 @@ class ImageUtils {
     return trimmed;
   }
 
+  /// True when [url] points at a bitmap the image widget can decode.
+  ///
+  /// A store page such as `https://www.oppo.com/.../product/...` is not a
+  /// photo. SVG logos are not bitmaps either. Those URLs used to sit in the
+  /// image field and render as a broken grey tile.
   static bool isValidImageUrl(String url) {
-    final lower = url.toLowerCase();
-    return lower.startsWith('http') &&
-        (lower.contains('.jpg') ||
-            lower.contains('.jpeg') ||
-            lower.contains('.png') ||
-            lower.contains('.webp') ||
-            lower.contains('images'));
+    final trimmed = url.trim();
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return false;
+    final path = uri.path.toLowerCase();
+    if (path.endsWith('.svg')) return false;
+    const extensions = [
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.webp',
+      '.gif',
+      '.avif',
+      '.bmp',
+    ];
+    if (extensions.any(path.contains)) return true;
+    return path.contains('/images/');
   }
 }

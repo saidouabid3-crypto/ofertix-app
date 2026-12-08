@@ -9,7 +9,7 @@ class CouponTicketCard extends StatelessWidget {
   final CouponModel coupon;
   final VoidCallback? onWorks;
   final VoidCallback? onFails;
-  final VoidCallback? onCopy;
+  final void Function(String code)? onCopyCode;
   final VoidCallback? onOpen;
 
   const CouponTicketCard({
@@ -17,9 +17,15 @@ class CouponTicketCard extends StatelessWidget {
     required this.coupon,
     this.onWorks,
     this.onFails,
-    this.onCopy,
+    this.onCopyCode,
     this.onOpen,
   });
+
+  bool get _showsDescription {
+    final description = coupon.description.trim();
+    if (description.isEmpty) return false;
+    return description.toLowerCase() != coupon.title.trim().toLowerCase();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,13 +100,28 @@ class CouponTicketCard extends StatelessWidget {
               ),
             ),
           ],
+          if (_showsDescription) ...[
+            const SizedBox(height: 8),
+            Text(
+              coupon.description.trim(),
+              style: TextStyle(
+                color: muted,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
-          if (coupon.hasCode)
+          for (final code in coupon.copyableCodes) ...[
             GestureDetector(
-              onTap: onCopy,
+              onTap: () => onCopyCode?.call(code),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 13,
+                ),
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white10 : AppColors.lightBackground,
                   borderRadius: BorderRadius.circular(18),
@@ -112,7 +133,7 @@ class CouponTicketCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        coupon.code!,
+                        code,
                         style: TextStyle(
                           color: text,
                           fontSize: 20,
@@ -125,8 +146,9 @@ class CouponTicketCard extends StatelessWidget {
                   ],
                 ),
               ),
-            )
-          else if ((coupon.sourceUrl ?? '').isNotEmpty)
+            ),
+          ],
+          if ((coupon.sourceUrl ?? '').isNotEmpty)
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
