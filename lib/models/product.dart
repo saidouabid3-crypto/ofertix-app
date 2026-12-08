@@ -1,3 +1,5 @@
+import '../core/text/html_text.dart';
+import '../core/utils/catalog_price.dart';
 import '../core/utils/image_utils.dart';
 import '../core/utils/price_utils.dart';
 
@@ -22,6 +24,10 @@ class Product {
   final List<String> availableCountries;
   final List<String> shipsTo;
   final String currency;
+
+  /// Currency of [oldPrice] when the API sent one. Empty when there is no
+  /// compare-at price. A discount is shown only when this matches [currency].
+  final String compareAtCurrency;
   final double lat;
   final double lng;
   final bool isOnline;
@@ -98,6 +104,7 @@ class Product {
     required this.availableCountries,
     required this.shipsTo,
     required this.currency,
+    this.compareAtCurrency = '',
     required this.lat,
     required this.lng,
     required this.isOnline,
@@ -162,28 +169,7 @@ class Product {
     return known.contains(aiVerdict.trim().toLowerCase());
   }
 
-  static double toDouble(dynamic value) {
-    if (value == null) return 0.0;
-    if (value is num) return _finite(value.toDouble());
-    if (value is String) {
-      var raw = value
-          .replaceAll('€', '')
-          .replaceAll(r'$', '')
-          .replaceAll('EUR', '')
-          .replaceAll('USD', '')
-          .replaceAll('%', '')
-          .trim();
-      if (raw.contains(',') && raw.contains('.')) {
-        raw = raw.replaceAll('.', '').replaceAll(',', '.');
-      } else {
-        raw = raw.replaceAll(',', '.');
-      }
-      return _finite(double.tryParse(raw) ?? 0.0);
-    }
-    return 0.0;
-  }
-
-  static double _finite(double value) => value.isFinite ? value : 0.0;
+  static double toDouble(dynamic value) => CatalogPrice.parseNumber(value) ?? 0;
 
   static int toInt(dynamic value) {
     if (value == null) return 0;
@@ -227,34 +213,18 @@ class Product {
   }
 
   static String _text(dynamic value, {String fallback = '', int max = 500}) {
-    final raw = _decodeEntities(value?.toString().trim() ?? '');
+    final raw = HtmlText.decode(value?.toString().trim() ?? '');
     final resolved = raw.isEmpty ? fallback : raw;
     if (resolved.length <= max) return resolved;
     return resolved.substring(0, max).trimRight();
-  }
-
-  /// Impact.com titles arrive with HTML entities such as `&#039;`.
-  static String _decodeEntities(String value) {
-    if (!value.contains('&')) return value;
-    final decoded = value.replaceAllMapped(RegExp(r'&#(\d{1,7});'), (match) {
-      final code = int.tryParse(match.group(1)!);
-      if (code == null || code <= 0 || code > 0x10FFFF) return match.group(0)!;
-      return String.fromCharCode(code);
-    });
-    return decoded
-        .replaceAll('&amp;', '&')
-        .replaceAll('&quot;', '"')
-        .replaceAll('&apos;', "'")
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>');
   }
 
   static String _currency(dynamic value) {
     return PriceUtils.canonicalCurrency(value?.toString() ?? '') ?? '';
   }
 
-  /// `currency` and `currencyCode` win. Then `catalogCurrency`.
-  /// EUR is used only when every currency field is null.
+  /// Currency stored on the product. An empty result stays empty.
+  /// The catalog must not invent EUR for a price the API did not label.
   static String _resolveCurrency(Map<String, dynamic> map) {
     for (final key in [
       'currency',
@@ -267,20 +237,62 @@ class Product {
       final code = _currency(map[key]);
       if (code.isNotEmpty) return code;
     }
-    return 'EUR';
+    return '';
+  }
+
+  static String _explicitCurrency(Map<String, dynamic> map, List<String> keys) {
+    for (final key in keys) {
+      final code = _currency(map[key]);
+      if (code.isNotEmpty) return code;
+    }
+    return '';
+  }
+
+  static bool _hasPrice(dynamic value) {
+    if (value == null) return false;
+    if (value is String && value.trim().isEmpty) return false;
+    return true;
+  }
+
+  static ({dynamic value, Object? unit}) _pickPrice(
+    Map<String, dynamic> map,
+    List<String> majorKeys,
+    List<String> minorKeys,
+    Object? productUnit,
+  ) {
+    for (final key in majorKeys) {
+      if (!_hasPrice(map[key])) continue;
+      return (value: map[key], unit: _unitOn(map[key], productUnit));
+    }
+    for (final key in minorKeys) {
+      if (!_hasPrice(map[key])) continue;
+      return (value: map[key], unit: 'cents');
+    }
+    return (value: null, unit: productUnit);
+  }
+
+  static Object? _unitOn(dynamic value, Object? productUnit) {
+    if (value is Map) {
+      final nested = value['unit'] ?? value['priceUnit'] ?? value['price_unit'];
+      if (nested != null && nested.toString().trim().isNotEmpty) return nested;
+    }
+    return productUnit;
+  }
+
+  static Map<String, dynamic> _asStringMap(dynamic value) {
+    if (value is! Map) return const {};
+    final out = <String, dynamic>{};
+    value.forEach((key, item) {
+      if (key == null) return;
+      out[key.toString()] = item;
+    });
+    return out;
   }
 
   static String _cleanToken(dynamic value) {
     final raw = value?.toString().trim() ?? '';
     if (raw.isEmpty) return '';
-    const placeholders = {
-      'wait',
-      'unknown',
-      'none',
-      'null',
-      'n/a',
-      'na',
-    };
+    const placeholders = {'wait', 'unknown', 'none', 'null', 'n/a', 'na'};
     if (placeholders.contains(raw.toLowerCase())) return '';
     return raw;
   }
@@ -369,25 +381,57 @@ class Product {
     final available = toList(
       map['availableCountries'] ?? map['available_countries'],
     ).map((e) => e.toLowerCase()).toList();
-    final ships = toList(
-      map['shipsTo'] ?? map['ships_to'],
-    ).map((e) => e.toLowerCase()).toList();
-    final newPrice = toDouble(
-      map['newPrice'] ??
-          map['price'] ??
-          map['sale_price'] ??
-          map['currentPrice'],
+    final ships = toList(map['shipsTo'] ?? map['ships_to'])
+        .map((e) => e.toLowerCase())
+        .toList();
+    final productCurrency = _resolveCurrency(map);
+    final productUnit = CatalogPrice.unitHint(map);
+    final currentPick = _pickPrice(
+      map,
+      ['newPrice', 'price', 'sale_price', 'currentPrice'],
+      ['newPriceCents', 'priceCents', 'currentPriceCents'],
+      productUnit,
     );
-    final oldPrice = toDouble(
-      map['oldPrice'] ?? map['old_price'] ?? map['original_price'],
+    final current = CatalogPrice.read(
+      currentPick.value,
+      fallbackCurrency: productCurrency,
+      unit: currentPick.unit,
     );
-    int finalDiscount = toInt(map['discount']);
-    if (finalDiscount == 0 && oldPrice > 0 && oldPrice > newPrice) {
-      final ratio = ((oldPrice - newPrice) / oldPrice) * 100;
-      finalDiscount = ratio.isFinite ? ratio.round() : 0;
-    }
-    if (finalDiscount < 0) finalDiscount = 0;
-    if (finalDiscount > 99) finalDiscount = 99;
+    final oldCurrencyHint = _explicitCurrency(map, [
+      'oldPriceCurrency',
+      'old_price_currency',
+      'oldCurrency',
+      'compareAtCurrency',
+      'compare_at_currency',
+      'originalCurrency',
+    ]);
+    final oldPick = _pickPrice(
+      map,
+      ['oldPrice', 'old_price', 'original_price', 'compareAtPrice'],
+      ['oldPriceCents', 'originalPriceCents'],
+      productUnit,
+    );
+    final previous = CatalogPrice.read(
+      oldPick.value,
+      fallbackCurrency: oldCurrencyHint.isNotEmpty
+          ? oldCurrencyHint
+          : (current.currency.isNotEmpty ? current.currency : productCurrency),
+      unit: oldPick.unit,
+    );
+    final newPrice = current.amount;
+    final oldPrice = previous.amount;
+    final currency = current.currency.isNotEmpty
+        ? current.currency
+        : productCurrency;
+    final compareAtCurrency = oldPrice > 0
+        ? (previous.currency.isNotEmpty ? previous.currency : currency)
+        : '';
+    final finalDiscount = CatalogPrice.discountPercent(
+      oldAmount: oldPrice,
+      newAmount: newPrice,
+      oldCurrency: compareAtCurrency,
+      newCurrency: currency,
+    );
     final lat = toDouble(map['lat']);
     final lng = toDouble(map['lng']);
     var online = lat == 0 && lng == 0;
@@ -404,11 +448,7 @@ class Product {
       oldPrice: oldPrice,
       newPrice: newPrice,
       discount: finalDiscount,
-      store: _text(
-        map['store'] ?? map['source'],
-        fallback: 'Store',
-        max: 80,
-      ),
+      store: _text(map['store'] ?? map['source'], fallback: 'Store', max: 80),
       category: _text(map['category'], fallback: 'General', max: 80),
       categoryGroup: _text(
         map['categoryGroup'] ?? map['category'],
@@ -437,7 +477,8 @@ class Product {
       countryCode: country,
       availableCountries: available,
       shipsTo: ships,
-      currency: _resolveCurrency(map),
+      currency: currency,
+      compareAtCurrency: compareAtCurrency,
       lat: lat,
       lng: lng,
       isOnline: online,
@@ -462,14 +503,14 @@ class Product {
       riskScore: toInt(map['riskScore']),
       aiVerdict: _cleanToken(map['aiVerdict'] ?? map['verdict']),
       aiVerdictLabel: _cleanToken(map['aiVerdictLabel']),
-      fakeDiscountRisk: map['fakeDiscountRisk']?.toString() ?? 'unknown',
-      dealDNA: dnaRaw is Map ? Map<String, dynamic>.from(dnaRaw) : const {},
-      priceAccuracy: map['priceAccuracy']?.toString() ?? 'estimated',
-      priceSource: map['priceSource']?.toString() ?? 'feed',
+      fakeDiscountRisk: map['fakeDiscountRisk']?.toString().trim() ?? '',
+      dealDNA: _asStringMap(dnaRaw),
+      priceAccuracy: _cleanToken(map['priceAccuracy']).toLowerCase(),
+      priceSource: map['priceSource']?.toString().trim() ?? '',
       finalPriceInStore: map.containsKey('finalPriceInStore')
           ? toBool(map['finalPriceInStore'])
-          : true,
-      priceNote: map['priceNote']?.toString().trim() ?? '',
+          : false,
+      priceNote: _text(map['priceNote'], max: 240),
       priceType: _firstText(map, ['priceType', 'price_type']),
       pricePeriod: _firstText(map, [
         'pricePeriod',
@@ -479,15 +520,14 @@ class Product {
       ]),
       shippingPrice: toDouble(map['shippingPrice'] ?? map['shipping_price']),
       freeShipping: toBool(map['freeShipping'] ?? map['free_shipping']),
-      estimatedDelivery:
-          map['estimatedDelivery']?.toString() ??
-          map['deliveryTime']?.toString() ??
-          '',
-      couponText:
-          map['couponText']?.toString() ??
-          map['coupon']?.toString() ??
-          map['promoCode']?.toString() ??
-          '',
+      estimatedDelivery: _text(
+        map['estimatedDelivery'] ?? map['deliveryTime'],
+        max: 120,
+      ),
+      couponText: _text(
+        map['couponText'] ?? map['coupon'] ?? map['promoCode'],
+        max: 160,
+      ),
       hasCoupon:
           toBool(map['hasCoupon']) ||
           ((map['couponText'] ?? map['coupon'] ?? map['promoCode'])
@@ -515,10 +555,10 @@ class Product {
           ? toDouble(map['sourceTrustScoreAtImport'])
           : null,
       mediaQuality: map['mediaQuality'] is Map
-          ? Map<String, dynamic>.from(map['mediaQuality'] as Map)
+          ? _asStringMap(map['mediaQuality'])
           : null,
       linkHealth: map['linkHealth'] is Map
-          ? Map<String, dynamic>.from(map['linkHealth'] as Map)
+          ? _asStringMap(map['linkHealth'])
           : null,
     );
   }
@@ -538,8 +578,13 @@ class Product {
     return countryCode == c;
   }
 
-  double get savings => oldPrice <= 0 ? 0.0 : oldPrice - newPrice;
-  bool get hasRealDiscount => oldPrice > newPrice;
+  double get savings => showsDiscount ? oldPrice - newPrice : 0;
+  bool get hasRealDiscount => showsDiscount;
+
+  /// Badge percent computed from the two prices. It is zero when the
+  /// currencies differ, the current price is missing, or the old price is
+  /// not higher.
+  bool get showsDiscount => discount > 0 && newPrice > 0 && oldPrice > newPrice;
   bool get isTrending =>
       views > 1000 || clicks > 150 || soldCount > 500 || reviewCount > 300;
   bool get isNearbyStore => !isOnline && lat != 0.0 && lng != 0.0;
@@ -548,8 +593,17 @@ class Product {
   bool get hasValidPrice => newPrice > 0;
   bool get hasAffiliateLink => affiliateUrl.isNotEmpty;
   bool get hasMultipleImages => images.length > 1;
-  String get priceLabel =>
-      priceAccuracy == 'live' ? 'product.priceCurrent' : 'product.approxPrice';
+  String get priceLabel {
+    switch (priceAccuracy) {
+      case 'live':
+        return 'product.priceCurrent';
+      case 'estimated':
+        return 'product.approxPrice';
+      default:
+        return '';
+    }
+  }
+
   String get ratingLabel => rating > 0 ? rating.toStringAsFixed(1) : '—';
   String get reviewLabel => reviewCount >= 1000
       ? '${(reviewCount / 1000).toStringAsFixed(1)}k'
@@ -579,6 +633,7 @@ class Product {
     'availableCountries': availableCountries,
     'shipsTo': shipsTo,
     'currency': currency,
+    if (compareAtCurrency.isNotEmpty) 'compareAtCurrency': compareAtCurrency,
     'lat': lat,
     'lng': lng,
     'isOnline': isOnline,

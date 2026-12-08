@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/errors/error_handler.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/price_utils.dart';
 import '../../models/product.dart';
 import '../../services/image_search_api.dart';
 import '../../services/settings_service.dart';
@@ -12,8 +13,10 @@ import '../../widgets/load_error_view.dart';
 import '../product_details/product_details_screen.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
-typedef ImageSearchFn =
-    Future<List<Product>> Function(Uint8List bytes, String filename);
+typedef ImageSearchFn = Future<List<Product>> Function(
+  Uint8List bytes,
+  String filename,
+);
 
 /// Pick or take a photo, upload it, and show matching products.
 class VisualSearchScreen extends StatefulWidget {
@@ -225,7 +228,11 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
           ),
           subtitle: Text(
             product.newPrice > 0
-                ? '${product.newPrice.toStringAsFixed(2)} ${product.currency}'
+                ? PriceUtils.formatListed(
+                    product.newPrice,
+                    product.currency,
+                    languageCode: Localizations.localeOf(context).languageCode,
+                  )
                 : product.store,
             style: TextStyle(color: muted),
           ),

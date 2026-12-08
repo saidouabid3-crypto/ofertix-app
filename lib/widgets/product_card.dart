@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/utils/price_utils.dart';
 import '../models/product.dart';
 import '../core/theme/app_theme.dart';
 import 'alvenook_brand.dart';
@@ -69,7 +71,12 @@ class ProductCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    '${product.newPrice.toStringAsFixed(2)}€',
+                    PriceUtils.formatListed(
+                      product.newPrice,
+                      product.currency,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
+                    ),
                     style: TextStyle(
                       color: text,
                       fontSize: 22,
@@ -77,7 +84,7 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (product.discount > 0) ...[
+                if (product.showsDiscount) ...[
                   const SizedBox(width: 6),
                   AlvenookDiscountBadge('-${product.discount}%'),
                 ],

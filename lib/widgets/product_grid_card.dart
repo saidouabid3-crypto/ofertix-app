@@ -149,8 +149,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
     widget.onFavorite?.call();
   }
 
-  bool get hasDiscount =>
-      product.discount > 0 && product.oldPrice > product.newPrice;
+  bool get hasDiscount => product.showsDiscount;
 
   String get sourceLabel {
     if (product.isOnline) return product.isGlobal ? 'Global' : 'Online';
@@ -163,10 +162,15 @@ class _ProductGridCardState extends State<ProductGridCard> {
     return value.toUpperCase();
   }
 
-  String _money(BuildContext context, double price, {bool monthly = false}) {
-    return PriceUtils.formatPrice(
+  String _money(
+    BuildContext context,
+    double price,
+    String currency, {
+    bool monthly = false,
+  }) {
+    return PriceUtils.formatListed(
       price,
-      product.currency,
+      currency,
       languageCode: context.locale.languageCode,
       monthly: monthly,
       monthlySuffix: 'price.perMonth'.tr(),
@@ -408,6 +412,8 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                               'sold': product.soldLabel,
                                             },
                                           )
+                                        : product.priceLabel.isEmpty
+                                        ? ''
                                         : product.priceLabel.tr(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -435,6 +441,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                                     _money(
                                                       context,
                                                       product.newPrice,
+                                                      product.currency,
                                                       monthly: product
                                                           .isMonthlyPrice,
                                                     ),
@@ -469,7 +476,13 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                         const SizedBox(width: 5),
                                         Flexible(
                                           child: Text(
-                                            _money(context, product.oldPrice),
+                                            _money(
+                                              context,
+                                              product.oldPrice,
+                                              product.compareAtCurrency.isEmpty
+                                                  ? product.currency
+                                                  : product.compareAtCurrency,
+                                            ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(

@@ -182,9 +182,8 @@ class FavoriteService {
       'category': data['category'] ?? '',
       'affiliateUrl': data['affiliateUrl'] ?? '',
       'country': data['country'] ?? 'global',
-      'currency': data['currency'] ?? 'EUR',
-      'oldPrice':
-          data['oldPrice'] ?? data['currentPrice'] ?? data['newPrice'] ?? 0,
+      'currency': data['currency'],
+      'oldPrice': data['oldPrice'],
       'newPrice': data['newPrice'] ?? data['currentPrice'] ?? 0,
       'discount': data['discount'] ?? 0,
     }, productId);

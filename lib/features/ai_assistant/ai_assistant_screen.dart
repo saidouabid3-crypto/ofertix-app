@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/price_utils.dart';
 import '../../widgets/premium_upgrade_bottom_sheet.dart';
 import '../../models/product.dart';
 import '../product_details/product_details_screen.dart';
@@ -866,19 +867,15 @@ class _MiniProductCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String get _price {
-    final currency = product.currency.trim().isEmpty ? '€' : product.currency;
-    final price = product.newPrice <= 0
-        ? ''
-        : product.newPrice.toStringAsFixed(2);
-    if (price.isEmpty) return '';
-    if (currency.toUpperCase() == 'EUR') return '$price €';
-    if (currency.toUpperCase() == 'USD') return '\$$price';
-    return '$price $currency';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final price = PriceUtils.formatListed(
+      product.newPrice,
+      product.currency,
+      languageCode: context.locale.languageCode,
+      monthly: product.isMonthlyPrice,
+      monthlySuffix: 'price.perMonth'.tr(),
+    );
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -931,7 +928,7 @@ class _MiniProductCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _price,
+                    price,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -1113,9 +1110,8 @@ class _BottomComposer extends StatelessWidget {
                   fontSize: 14,
                 ),
                 decoration: InputDecoration(
-                  hintText:
-                      'auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar'
-                          .tr(),
+                  hintText: 'auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar'
+                      .tr(),
                   hintStyle: TextStyle(
                     color: ui.muted,
                     fontWeight: FontWeight.w700,

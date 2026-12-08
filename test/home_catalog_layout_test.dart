@@ -118,11 +118,16 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
 
-  test('live home-feed rows parse, and one bad row is skipped', () {
+  test('live home-feed rows parse, and a bad nested field does not drop the row', () {
     final feed = HomeFeed.fromMap(_liveFeed());
 
-    expect(feed.hotDeals.map((p) => p.id), ['impact_38996_5011100430']);
-    final oppo = feed.hotDeals.single;
+    expect(feed.hotDeals.map((p) => p.id), [
+      'impact_38996_5011100430',
+      'poison',
+    ]);
+    expect(feed.hotDeals.last.name, 'Broken row');
+    expect(feed.hotDeals.last.newPrice, 0);
+    final oppo = feed.hotDeals.first;
     expect(oppo.newPrice, 59900);
     expect(oppo.oldPrice, 79900);
     expect(oppo.discount, 25);
@@ -139,7 +144,7 @@ void main() {
     expect(shirt.name, "Mens shirt New Men's Casual Blouse");
     expect(shirt.newPrice, 0);
     expect(shirt.oldPrice, 0);
-    expect(shirt.currency, 'EUR');
+    expect(shirt.currency, isEmpty);
     expect(shirt.image, isEmpty);
 
     expect(feed.stores.map((s) => s.name), ['OPPO']);
@@ -261,6 +266,9 @@ void main() {
     expect(errors.map((e) => e.exceptionAsString()).join('\n'), isEmpty);
     expect(find.textContaining('OPPO Reno13'), findsOneWidget);
     expect(find.textContaining("Men's"), findsOneWidget);
+    expect(find.textContaining('59.900'), findsWidgets);
+    expect(find.textContaining('599,00'), findsNothing);
+    expect(find.textContaining(r'US$'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

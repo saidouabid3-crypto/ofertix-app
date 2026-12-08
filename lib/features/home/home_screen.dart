@@ -277,9 +277,7 @@ class _HomeCatalog extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
-        const HomeSection(
-          builder: _homeAd,
-        ),
+        const HomeSection(builder: _homeAd),
         if (StoreFlags.showExperimental)
           HomeSection(
             builder: (context) => Padding(
@@ -424,10 +422,7 @@ class _HeaderIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _HeaderIconButton({
-    required this.icon,
-    required this.onTap,
-  });
+  const _HeaderIconButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -511,7 +506,10 @@ class _CleanSearchBar extends StatelessWidget {
           IconButton(
             tooltip: 'home.photoSearch'.tr(),
             onPressed: onPhotoSearch,
-            icon: Icon(Icons.photo_camera_outlined, color: AppThemeColors.text(context)),
+            icon: Icon(
+              Icons.photo_camera_outlined,
+              color: AppThemeColors.text(context),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -890,8 +888,8 @@ class _SectionHeader extends StatelessWidget {
             title,
             style: TextStyle(
               color: text,
-            fontSize: 17,
-                fontWeight: FontWeight.w700,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -921,7 +919,6 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
 
 int _columnsFor(double width) {
   if (width >= 1000) return 4;
@@ -963,7 +960,6 @@ class _ProductGrid extends StatelessWidget {
     );
   }
 }
-
 
 class _LoadingGrid extends StatelessWidget {
   @override
@@ -1081,10 +1077,9 @@ class _OfferHighlight extends StatelessWidget {
     final muted = AppThemeColors.muted(context);
     final surface = AppThemeColors.surface(context);
     final border = AppThemeColors.border(context);
-    final hasDiscount =
-        product.discount > 0 && product.oldPrice > product.newPrice;
+    final hasDiscount = product.showsDiscount;
     final price = product.newPrice > 0
-        ? PriceUtils.formatPrice(
+        ? PriceUtils.formatListed(
             product.newPrice,
             product.currency,
             languageCode: context.locale.languageCode,

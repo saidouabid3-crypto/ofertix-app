@@ -1,3 +1,6 @@
+import '../core/text/html_text.dart';
+import '../core/utils/price_utils.dart';
+
 class CouponModel {
   final String id;
   final String title;
@@ -44,13 +47,15 @@ class CouponModel {
   factory CouponModel.fromJson(Map<String, dynamic> json) {
     return CouponModel(
       id: json['id']?.toString() ?? '',
-      title: json['title']?.toString() ?? '',
+      title: HtmlText.decode(json['title']?.toString() ?? ''),
       code: _nullableText(json['code']),
-      store: json['store']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
+      store: HtmlText.decode(json['store']?.toString() ?? ''),
+      description: HtmlText.decode(json['description']?.toString() ?? ''),
       country: json['country']?.toString() ?? 'ES',
-      currency: json['currency']?.toString() ?? 'EUR',
-      discountLabel: json['discount_label']?.toString() ?? '',
+      currency:
+          PriceUtils.canonicalCurrency(json['currency']?.toString() ?? '') ??
+          '',
+      discountLabel: HtmlText.decode(json['discount_label']?.toString() ?? ''),
       expiresAt: json['expires_at']?.toString(),
       sourceUrl: _nullableText(json['source_url'] ?? json['sourceUrl']),
       createdBy: json['created_by']?.toString() ?? 'mobile_user',

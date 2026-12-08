@@ -30,7 +30,10 @@ void main() {
 
   test('a missing currency is not replaced with a euro sign', () {
     expect(PriceUtils.formatPrice(67.94, '', languageCode: 'es'), isEmpty);
-    expect(PriceUtils.formatPrice(67.94, 'GLOBAL', languageCode: 'es'), isEmpty);
+    expect(
+      PriceUtils.formatPrice(67.94, 'GLOBAL', languageCode: 'es'),
+      isEmpty,
+    );
   });
 
   test('Arabic US dollars keep the currency beside the amount', () {
@@ -44,6 +47,28 @@ void main() {
     expect(
       _visible(PriceUtils.formatPrice(10, r'US$', languageCode: 'ar')),
       '10,00 US\$',
+    );
+  });
+
+  test('a large euro amount is grouped and not divided', () {
+    expect(
+      _visible(PriceUtils.formatPrice(59900, 'EUR', languageCode: 'es')),
+      '59.900,00 €',
+    );
+    expect(
+      _visible(PriceUtils.formatPrice(32.99, 'GBP', languageCode: 'es')),
+      '32,99 £',
+    );
+  });
+
+  test('a missing currency still shows the amount and no euro sign', () {
+    expect(
+      _visible(PriceUtils.formatListed(67.94, '', languageCode: 'es')),
+      '67,94',
+    );
+    expect(
+      _visible(PriceUtils.formatListed(67.94, '', languageCode: 'es')),
+      isNot(contains('€')),
     );
   });
 
