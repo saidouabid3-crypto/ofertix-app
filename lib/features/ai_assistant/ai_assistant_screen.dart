@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/image_utils.dart';
 import '../../core/utils/price_utils.dart';
 import '../../widgets/premium_upgrade_bottom_sheet.dart';
 import '../../models/product.dart';
@@ -895,13 +896,13 @@ class _MiniProductCard extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   color: ui.surfaceSoft,
-                  child: product.image.trim().isEmpty
+                  child: ImageUtils.displayUrl(product.image).isEmpty
                       ? const Icon(
                           Icons.image_outlined,
                           color: AppColors.orange,
                         )
                       : Image.network(
-                          product.image,
+                          ImageUtils.displayUrl(product.image),
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => const Icon(
                             Icons.image_not_supported_outlined,
@@ -1110,8 +1111,9 @@ class _BottomComposer extends StatelessWidget {
                   fontSize: 14,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar'
-                      .tr(),
+                  hintText:
+                      'auto.ai_assistant_ai_assistant_screen.pregunta_que_quieres_comprar'
+                          .tr(),
                   hintStyle: TextStyle(
                     color: ui.muted,
                     fontWeight: FontWeight.w700,

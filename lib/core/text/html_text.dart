@@ -37,6 +37,50 @@ class HtmlText {
   static final RegExp _hex = RegExp(r'&#x([0-9a-fA-F]{1,6});');
   static final RegExp _namedPattern = RegExp(r'&([a-zA-Z][a-zA-Z0-9]+);');
 
+  /// Turns a quoted feature list into a sentence.
+  ///
+  /// OPPO and other feeds store `"AI Livephoto", "AI Editor"` as the
+  /// description. A truncated last quote is kept. A normal sentence is
+  /// returned unchanged.
+  static String featureList(String input) {
+    final text = input.trim();
+    if (text.length < 2 || !text.startsWith('"')) return input;
+    final matches = RegExp(r'"([^"]*)"').allMatches(text).toList();
+    if (matches.isEmpty) return input;
+
+    final parts = <String>[];
+    var cursor = 0;
+    for (var i = 0; i < matches.length; i++) {
+      final match = matches[i];
+      if (!_featureGap(text.substring(cursor, match.start), first: i == 0)) {
+        return input;
+      }
+      final piece = match.group(1)!.trim();
+      if (piece.isNotEmpty) parts.add(piece);
+      cursor = match.end;
+    }
+
+    final tail = text.substring(cursor);
+    if (tail.trim().isNotEmpty) {
+      final truncated = RegExp(r'^\s*,\s*"([^"]*)$').firstMatch(tail);
+      if (truncated == null) return input;
+      final piece = truncated.group(1)!.trim();
+      if (piece.isNotEmpty) parts.add(piece);
+    }
+
+    final singleComplete =
+        matches.length == 1 && tail.trim().isEmpty && parts.length == 1;
+    if (parts.length < 2 && !singleComplete) return input;
+    if (parts.isEmpty) return input;
+    return parts.join(', ');
+  }
+
+  static bool _featureGap(String gap, {required bool first}) {
+    final trimmed = gap.trim();
+    if (first) return trimmed.isEmpty;
+    return trimmed == ',';
+  }
+
   /// Decodes numeric and named entities, including a second pass for
   /// values that arrived double-encoded (`&amp;#039;`).
   static String decode(String input) {

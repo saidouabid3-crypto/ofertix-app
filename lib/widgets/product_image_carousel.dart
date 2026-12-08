@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/utils/image_utils.dart';
 
 class ProductImageCarousel extends StatefulWidget {
   final List<String> images;
@@ -24,7 +25,10 @@ class _ProductImageCarouselState extends State<ProductImageCarousel> {
   int _index = 0;
 
   List<String> get _slides {
-    final urls = widget.images.where((e) => e.startsWith('http')).toList();
+    final urls = widget.images
+        .map(ImageUtils.displayUrl)
+        .where((e) => e.isNotEmpty)
+        .toList();
     if (urls.isEmpty) return const [];
     return urls.length > 3 ? urls.take(3).toList() : urls;
   }

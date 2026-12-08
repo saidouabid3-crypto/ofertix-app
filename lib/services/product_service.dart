@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../core/config/api_endpoints.dart';
 import '../models/product.dart';
 import 'api_service.dart';
 
@@ -185,28 +186,137 @@ class ProductService {
     return map.values.toList();
   }
 
-  /// Returns products in the same category, excluding the current product.
+  /// Loads one public product from `GET /product-detail/{id}`.
+  ///
+  /// Returns null when the id is empty or the API has no row. Callers that
+  /// opened the product from a link use this before Firestore, so a skipped
+  /// Firebase startup does not replace the product with an error screen.
+  Future<Product?> getProductById(
+    String productId, {
+    String countryCode = 'es',
+  }) async {
+    final id = productId.trim();
+    if (id.isEmpty) return null;
+    try {
+      final response = await ApiService.instance.get(
+        ApiEndpoints.productDetailForCountry(id, countryCode),
+      );
+      return productFromDetailPayload(response, id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Reads the product object from a product-detail payload.
+  static Product? productFromDetailPayload(
+    dynamic response,
+    String fallbackId,
+  ) {
+    if (response is! Map) return null;
+    final map = Map<String, dynamic>.from(response);
+    final nested = map['product'];
+    final data = nested is Map ? Map<String, dynamic>.from(nested) : map;
+    final hasIdentity =
+        (data['id']?.toString().trim().isNotEmpty ?? false) ||
+        (data['name']?.toString().trim().isNotEmpty ?? false) ||
+        (data['title']?.toString().trim().isNotEmpty ?? false) ||
+        data.containsKey('newPrice') ||
+        data.containsKey('price');
+    if (!hasIdentity) return null;
+    return Product.tryFromMap(data, data['id']?.toString() ?? fallbackId);
+  }
+
+  /// Search text for products like [store] or, when the store is generic, [name].
+  static String similarQuery({required String store, required String name}) {
+    final cleaned = store.trim();
+    const generic = {'', 'store', 'online'};
+    if (!generic.contains(cleaned.toLowerCase())) return cleaned;
+    return name.trim();
+  }
+
+  /// Same-store products first, then the same category. The current product
+  /// is left out. Order follows [candidates], which is the API order.
+  static List<Product> pickSimilar({
+    required List<Product> candidates,
+    required String excludeId,
+    required String store,
+    required String category,
+    int limit = 8,
+  }) {
+    bool usable(Product product) {
+      if (product.id == excludeId) return false;
+      if (product.isExpired || product.newPrice <= 0) return false;
+      return true;
+    }
+
+    final usableList = candidates.where(usable).toList();
+    final storeKey = store.trim().toLowerCase();
+    final categoryKey = category.trim().toLowerCase();
+    final namedStore =
+        storeKey.isNotEmpty && storeKey != 'store' && storeKey != 'online';
+    final sameStore = namedStore
+        ? usableList
+              .where(
+                (product) => product.store.trim().toLowerCase() == storeKey,
+              )
+              .toList()
+        : <Product>[];
+    final sameCategory = sameStore.where((product) {
+      if (categoryKey.isEmpty || categoryKey == 'general') return false;
+      final cat = product.category.trim().toLowerCase();
+      final group = product.categoryGroup.trim().toLowerCase();
+      return cat == categoryKey || group == categoryKey;
+    }).toList();
+    final preferred = sameCategory.isNotEmpty ? sameCategory : sameStore;
+    if (preferred.isNotEmpty) return preferred.take(limit).toList();
+
+    if (categoryKey.isEmpty || categoryKey == 'general') {
+      return usableList.take(limit).toList();
+    }
+    return usableList
+        .where((product) {
+          final cat = product.category.trim().toLowerCase();
+          final group = product.categoryGroup.trim().toLowerCase();
+          return cat == categoryKey || group == categoryKey;
+        })
+        .take(limit)
+        .toList();
+  }
+
+  /// Products a shopper would recognise as similar.
+  ///
+  /// The search API is asked for the same store. The first page of
+  /// `/products` is only a fallback: that page is often unrelated parts,
+  /// not the other colours of the phone on screen.
   Future<List<Product>> getSimilarProducts({
     required String category,
     required String excludeId,
+    String store = '',
+    String name = '',
+    String countryCode = 'es',
     int limit = 8,
   }) async {
     try {
+      final query = similarQuery(store: store, name: name);
+      if (query.isNotEmpty) {
+        final remote = await _searchBackend(query, countryCode: countryCode);
+        final picked = pickSimilar(
+          candidates: remote,
+          excludeId: excludeId,
+          store: store,
+          category: category,
+          limit: limit,
+        );
+        if (picked.isNotEmpty) return picked;
+      }
       _similarProductsCache ??= await getProductsOnce(limit: 200);
-      final all = _similarProductsCache!;
-      final q = category.toLowerCase().trim();
-      return all
-          .where((p) {
-            if (p.id == excludeId) return false;
-            if (p.image.isEmpty || p.newPrice <= 0) return false;
-            if (q.isEmpty || q == 'general') return p.id != excludeId;
-            final hay = '${p.category} ${p.categoryGroup} ${p.name}'
-                .toLowerCase();
-            return hay.contains(q) ||
-                q.contains(p.category.toLowerCase().trim());
-          })
-          .take(limit)
-          .toList();
+      return pickSimilar(
+        candidates: _similarProductsCache!,
+        excludeId: excludeId,
+        store: store,
+        category: category,
+        limit: limit,
+      );
     } catch (_) {
       _similarProductsCache = null;
       return [];

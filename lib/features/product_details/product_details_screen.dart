@@ -85,9 +85,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   Future<void> _loadSimilarProducts() async {
     try {
+      final country = await _settingsService.getCountry();
       final results = await ProductService.instance.getSimilarProducts(
         category: widget.product.category,
         excludeId: widget.product.id,
+        store: widget.product.store,
+        name: widget.product.name,
+        countryCode: country,
       );
       if (mounted) setState(() => _similarProducts = results);
     } catch (_) {}
@@ -376,9 +380,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    final images = product.images.isNotEmpty
-        ? product.images
-        : (product.image.isNotEmpty ? [product.image] : <String>[]);
+    final images = product.images
+        .map(ImageUtils.displayUrl)
+        .where((url) => url.isNotEmpty)
+        .toList();
     final hasDescription =
         product.description.isNotEmpty &&
         product.description != product.name &&
@@ -627,8 +632,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
                 child: Text(
                   PriceUtils.ltr('${_imageIndex + 1} / ${images.length}'),
-                  style: TextStyle(
-                    color: AppThemeColors.text(context),
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1129,6 +1134,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               _isWatching
                   ? 'product.watchlist.added'.tr()
                   : 'product.watchlist.add'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
@@ -1148,6 +1156,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             icon: const Icon(Icons.notifications_rounded),
             label: Text(
               'product.priceAlert.priceDrop'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
@@ -1157,10 +1168,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           decoration: BoxDecoration(
             color: AppThemeColors.surface(context),
             borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppThemeColors.border(context)),
           ),
           child: IconButton(
             onPressed: _shareProduct,
-            icon: const Icon(Icons.share_rounded, color: Colors.white),
+            icon: Icon(
+              Icons.share_rounded,
+              color: AppThemeColors.text(context),
+            ),
           ),
         ),
       ],
@@ -1211,20 +1226,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(18),
                         ),
-                        child: CachedNetworkImage(
-                          imageUrl: p.image,
-                          height: 120,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => Container(
-                            height: 120,
-                            color: AppThemeColors.surfaceSoft(context),
-                            child: Icon(
-                              Icons.image_not_supported_rounded,
-                              color: AppThemeColors.muted(context),
-                            ),
-                          ),
-                        ),
+                        child: ImageUtils.displayUrl(p.image).isEmpty
+                            ? Container(
+                                height: 120,
+                                color: AppThemeColors.surfaceSoft(context),
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  color: AppThemeColors.muted(context),
+                                ),
+                              )
+                            : CachedNetworkImage(
+                                imageUrl: ImageUtils.displayUrl(p.image),
+                                height: 120,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  height: 120,
+                                  color: AppThemeColors.surfaceSoft(context),
+                                  child: Icon(
+                                    Icons.image_not_supported_rounded,
+                                    color: AppThemeColors.muted(context),
+                                  ),
+                                ),
+                              ),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(10),
@@ -1244,7 +1268,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _formatProductPrice(p),
+                              _formatProductPrice(p, monthly: true),
                               style: const TextStyle(
                                 color: AppColors.orange,
                                 fontSize: 15,
@@ -1336,6 +1360,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   icon: const Icon(Icons.shopping_bag_rounded, size: 20),
                   label: Text(
                     'common.open_offer'.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
@@ -1579,8 +1605,9 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(context)
-                            .withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(
+                          context,
+                        ).withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
