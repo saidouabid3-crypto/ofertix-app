@@ -1078,6 +1078,7 @@ class _OfferHighlight extends StatelessWidget {
     final surface = AppThemeColors.surface(context);
     final border = AppThemeColors.border(context);
     final hasDiscount = product.showsDiscount;
+    final photo = ImageUtils.displayUrl(product.image);
     final price = product.newPrice > 0
         ? PriceUtils.formatListed(
             product.newPrice,
@@ -1106,13 +1107,13 @@ class _OfferHighlight extends StatelessWidget {
                 child: SizedBox(
                   width: 88,
                   height: 88,
-                  child: product.image.isEmpty
+                  child: photo.isEmpty
                       ? ColoredBox(
                           color: AppThemeColors.surfaceSoft(context),
                           child: Icon(Icons.image_outlined, color: muted),
                         )
                       : CachedNetworkImage(
-                          imageUrl: ImageUtils.secureImageUrl(product.image),
+                          imageUrl: photo,
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => ColoredBox(
                             color: AppThemeColors.surfaceSoft(context),

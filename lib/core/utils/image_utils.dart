@@ -18,4 +18,26 @@ class ImageUtils {
             lower.contains('.webp') ||
             lower.contains('images'));
   }
+
+  /// A URL the phone image decoder can show.
+  ///
+  /// Catalog feeds sometimes store a product page, or an SVG logo, in the
+  /// image field. Flutter cannot decode those. Treating them as a photo
+  /// leaves a grey spinner and then a broken-image icon.
+  static bool canDecode(String url) {
+    final secured = secureImageUrl(url.trim());
+    final uri = Uri.tryParse(secured);
+    if (uri == null || uri.host.isEmpty) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return false;
+    final path = uri.path.toLowerCase();
+    if (path.endsWith('.svg')) return false;
+    return RegExp(r'\.(jpe?g|png|webp|gif|bmp)$').hasMatch(path);
+  }
+
+  /// HTTPS image URL, or empty when the value is not a decodable photo.
+  static String displayUrl(String url) {
+    final secured = secureImageUrl(url.trim());
+    return canDecode(secured) ? secured : '';
+  }
 }

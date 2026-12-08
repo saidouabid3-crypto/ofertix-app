@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/image_utils.dart';
 import '../../core/utils/price_utils.dart';
 import '../../models/price_alert.dart';
 import 'alerts_provider.dart';
@@ -66,7 +67,10 @@ class _AlertsBody extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'common.error'.tr(),
-              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 12),
             TextButton.icon(
@@ -108,7 +112,10 @@ class _AlertsBody extends StatelessWidget {
               Text(
                 'alerts.emptyHint'.tr(),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 13),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -150,7 +157,7 @@ class _AlertCard extends StatelessWidget {
     final name = alert.productName.isNotEmpty
         ? alert.productName
         : alert.productId;
-    final image = alert.image;
+    final image = ImageUtils.displayUrl(alert.image);
     final store = alert.store;
     final currency = alert.currency;
     final targetPrice = alert.targetPrice ?? 0;

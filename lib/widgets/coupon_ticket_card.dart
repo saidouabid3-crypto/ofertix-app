@@ -21,6 +21,14 @@ class CouponTicketCard extends StatelessWidget {
     this.onOpen,
   });
 
+  /// The offer terms live in the description. The code field is often empty,
+  /// and repeating a title that already says the same sentence adds nothing.
+  static bool _showsTerms(CouponModel coupon) {
+    final terms = coupon.description.trim();
+    if (terms.isEmpty) return false;
+    return terms.toLowerCase() != coupon.title.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -84,6 +92,15 @@ class CouponTicketCard extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
+          if (_showsTerms(coupon)) ...[
+            const SizedBox(height: 6),
+            Text(
+              coupon.description,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: muted, height: 1.35),
+            ),
+          ],
           if (DiscountLabel.format(coupon.discountLabel).isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
@@ -100,7 +117,10 @@ class CouponTicketCard extends StatelessWidget {
               onTap: onCopy,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 13,
+                ),
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white10 : AppColors.lightBackground,
                   borderRadius: BorderRadius.circular(18),

@@ -212,8 +212,14 @@ class Product {
     return const [];
   }
 
-  static String _text(dynamic value, {String fallback = '', int max = 500}) {
-    final raw = HtmlText.decode(value?.toString().trim() ?? '');
+  static String _text(
+    dynamic value, {
+    String fallback = '',
+    int max = 500,
+    bool featureList = false,
+  }) {
+    var raw = HtmlText.decode(value?.toString().trim() ?? '');
+    if (featureList) raw = HtmlText.featureList(raw);
     final resolved = raw.isEmpty ? fallback : raw;
     if (resolved.length <= max) return resolved;
     return resolved.substring(0, max).trimRight();
@@ -381,9 +387,9 @@ class Product {
     final available = toList(
       map['availableCountries'] ?? map['available_countries'],
     ).map((e) => e.toLowerCase()).toList();
-    final ships = toList(map['shipsTo'] ?? map['ships_to'])
-        .map((e) => e.toLowerCase())
-        .toList();
+    final ships = toList(
+      map['shipsTo'] ?? map['ships_to'],
+    ).map((e) => e.toLowerCase()).toList();
     final productCurrency = _resolveCurrency(map);
     final productUnit = CatalogPrice.unitHint(map);
     final currentPick = _pickPrice(
@@ -455,7 +461,12 @@ class Product {
         fallback: 'General',
         max: 80,
       ),
-      description: _text(map['description'], fallback: fullTitle, max: 1200),
+      description: _text(
+        map['description'],
+        fallback: fullTitle,
+        max: 1200,
+        featureList: true,
+      ),
       affiliateUrl: _url(
         map['affiliateUrl'] ??
             map['affiliate_url'] ??

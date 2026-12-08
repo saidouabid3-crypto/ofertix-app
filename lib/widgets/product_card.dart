@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/image_utils.dart';
 import '../core/utils/price_utils.dart';
 import '../models/product.dart';
 import '../core/theme/app_theme.dart';
@@ -40,11 +41,26 @@ class ProductCard extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
-                child: Image.network(
-                  product.image,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+                child: ImageUtils.displayUrl(product.image).isEmpty
+                    ? ColoredBox(
+                        color: AppThemeColors.surfaceSoft(context),
+                        child: Icon(
+                          Icons.image_outlined,
+                          color: AppThemeColors.muted(context),
+                        ),
+                      )
+                    : Image.network(
+                        ImageUtils.displayUrl(product.image),
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => ColoredBox(
+                          color: AppThemeColors.surfaceSoft(context),
+                          child: Icon(
+                            Icons.image_outlined,
+                            color: AppThemeColors.muted(context),
+                          ),
+                        ),
+                      ),
               ),
             ),
 
@@ -74,8 +90,9 @@ class ProductCard extends StatelessWidget {
                     PriceUtils.formatListed(
                       product.newPrice,
                       product.currency,
-                      languageCode: Localizations.localeOf(context)
-                          .languageCode,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
                     ),
                     style: TextStyle(
                       color: text,
