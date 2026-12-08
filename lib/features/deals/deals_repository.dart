@@ -7,7 +7,7 @@ class DealsRepository {
   Stream<List<Product>> getDeals({String countryCode = 'es'}) {
     return _repository.getProducts(countryCode: countryCode).map((products) {
       final deals = products.where((p) {
-        return p.hasRealDiscount || p.discount > 0 || p.isHot;
+        return p.showsDiscount || p.isHot;
       }).toList();
 
       deals.sort((a, b) => b.discount.compareTo(a.discount));

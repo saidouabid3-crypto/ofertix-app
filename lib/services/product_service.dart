@@ -70,7 +70,8 @@ class ProductService {
     final country = countryCode.toLowerCase();
 
     return snapshot.docs
-        .map((doc) => Product.fromMap(doc.data(), doc.id))
+        .map((doc) => Product.tryFromMap(doc.data(), doc.id))
+        .whereType<Product>()
         .where((p) {
           if (p.image.isEmpty) return false;
           if (p.newPrice <= 0) return false;
@@ -115,7 +116,8 @@ class ProductService {
     final country = countryCode.toLowerCase();
 
     final products = snapshot.docs
-        .map((doc) => Product.fromMap(doc.data(), doc.id))
+        .map((doc) => Product.tryFromMap(doc.data(), doc.id))
+        .whereType<Product>()
         .where((p) => _isDisplayableProduct(p, country: country))
         .toList();
 
@@ -142,18 +144,25 @@ class ProductService {
       );
 
       if (response is List) {
-        return response.map<Product>((item) {
-          final data = Map<String, dynamic>.from(item);
-          return Product.fromMap(data, data['id']?.toString() ?? '');
-        }).toList();
+        return response
+            .whereType<Map>()
+            .map((item) {
+              final data = Map<String, dynamic>.from(item);
+              return Product.tryFromMap(data, data['id']?.toString() ?? '');
+            })
+            .whereType<Product>()
+            .toList();
       }
 
       if (response is Map && response['products'] is List) {
-        final items = List<Map<String, dynamic>>.from(response['products']);
-
-        return items.map<Product>((item) {
-          return Product.fromMap(item, item['id']?.toString() ?? '');
-        }).toList();
+        return (response['products'] as List)
+            .whereType<Map>()
+            .map((item) {
+              final data = Map<String, dynamic>.from(item);
+              return Product.tryFromMap(data, data['id']?.toString() ?? '');
+            })
+            .whereType<Product>()
+            .toList();
       }
 
       return [];

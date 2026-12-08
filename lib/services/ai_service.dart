@@ -147,10 +147,7 @@ class AiService {
     return result.products;
   }
 
-  Future<dynamic> search({
-    required String message,
-    String country = 'ES',
-  }) {
+  Future<dynamic> search({required String message, String country = 'ES'}) {
     return analyzeShoppingQuery(query: message, countryCode: country);
   }
 
@@ -357,23 +354,21 @@ class AiService {
   }
 
   List<Product> _parseProducts(dynamic response) {
-    if (response is List) {
-      return response.map<Product>((item) {
-        final map = Map<String, dynamic>.from(item);
-
-        return Product.fromMap(map, map['id']?.toString() ?? '');
-      }).toList();
+    final raw = response is List
+        ? response
+        : (response is Map ? response['products'] : null);
+    if (raw is! List) return const [];
+    final products = <Product>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final map = <String, dynamic>{};
+      item.forEach((key, value) {
+        if (key != null) map[key.toString()] = value;
+      });
+      final product = Product.tryFromMap(map, map['id']?.toString() ?? '');
+      if (product != null) products.add(product);
     }
-
-    if (response is Map && response['products'] is List) {
-      final items = List<Map<String, dynamic>>.from(response['products']);
-
-      return items.map<Product>((item) {
-        return Product.fromMap(item, item['id']?.toString() ?? '');
-      }).toList();
-    }
-
-    return [];
+    return products;
   }
 }
 
@@ -571,11 +566,15 @@ class AiShoppingResult {
     for (final item in value) {
       if (item is! Map) continue;
 
-      final productMap = Map<String, dynamic>.from(item);
-
-      products.add(
-        Product.fromMap(productMap, productMap['id']?.toString() ?? ''),
+      final productMap = <String, dynamic>{};
+      item.forEach((key, value) {
+        if (key != null) productMap[key.toString()] = value;
+      });
+      final product = Product.tryFromMap(
+        productMap,
+        productMap['id']?.toString() ?? '',
       );
+      if (product != null) products.add(product);
     }
 
     return products;

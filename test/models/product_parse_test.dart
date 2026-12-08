@@ -32,7 +32,7 @@ void main() {
     expect(product.name, 'Product');
     expect(product.newPrice, 0);
     expect(product.id, isEmpty);
-    expect(product.currency, 'EUR');
+    expect(product.currency, isEmpty);
     expect(product.aiVerdict, isEmpty);
   });
 
@@ -75,5 +75,133 @@ void main() {
     expect(product.aiVerdict, isEmpty);
     expect(product.aiVerdictLabel, isEmpty);
     expect(product.hasApiVerdict, isFalse);
+  });
+
+  test(
+    'keeps an unmarked cent-sized price and the currency the API stored',
+    () {
+      final product = Product.fromMap({
+        'name': 'OPPO Reno13 Pro',
+        'newPrice': 59900.0,
+        'oldPrice': 79900.0,
+        'discount': 80,
+        'currency': 'EUR',
+      }, 'oppo');
+
+      expect(product.newPrice, 59900);
+      expect(product.oldPrice, 79900);
+      expect(product.currency, 'EUR');
+      expect(product.compareAtCurrency, 'EUR');
+      expect(product.discount, 25);
+      expect(product.showsDiscount, isTrue);
+    },
+  );
+
+  test('scales a price only when the response marks the unit', () {
+    final marked = Product.fromMap({
+      'name': 'OPPO Reno13 Pro',
+      'newPrice': 59900,
+      'oldPrice': 79900,
+      'currency': 'EUR',
+      'priceUnit': 'cents',
+    }, 'cents');
+    expect(marked.newPrice, 599);
+    expect(marked.oldPrice, 799);
+    expect(marked.discount, 25);
+
+    final centsField = Product.fromMap({
+      'name': 'Headset',
+      'newPriceCents': 1999,
+      'currency': 'USD',
+    }, 'field');
+    expect(centsField.newPrice, closeTo(19.99, 0.001));
+    expect(centsField.currency, 'USD');
+
+    final majorWins = Product.fromMap({
+      'name': 'Headset',
+      'newPrice': 19.99,
+      'newPriceCents': 1999,
+      'currency': 'USD',
+    }, 'major');
+    expect(majorWins.newPrice, 19.99);
+
+    final yen = Product.fromMap({
+      'name': 'Camera',
+      'newPrice': 59900,
+      'currency': 'JPY',
+      'priceUnit': 'cents',
+    }, 'yen');
+    expect(yen.newPrice, 59900);
+    expect(yen.currency, 'JPY');
+  });
+
+  test('a discount the two prices do not support is not shown', () {
+    final unsupported = Product.fromMap({
+      'name': 'Cable',
+      'newPrice': 90,
+      'oldPrice': 100,
+      'discount': 80,
+      'currency': 'EUR',
+    }, 'cable');
+    expect(unsupported.discount, 10);
+
+    final missingOld = Product.fromMap({
+      'name': 'Cable',
+      'newPrice': 90,
+      'oldPrice': 0,
+      'discount': 50,
+      'currency': 'EUR',
+    }, 'no-old');
+    expect(missingOld.discount, 0);
+    expect(missingOld.showsDiscount, isFalse);
+
+    final mixed = Product.fromMap({
+      'name': 'Cable',
+      'newPrice': 10,
+      'oldPrice': 20,
+      'discount': 50,
+      'currency': 'USD',
+      'oldPriceCurrency': 'EUR',
+    }, 'mixed');
+    expect(mixed.currency, 'USD');
+    expect(mixed.compareAtCurrency, 'EUR');
+    expect(mixed.discount, 0);
+    expect(mixed.showsDiscount, isFalse);
+  });
+
+  test('US and European price strings keep the same amount', () {
+    final us = Product.fromMap({
+      'name': 'Bundle',
+      'price': r'US$ 1,234.50',
+      'oldPrice': '2,000.00',
+      'currency': 'USD',
+    }, 'us');
+    expect(us.newPrice, 1234.5);
+    expect(us.oldPrice, 2000);
+    expect(us.currency, 'USD');
+
+    final eu = Product.fromMap({
+      'name': 'Bundle',
+      'price': '1.234,50 €',
+      'currency': 'EUR',
+    }, 'eu');
+    expect(eu.newPrice, 1234.5);
+  });
+
+  test('DHgate descriptions do not keep raw HTML entities', () {
+    const raw = "the screen don&#039;t come with frame &amp; a 6.4&quot; panel";
+    final product = Product.fromMap({
+      'name': 'Panel',
+      'description': raw,
+      'newPrice': 94.8,
+      'currency': 'USD',
+    }, 'dh');
+
+    expect(product.description, contains("don't"));
+    expect(product.description, contains('6.4"'));
+    expect(product.description, contains('frame & a'));
+    expect(product.description, isNot(contains('&#039;')));
+    expect(product.description, isNot(contains('&quot;')));
+    expect(product.description, isNot(contains('&amp;')));
   });
 }

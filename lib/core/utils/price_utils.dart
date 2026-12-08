@@ -40,6 +40,43 @@ class PriceUtils {
     return ltr('$money$monthlySuffix');
   }
 
+  /// Price for a card or a product page.
+  ///
+  /// Uses [formatPrice] when [currency] is a real code. When the API sent an
+  /// amount and no currency, the amount is still shown and no symbol is added.
+  static String formatListed(
+    double price,
+    String currency, {
+    String? languageCode,
+    bool monthly = false,
+    String monthlySuffix = '',
+  }) {
+    final formatted = formatPrice(
+      price,
+      currency,
+      languageCode: languageCode,
+      monthly: monthly,
+      monthlySuffix: monthlySuffix,
+    );
+    if (formatted.isNotEmpty) return formatted;
+    if (!price.isFinite || price <= 0) return '';
+    final number = formatAmount(price, languageCode: languageCode);
+    if (number.isEmpty) return '';
+    if (!monthly || monthlySuffix.isEmpty) return ltr(number);
+    return ltr('$number$monthlySuffix');
+  }
+
+  /// Grouped amount with no currency symbol.
+  static String formatAmount(
+    double price, {
+    String? languageCode,
+    int digits = 2,
+  }) {
+    if (!price.isFinite || price <= 0) return '';
+    final lang = (languageCode ?? '').toLowerCase().split(RegExp('[-_]')).first;
+    return _number(price, digits, usesCommaDecimal(lang));
+  }
+
   /// Keeps the amount and the currency together inside Arabic text.
   ///
   /// An LTR isolate is stronger than a mark: the trailing `US$` stays on the
@@ -51,7 +88,10 @@ class PriceUtils {
 
   /// `US$`, `$`, and `USD` are the same currency. Anything else must be ISO.
   static String? canonicalCurrency(String currency) {
-    final compact = currency.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    final compact = currency.trim().toUpperCase().replaceAll(
+      RegExp(r'\s+'),
+      '',
+    );
     if (compact.isEmpty || compact == 'NULL' || compact == 'GLOBAL') {
       return null;
     }
@@ -77,12 +117,7 @@ class PriceUtils {
   }) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Text(
-        value,
-        style: style,
-        maxLines: maxLines,
-        overflow: overflow,
-      ),
+      child: Text(value, style: style, maxLines: maxLines, overflow: overflow),
     );
   }
 
@@ -111,7 +146,9 @@ class PriceUtils {
       case 'EUR':
         return language == 'en' ? '€$number' : '$number €';
       case 'USD':
-        return language == 'en' || language.isEmpty ? '\$$number' : '$number US\$';
+        return language == 'en' || language.isEmpty
+            ? '\$$number'
+            : '$number US\$';
       case 'GBP':
         return language == 'en' || language.isEmpty ? '£$number' : '$number £';
       case 'JPY':

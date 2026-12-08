@@ -345,12 +345,28 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     }
   }
 
-  String _formatPrice(double price, {bool monthly = false}) {
-    return PriceUtils.formatPrice(
+  String _formatPrice(
+    double price, {
+    String? currency,
+    bool monthly = false,
+    bool monthlyOnlyWhenMarked = true,
+  }) {
+    return PriceUtils.formatListed(
       price,
-      widget.product.currency,
+      currency ?? widget.product.currency,
       languageCode: context.locale.languageCode,
-      monthly: monthly && widget.product.isMonthlyPrice,
+      monthly:
+          monthly && (!monthlyOnlyWhenMarked || widget.product.isMonthlyPrice),
+      monthlySuffix: 'price.perMonth'.tr(),
+    );
+  }
+
+  String _formatProductPrice(Product product, {bool monthly = false}) {
+    return PriceUtils.formatListed(
+      product.newPrice,
+      product.currency,
+      languageCode: context.locale.languageCode,
+      monthly: monthly && product.isMonthlyPrice,
       monthlySuffix: 'price.perMonth'.tr(),
     );
   }
@@ -367,8 +383,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         product.description.isNotEmpty &&
         product.description != product.name &&
         product.description != product.fullTitle;
-    final hasDiscount =
-        product.discount > 0 && product.oldPrice > product.newPrice;
+    final hasDiscount = product.showsDiscount;
     final galleryH = (MediaQuery.sizeOf(context).height * 0.40).clamp(
       260.0,
       380.0,
@@ -718,7 +733,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
               ),
             ),
-            if (product.newPrice > 0) ...[
+            if (product.priceAccuracy == 'estimated') ...[
               const SizedBox(height: 6),
               Text(
                 'dealVerdict.approxPriceNote'.tr(),
@@ -737,7 +752,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _formatPrice(product.oldPrice),
+                      _formatPrice(
+                        product.oldPrice,
+                        currency: product.compareAtCurrency,
+                        monthlyOnlyWhenMarked: false,
+                      ),
                       style: TextStyle(
                         color: AppThemeColors.muted(context),
                         fontSize: 16,
@@ -771,7 +790,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '(${product.reviewLabel})',
-                  style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
+                  style: TextStyle(
+                    color: AppThemeColors.muted(context),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ],
@@ -828,7 +850,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             const SizedBox(height: 10),
             Text(
               'ai.analysis.loading'.tr(),
-              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
+                fontSize: 12,
+              ),
             ),
           ] else if (aiErrorKey != null) ...[
             const SizedBox(height: 10),
@@ -875,25 +900,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
             ],
             if (result.confidence > 0 || result.score > 0) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (result.confidence > 0)
-                  _aiChip(
-                    Icons.shield_rounded,
-                    'ai.confidence'.tr(),
-                    '${(result.confidence * 100).round()}%',
-                  ),
-                if (result.score > 0)
-                  _aiChip(
-                    Icons.local_fire_department_rounded,
-                    'product.dealScore'.tr(),
-                    '${result.score}%',
-                  ),
-              ],
-            ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (result.confidence > 0)
+                    _aiChip(
+                      Icons.shield_rounded,
+                      'ai.confidence'.tr(),
+                      '${(result.confidence * 100).round()}%',
+                    ),
+                  if (result.score > 0)
+                    _aiChip(
+                      Icons.local_fire_department_rounded,
+                      'product.dealScore'.tr(),
+                      '${result.score}%',
+                    ),
+                ],
+              ),
             ],
             if (result.summary.isNotEmpty &&
                 !VerdictText.isRawKey(result.summary)) ...[
@@ -1177,9 +1202,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   decoration: BoxDecoration(
                     color: AppThemeColors.surface(context),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: AppThemeColors.border(context),
-                    ),
+                    border: Border.all(color: AppThemeColors.border(context)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1221,7 +1244,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _formatPrice(p.newPrice),
+                              _formatProductPrice(p),
                               style: const TextStyle(
                                 color: AppColors.orange,
                                 fontSize: 15,
@@ -1259,37 +1282,37 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           children: [
             Flexible(
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  product.newPrice > 0
-                      ? _formatPrice(product.newPrice, monthly: true)
-                      : 'productTrust.priceNeedsReviewShort'.tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: product.newPrice > 0
-                        ? AppThemeColors.text(context)
-                        : const Color(0xFF00675C),
-                    fontSize: product.newPrice > 0 ? 16 : 12,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                  ),
-                ),
-                if (product.newPrice > 0)
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   Text(
-                    'product.approxPrice'.tr(),
+                    product.newPrice > 0
+                        ? _formatPrice(product.newPrice, monthly: true)
+                        : 'productTrust.priceNeedsReviewShort'.tr(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppThemeColors.muted(context),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                      color: product.newPrice > 0
+                          ? AppThemeColors.text(context)
+                          : const Color(0xFF00675C),
+                      fontSize: product.newPrice > 0 ? 16 : 12,
+                      fontWeight: FontWeight.w900,
+                      height: 1,
                     ),
                   ),
-              ],
-            ),
+                  if (product.priceLabel.isNotEmpty)
+                    Text(
+                      product.priceLabel.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppThemeColors.muted(context),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -1299,26 +1322,26 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                ),
-                onPressed: openLink,
-                icon: const Icon(Icons.shopping_bag_rounded, size: 20),
-                label: Text(
-                  'common.open_offer'.tr(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
+                  onPressed: openLink,
+                  icon: const Icon(Icons.shopping_bag_rounded, size: 20),
+                  label: Text(
+                    'common.open_offer'.tr(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
-              ),
               ),
             ),
           ],
@@ -1381,10 +1404,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
     super.dispose();
   }
 
-  String get _currency {
-    final c = widget.product.currency.trim().toUpperCase();
-    return c.isEmpty ? 'EUR' : c;
-  }
+  String get _currency => widget.product.currency.trim().toUpperCase();
 
   Future<void> _submit() async {
     final raw = _priceController.text
@@ -1413,7 +1433,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
 
     try {
       final country = await widget.settingsService.getCountry();
-      final currency = await widget.settingsService.getCurrency();
 
       await PriceAlertsApi().create(
         PriceAlertDraft(
@@ -1423,7 +1442,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
           store: widget.product.store,
           currentPrice: widget.product.newPrice,
           targetPrice: targetPrice,
-          currency: currency.trim().isEmpty ? _currency : currency,
+          currency: _currency,
           country: country,
         ),
       );
@@ -1501,7 +1520,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
             if (currentPrice > 0)
               Text(
                 '${'product.priceAlert.currentPrice'.tr()}: '
-                '${currentPrice.toStringAsFixed(2)} $_currency',
+                '${PriceUtils.formatListed(currentPrice, _currency, languageCode: context.locale.languageCode)}',
                 style: TextStyle(
                   color: AppThemeColors.muted(context),
                   fontSize: 13,
@@ -1514,7 +1533,10 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: TextStyle(color: AppThemeColors.text(context), fontSize: 16),
+              style: TextStyle(
+                color: AppThemeColors.text(context),
+                fontSize: 16,
+              ),
               decoration: InputDecoration(
                 labelText: 'product.priceAlert.targetPrice'.tr(),
                 hintText: 'Optional. Leave empty for any drop.',
@@ -1557,7 +1579,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(context).withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(context)
+                            .withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

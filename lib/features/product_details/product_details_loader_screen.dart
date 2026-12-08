@@ -1,9 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../models/product.dart';
-import '../../providers/currency_provider.dart';
 import '../../services/firebase_service.dart';
 import '../../services/product_service.dart';
 import 'product_details_screen.dart';
@@ -20,7 +18,8 @@ class ProductDetailsLoaderScreen extends StatefulWidget {
       _ProductDetailsLoaderScreenState();
 }
 
-class _ProductDetailsLoaderScreenState extends State<ProductDetailsLoaderScreen> {
+class _ProductDetailsLoaderScreenState
+    extends State<ProductDetailsLoaderScreen> {
   Product? _product;
   String? _error;
 
@@ -67,11 +66,7 @@ class _ProductDetailsLoaderScreenState extends State<ProductDetailsLoaderScreen>
   @override
   Widget build(BuildContext context) {
     if (_product != null) {
-      final symbol = context.watch<CurrencyProvider>().symbol;
-      return ProductDetailsScreen(
-        product: _product!,
-        currencySymbol: symbol,
-      );
+      return ProductDetailsScreen(product: _product!);
     }
 
     return Scaffold(
