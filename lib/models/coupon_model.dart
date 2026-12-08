@@ -79,8 +79,10 @@ class CouponModel {
     return explicitCodes('$title\n$description');
   }
 
+  /// A label and its code stay on the same line. `\s` would let "Coupon" at
+  /// the end of "October Coupon" capture "October" from the next line.
   static final RegExp _labeledCode = RegExp(
-    '(?:coupon|c[oó]digo|code)(?![A-Za-z0-9])\\s*[:：]?\\s*["“\']?([A-Za-z0-9][A-Za-z0-9_-]{2,39})',
+    '(?<![A-Za-z0-9])(?:coupon|c[oó]digo|code)(?![A-Za-z0-9])[ \\t]*[:：]?[ \\t]*["“\']?([A-Za-z0-9][A-Za-z0-9_-]{2,39})',
     caseSensitive: false,
   );
 
@@ -104,13 +106,21 @@ class CouponModel {
     final found = <String>[];
     for (final match in _labeledCode.allMatches(text)) {
       final code = match.group(1)!.trim();
-      if (_codeStopwords.contains(code.toLowerCase())) continue;
+      if (!_looksLikeCode(code)) continue;
       if (found.any((item) => item.toLowerCase() == code.toLowerCase())) {
         continue;
       }
       found.add(code);
     }
     return found;
+  }
+
+  /// A labeled token is a code when it contains a digit (PROSALES06, M15)
+  /// or is written in capitals (KNEW). "October" is neither.
+  static bool _looksLikeCode(String code) {
+    if (_codeStopwords.contains(code.toLowerCase())) return false;
+    if (RegExp(r'\d').hasMatch(code)) return true;
+    return RegExp(r'^[A-Z][A-Z0-9_-]{2,39}$').hasMatch(code);
   }
 
   /// 50 with no votes is the API default, not a measured trust score.

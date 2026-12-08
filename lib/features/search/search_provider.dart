@@ -86,9 +86,11 @@ class SearchProvider extends ChangeNotifier {
         'sort': sortMode,
       };
 
-      final response = await ApiService.instance
-          .post(ApiEndpoints.productSearch, body: body)
-          .timeout(const Duration(seconds: 12));
+      final response = await ApiService.instance.post(
+        ApiEndpoints.productSearch,
+        body: body,
+        timeout: const Duration(seconds: 30),
+      );
 
       final data = JsonReaders.asMap(response);
       if (data != null) {

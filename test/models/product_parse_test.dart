@@ -234,6 +234,51 @@ void main() {
     );
   });
 
+  test('quoted feature lines stay readable when a quote is extra or cut off', () {
+    final extra = Product.fromMap({
+      'name': 'OPPO Find X9 Ultra',
+      'newPrice': 1499,
+      'currency': 'EUR',
+      'description':
+          '"Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×", "Cámaras Hasselblad | doble sensor de 200 MP", "Video Ultra Nítido 8K""',
+    }, 'ultra');
+    expect(
+      extra.description,
+      'Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×, Cámaras Hasselblad | doble sensor de 200 MP, Video Ultra Nítido 8K',
+    );
+
+    final single = Product.fromMap({
+      'name': 'OPPO SUPERVOOC',
+      'newPrice': 29,
+      'currency': 'EUR',
+      'description': '"SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto"',
+    }, 'charger');
+    expect(
+      single.description,
+      'SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto',
+    );
+
+    final clipped = Product.fromMap({
+      'name': 'OPPO Reno13 F',
+      'newPrice': 279,
+      'currency': 'EUR',
+      'description':
+          '"Livephoto Pro", "Diseño Iridiscente", "AI Flash Photo: brilla',
+    }, 'f');
+    expect(
+      clipped.description,
+      'Livephoto Pro, Diseño Iridiscente, AI Flash Photo: brilla',
+    );
+
+    final sentence = Product.fromMap({
+      'name': 'Panel',
+      'newPrice': 10,
+      'currency': 'USD',
+      'description': '"Hello" is a normal sentence, not a list',
+    }, 'sentence');
+    expect(sentence.description, '"Hello" is a normal sentence, not a list');
+  });
+
   test('an svg logo is not treated as a product photo', () {
     final product = Product.fromMap({
       'name': 'Mulerun Plus (Monthly)',

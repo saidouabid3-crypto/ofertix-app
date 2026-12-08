@@ -580,7 +580,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         color: AppThemeColors.surfaceSoft(context),
         child: Center(
           child: Icon(
-            Icons.image_not_supported_rounded,
+            Icons.image_outlined,
             color: AppThemeColors.muted(context),
             size: 64,
           ),
@@ -1233,7 +1233,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 height: 120,
                                 color: AppThemeColors.surfaceSoft(context),
                                 child: Icon(
-                                  Icons.image_not_supported_rounded,
+                                  Icons.image_outlined,
                                   color: AppThemeColors.muted(context),
                                 ),
                               )

@@ -43,6 +43,16 @@ void main() {
       ),
       ['KNEW'],
     );
+    expect(
+      CouponModel.explicitCodes('Use code "M15" to enjoy 15% off US\$90+'),
+      ['M15'],
+    );
+    expect(
+      CouponModel.explicitCodes(
+        'Start early — and stay longer. 20% off US\$120+ (Code: M20)',
+      ),
+      ['M20'],
+    );
 
     final unlabeled = CouponModel.fromJson({
       'title': 'AFF20',
@@ -51,5 +61,20 @@ void main() {
       'code': null,
     });
     expect(unlabeled.copyableCodes, isEmpty);
+  });
+
+  test('October Coupon is a title, not a copyable code', () {
+    final coupon = CouponModel.fromJson({
+      'id': 'impact_deal_12108_113570',
+      'title': 'October Coupon',
+      'code': null,
+      'store': 'DHgate',
+      'description': 'October Coupon',
+      'currency': 'EUR',
+    });
+
+    expect(coupon.copyableCodes, isEmpty);
+    expect(CouponModel.explicitCodes('March coupon\n'), isEmpty);
+    expect(CouponModel.explicitCodes('Exclusive 50% off coupons'), isEmpty);
   });
 }
