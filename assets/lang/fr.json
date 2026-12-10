@@ -1645,5 +1645,8 @@
     "equal": "Les deux totaux sont identiques.",
     "thisLess": "Cette offre coûte {} de moins.",
     "otherLess": "L’autre boutique coûte {} de moins."
-  }
+  },
+  "mkt.messages.blockUser": "Bloquer cette personne",
+  "mkt.messages.blockConfirm": "Bloquer cette personne ? Vous pouvez annuler le blocage dans Paramètres → Utilisateurs bloqués.",
+  "mkt.messages.blocked": "Compte bloqué. Vous ne pouvez plus envoyer de messages dans cette discussion."
 }

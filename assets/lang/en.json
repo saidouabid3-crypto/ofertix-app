@@ -1645,5 +1645,8 @@
     "equal": "Both totals are the same.",
     "thisLess": "This offer costs {} less.",
     "otherLess": "The other store costs {} less."
-  }
+  },
+  "mkt.messages.blockUser": "Block user",
+  "mkt.messages.blockConfirm": "Block this person? You can undo it in Settings → Blocked users.",
+  "mkt.messages.blocked": "User blocked. You can no longer send messages in this chat."
 }

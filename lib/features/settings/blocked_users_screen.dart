@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -18,28 +22,51 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   bool _loading = true;
   String? _error;
   List<String> _ids = [];
+  String? _loadedFor;
+  StreamSubscription<User?>? _authChanges;
+  int _loadVersion = 0;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _authChanges = AuthService.instance.authStateChanges().listen((user) {
+      if (mounted && user?.uid != _loadedFor) _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _authChanges?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
+    final uid = AuthService.instance.currentUserId;
+    final load = ++_loadVersion;
     setState(() {
+      _loadedFor = uid;
+      _ids = [];
       _loading = true;
       _error = null;
     });
     try {
-      await BlockService.instance.refresh();
       final ids = await BlockService.instance.blockedIds();
-      if (!mounted) return;
+      if (!mounted ||
+          load != _loadVersion ||
+          uid != AuthService.instance.currentUserId) {
+        return;
+      }
       setState(() {
         _ids = ids.toList()..sort();
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          load != _loadVersion ||
+          uid != AuthService.instance.currentUserId) {
+        return;
+      }
       setState(() {
         _loading = false;
         _error = error.toString();
@@ -48,12 +75,14 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   }
 
   Future<void> _unblock(String userId) async {
+    final uid = AuthService.instance.currentUserId;
+    if (uid == null || uid != _loadedFor) return;
     try {
       await BlockService.instance.unblock(userId);
-      if (!mounted) return;
+      if (!mounted || uid != AuthService.instance.currentUserId) return;
       setState(() => _ids.remove(userId));
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || uid != AuthService.instance.currentUserId) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -90,7 +119,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
         ),
       );
     }
-    if (_loading) {
+    if (_loading || _loadedFor != AuthService.instance.currentUserId) {
       return const Center(
         child: CircularProgressIndicator(color: AppColors.brand),
       );

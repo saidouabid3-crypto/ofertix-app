@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import '../../services/block_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_conversation.dart';
 import '../../models/marketplace_item.dart';
@@ -38,6 +39,8 @@ class _MarketplaceConversationScreenState
   List<MarketplaceMessage> _messages = const [];
   bool _loading = true;
   bool _sending = false;
+  bool _blocking = false;
+  bool _contactBlocked = false;
   bool _offerDialogOpen = false;
   bool _reviewDialogOpen = false;
   String? _error;
@@ -101,7 +104,12 @@ class _MarketplaceConversationScreenState
 
   Future<void> _send() async {
     final text = _controller.text.trim();
-    if (_sending || text.isEmpty || text.length > 1000) return;
+    if (_sending ||
+        _blocking ||
+        _contactBlocked ||
+        text.isEmpty ||
+        text.length > 1000)
+      return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _sending = true);
     try {
@@ -126,7 +134,7 @@ class _MarketplaceConversationScreenState
   }
 
   Future<void> _showOffer() async {
-    if (_offerDialogOpen || _sending) return;
+    if (_offerDialogOpen || _sending || _blocking || _contactBlocked) return;
     setState(() => _offerDialogOpen = true);
 
     final amountController = TextEditingController();
@@ -330,6 +338,48 @@ class _MarketplaceConversationScreenState
     );
   }
 
+  Future<void> _blockParticipant() async {
+    final uid = _uid;
+    if (uid.isEmpty ||
+        !_conversation.participants.contains(uid) ||
+        _blocking ||
+        _contactBlocked)
+      return;
+    final otherId = _conversation.otherUserId(uid);
+    if (otherId.isEmpty) return;
+    setState(() => _blocking = true);
+    try {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('mkt.messages.blockUser'.tr()),
+          content: Text('mkt.messages.blockConfirm'.tr()),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text('common.cancel'.tr()),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text('mkt.messages.blockUser'.tr()),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted || uid != _uid) return;
+      await BlockService.instance.block(otherId, reason: 'conversation');
+      if (!mounted || uid != _uid) return;
+      setState(() => _contactBlocked = true);
+    } catch (_) {
+      if (!mounted || uid != _uid) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('common.saveFailed'.tr())));
+    } finally {
+      if (mounted) setState(() => _blocking = false);
+    }
+  }
+
   void _scrollToEnd() {
     if (!_scrollController.hasClients) return;
     _scrollController.animateTo(
@@ -344,7 +394,15 @@ class _MarketplaceConversationScreenState
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? AppColors.background : AppColors.lightBackground;
     final text = isDark ? AppColors.text : AppColors.lightText;
-    final canOffer = _uid.isNotEmpty && _uid == _conversation.buyerId;
+    final canOffer =
+        !_contactBlocked && _uid.isNotEmpty && _uid == _conversation.buyerId;
+    final canBlock =
+        !_blocking &&
+        !_sending &&
+        !_contactBlocked &&
+        _uid.isNotEmpty &&
+        _conversation.participants.contains(_uid) &&
+        _conversation.otherUserId(_uid).isNotEmpty;
     final canReview =
         _uid.isNotEmpty &&
         _conversation.listingId.isNotEmpty &&
@@ -364,10 +422,25 @@ class _MarketplaceConversationScreenState
           onTap: _openParticipantProfile,
         ),
         actions: [
-          IconButton(
-            tooltip: 'mkt.profile.open'.tr(),
-            onPressed: _openParticipantProfile,
-            icon: const Icon(Icons.person_outline_rounded),
+          PopupMenuButton<String>(
+            onSelected: (action) {
+              if (action == 'block') {
+                _blockParticipant();
+              } else {
+                _openParticipantProfile();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'profile',
+                child: Text('mkt.profile.open'.tr()),
+              ),
+              if (canBlock)
+                PopupMenuItem(
+                  value: 'block',
+                  child: Text('mkt.messages.blockUser'.tr()),
+                ),
+            ],
           ),
           if (canOffer)
             IconButton(
@@ -386,13 +459,19 @@ class _MarketplaceConversationScreenState
       body: Column(
         children: [
           Expanded(child: _buildMessages(isDark)),
-          _Composer(
-            controller: _controller,
-            sending: _sending,
-            isDark: isDark,
-            onChanged: (_) => setState(() {}),
-            onSend: _send,
-          ),
+          if (_contactBlocked)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('mkt.messages.blocked'.tr()),
+            )
+          else
+            _Composer(
+              controller: _controller,
+              sending: _sending || _blocking,
+              isDark: isDark,
+              onChanged: (_) => setState(() {}),
+              onSend: _send,
+            ),
         ],
       ),
     );
