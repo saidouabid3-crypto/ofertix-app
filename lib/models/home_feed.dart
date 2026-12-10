@@ -122,17 +122,20 @@ class HomeFeed {
         ? Map<String, dynamic>.from(map['sections'])
         : <String, dynamic>{};
     final sectionDedupe = _HomeFeedProductDedupe();
+    final country = map['country']?.toString() ?? 'es';
 
     List<Product> parseProducts(dynamic raw, {_HomeFeedProductDedupe? dedupe}) {
       if (raw is! List) return const [];
-      return raw
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .where(_isVisibleHomeProduct)
-          .where((e) => dedupe?.add(e) ?? true)
-          .map((e) => Product.tryFromMap(e, e['id']?.toString() ?? ''))
-          .whereType<Product>()
-          .toList();
+      final results = <Product>[];
+      for (final value in raw.whereType<Map>()) {
+        final row = Map<String, dynamic>.from(value);
+        if (!_isVisibleHomeProduct(row)) continue;
+        if (!Product.acceptsCatalogCurrency(row, country: country)) continue;
+        final product = Product.tryFromMap(row, row['id']?.toString() ?? '');
+        if (product == null || !product.matchesCatalogMarket(country)) continue;
+        if (dedupe?.add(row) != false) results.add(product);
+      }
+      return results;
     }
 
     List<HomeFacet> parseFacets(dynamic raw) {
@@ -152,7 +155,7 @@ class HomeFeed {
     }
 
     return HomeFeed(
-      country: map['country']?.toString() ?? 'es',
+      country: country,
       currency: map['currency']?.toString() ?? 'EUR',
       seedDay: map['seedDay']?.toString() ?? '',
       variant: map['variant']?.toString() ?? 'A',
@@ -344,10 +347,14 @@ class ProductDetailAi {
         : <String, dynamic>{};
     List<Product> parseProducts(dynamic raw) {
       if (raw is! List) return const [];
-      return raw.whereType<Map>().map((e) {
-        final data = Map<String, dynamic>.from(e);
-        return Product.tryFromMap(data, data['id']?.toString() ?? '');
-      }).whereType<Product>().toList();
+      return raw
+          .whereType<Map>()
+          .map((e) {
+            final data = Map<String, dynamic>.from(e);
+            return Product.tryFromMap(data, data['id']?.toString() ?? '');
+          })
+          .whereType<Product>()
+          .toList();
     }
 
     final rawProduct = map['product'];

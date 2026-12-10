@@ -237,22 +237,37 @@ class Product {
     return PriceUtils.canonicalCurrency(value?.toString() ?? '') ?? '';
   }
 
+  static const _catalogCurrencyFields = [
+    'currency',
+    'currencyCode',
+    'currency_code',
+    'catalogCurrency',
+    'catalog_currency',
+    'normalizedCurrency',
+    'priceCurrency',
+  ];
+
+  /// Market prices must use a known, consistent source currency. Never use
+  /// the surrounding feed's currency as the price's own currency.
+  static bool acceptsCatalogCurrency(
+    Map<String, dynamic> map, {
+    required String country,
+  }) {
+    if (country.trim().toLowerCase() != 'es') return true;
+    final values = [
+      for (final key in _catalogCurrencyFields)
+        if ((map[key]?.toString().trim() ?? '').isNotEmpty) _currency(map[key]),
+    ];
+    return values.isNotEmpty && values.every((value) => value == 'EUR');
+  }
+
+  bool matchesCatalogMarket(String country) =>
+      country.trim().toLowerCase() != 'es' || currency == 'EUR';
+
   /// Currency stored on the product. An empty result stays empty.
   /// The catalog must not invent EUR for a price the API did not label.
-  static String _resolveCurrency(Map<String, dynamic> map) {
-    for (final key in [
-      'currency',
-      'currencyCode',
-      'catalogCurrency',
-      'catalog_currency',
-      'normalizedCurrency',
-      'priceCurrency',
-    ]) {
-      final code = _currency(map[key]);
-      if (code.isNotEmpty) return code;
-    }
-    return '';
-  }
+  static String _resolveCurrency(Map<String, dynamic> map) =>
+      _explicitCurrency(map, _catalogCurrencyFields);
 
   static String _explicitCurrency(Map<String, dynamic> map, List<String> keys) {
     for (final key in keys) {

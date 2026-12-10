@@ -32,7 +32,7 @@ void main() {
             'newPrice': 129,
             'oldPrice': 279,
             'discount': 54,
-            'currency': 'USD',
+            'currency': 'EUR',
             'store': 'FLEXTAIL',
             'image': 'https://cdn.example/lantern.jpg',
             'status': 'active',

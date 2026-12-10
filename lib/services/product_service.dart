@@ -64,7 +64,9 @@ class ProductService {
       limit: limit.clamp(1, 40).toInt(),
       countryCode: countryCode,
     );
-    final products = page.products.where(_isDisplayableProduct).toList();
+    final products = page.products
+        .where((p) => _isDisplayableProduct(p, country: countryCode))
+        .toList();
     products.sort(_sortProducts);
     return products;
   }
@@ -83,6 +85,9 @@ class ProductService {
     final country = countryCode.toLowerCase();
 
     final products = snapshot.docs
+        .where(
+          (doc) => Product.acceptsCatalogCurrency(doc.data(), country: country),
+        )
         .map((doc) => Product.tryFromMap(doc.data(), doc.id))
         .whereType<Product>()
         .where((p) => _isDisplayableProduct(p, country: country))
@@ -95,8 +100,9 @@ class ProductService {
   bool _isDisplayableProduct(Product p, {String? country}) {
     if (p.newPrice <= 0) return false;
     if (p.name.trim().isEmpty) return false;
+    final target = (country ?? 'es').trim().toLowerCase();
+    if (!p.matchesCatalogMarket(target)) return false;
     if (p.isOnline) return true;
-    final target = (country ?? 'es').toLowerCase();
     return p.country.toLowerCase() == target;
   }
 
@@ -162,10 +168,17 @@ class ProductService {
           : response is Map && response['products'] is List
           ? response['products'] as List
           : const [];
-      final parsed = rows.whereType<Map>().map((item) {
-        final data = Map<String, dynamic>.from(item);
-        return Product.tryFromMap(data, data['id']?.toString() ?? '');
-      }).whereType<Product>();
+      final parsed = rows
+          .whereType<Map>()
+          .map((item) {
+            final data = Map<String, dynamic>.from(item);
+            if (!Product.acceptsCatalogCurrency(data, country: countryCode)) {
+              return null;
+            }
+            return Product.tryFromMap(data, data['id']?.toString() ?? '');
+          })
+          .whereType<Product>()
+          .where((product) => product.matchesCatalogMarket(countryCode));
       final seen = <String>{};
       return CatalogSearch.acceptRankedResults(
         parsed.where((p) => p.id.isNotEmpty && seen.add(p.id)),

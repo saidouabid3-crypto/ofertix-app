@@ -95,21 +95,11 @@ class ScanService {
         }
         continue;
       }
-      final currencies =
-          [item['currency'], item['currencyCode'], item['currency_code']]
-              .whereType<String>()
-              .map((value) => value.trim().toUpperCase())
-              .where((value) => value.isNotEmpty)
-              .toSet();
-      if (country == 'es' &&
-          (currencies.length != 1 || !currencies.contains('EUR'))) {
-        continue;
-      }
-      final product = Product.tryFromMap(
-        Map<String, dynamic>.from(item),
-        item['id']?.toString() ?? '',
-      );
+      final data = Map<String, dynamic>.from(item);
+      if (!Product.acceptsCatalogCurrency(data, country: country)) continue;
+      final product = Product.tryFromMap(data, item['id']?.toString() ?? '');
       if (product != null &&
+          product.matchesCatalogMarket(country) &&
           product.id.isNotEmpty &&
           product.hasValidPrice &&
           seen.add(product.id)) {

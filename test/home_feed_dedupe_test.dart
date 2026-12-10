@@ -37,6 +37,34 @@ List<String> _ids(List products) =>
     products.map((p) => p.id as String).toList();
 
 void main() {
+  test('Spain feed keeps only consistently declared EUR offer prices', () {
+    final rows = [
+      _product('eur'),
+      _product('alias')
+        ..remove('currency')
+        ..['currency_code'] = 'eur',
+      {..._product('usd'), 'currency': 'USD'},
+      {..._product('conflict'), 'priceCurrency': 'GBP'},
+      _product('missing')..remove('currency'),
+      _product('invalid')..['currency'] = '??',
+      {
+        ..._product('nested'),
+        'newPrice': {'amount': 10, 'currency': 'USD'},
+      },
+    ];
+    final feed = HomeFeed.fromMap({
+      'country': 'ES',
+      'currency': 'EUR',
+      'sections': {'hotDeals': rows},
+      'products': rows,
+    });
+    expect(_ids(feed.hotDeals), ['eur', 'alias']);
+    expect(_ids(feed.products), ['eur', 'alias']);
+    expect(feed.products.last.currency, 'EUR');
+
+    final gb = HomeFeed.fromMap({'country': 'gb', 'products': rows});
+    expect(_ids(gb.products), contains('usd'));
+  });
   test('HomeFeed sections dedupe by id, URL, and SKU across source lists', () {
     final feed = HomeFeed.fromMap({
       'sections': {
@@ -101,10 +129,7 @@ void main() {
     expect(_ids(feed.products), ['flat-safe']);
   });
 
-  test(
-    'home category chips are shown by the surface visibility helper',
-    () {
-      expect(HomeSurfaceVisibility.showTopCategoryRail, isTrue);
-    },
-  );
+  test('home category chips are shown by the surface visibility helper', () {
+    expect(HomeSurfaceVisibility.showTopCategoryRail, isTrue);
+  });
 }
