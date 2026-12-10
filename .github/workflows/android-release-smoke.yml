@@ -58,11 +58,21 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/alvenook-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           set +o pipefail
           yes | "$sdk/sdkmanager" --licenses > /dev/null
           set -o pipefail
           "$sdk/sdkmanager" emulator "platform-tools" "system-images;android-34;google_apis;x86_64"
           echo no | "$sdk/avdmanager" create avd --force --name alvenook-smoke --package "system-images;android-34;google_apis;x86_64"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx alvenook-smoke
+          adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd alvenook-smoke -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/alvenook-emulator.log" 2>&1 &
           cat > android/app/google-services.json <<'JSON'
           {"project_info":{"project_number":"123456789012","project_id":"demo-alvenook-smoke","storage_bucket":"demo-alvenook-smoke.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.ofertix.app"}},"api_key":[{"current_key":"not-a-real-api-key"}]}],"configuration_version":"1"}
