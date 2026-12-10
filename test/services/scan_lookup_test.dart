@@ -32,13 +32,18 @@ void main() {
                       'currency': 'USD',
                     },
                     {
-                      'id': 'known',
-                      'name': 'Barcode reference',
-                      'source': 'Open Products Facts',
-                      'sourceUrl': 'https://world.openproductsfacts.org/product/3017620422003',
+                      'id': 'legacy',
+                      'name': 'Legacy reference',
+                      'source': 'open_food_facts',
                       'newPrice': 0,
                     },
                   ],
+                  'reference': {
+                    'name': 'Barcode reference',
+                    'source': 'Open Products Facts',
+                    'sourceUrl':
+                        'https://world.openproductsfacts.org/product/036000291452',
+                  },
                 },
               }),
               200,
