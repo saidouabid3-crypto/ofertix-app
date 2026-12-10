@@ -1651,5 +1651,8 @@
   "mkt.messages.blockConfirm": "هل تريد حظر هذا الشخص؟ يمكنك إلغاء الحظر من الإعدادات ← المستخدمون المحظورون.",
   "mkt.messages.blocked": "تم حظر المستخدم. لا يمكنك إرسال رسائل في هذه المحادثة.",
   "contribution.reviewRules": "قبل النشر، اقرأ قواعد المجتمع ووافق عليها.",
-  "contribution.acceptRules": "أوافق على القواعد"
+  "contribution.acceptRules": "أوافق على القواعد",
+  "scan.manualBarcode": "أدخل رمز الباركود",
+  "scan.lookupFailed": "البحث بالباركود غير متاح",
+  "scan.referenceOnly": "تم تحديد المنتج عبر Open Food Facts، لكن لم نجد عرضًا أو سعرًا."
 }

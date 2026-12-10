@@ -1,68 +1,91 @@
-import 'dart:convert';
-
-import 'package:http/http.dart' as http;
-
-import '../core/config/api_config.dart';
-import '../core/json/json_readers.dart';
+import '../core/config/api_endpoints.dart';
 import '../models/product.dart';
+import 'api_service.dart';
+import 'country_service.dart';
 import 'product_service.dart';
 
-// ─── Scan service — barcode → product name → Ofertix search ─────────────────
+class ScanLookup {
+  const ScanLookup(this.products, {this.referenceName});
+  final List<Product> products;
+  final String? referenceName;
+}
 
 class ScanService {
-  final ProductService _productService = ProductService();
+  ScanService({ApiService? api, Future<String> Function()? country})
+    : _api = api ?? ApiService.instance,
+      _country = country ?? CountryService.instance.getCurrentCountry;
 
-  static final _barcodeRe = RegExp(r'^\d{8,14}$');
+  final ApiService _api;
+  final Future<String> Function() _country;
 
-  Future<List<Product>> findByCode(String code) async {
-    final clean = code.trim();
-
-    // Barcode (EAN-8, EAN-13, UPC-A, etc.) — resolve via Open Food Facts first
-    if (_barcodeRe.hasMatch(clean)) {
-      final name = await _nameFromBarcode(clean);
-      if (name != null && name.trim().isNotEmpty) {
-        final results = await _productService.searchProducts(name.trim());
-        if (results.isNotEmpty) return results;
-      }
-      // Fall through to raw code search if name lookup or search fails
-    }
-
-    return await _productService.searchProducts(clean);
+  static String normalizeCode(String input) {
+    return String.fromCharCodes(
+      input.trim().runes.map((rune) {
+        if (rune >= 0x660 && rune <= 0x669) return 0x30 + rune - 0x660;
+        if (rune >= 0x6f0 && rune <= 0x6f9) return 0x30 + rune - 0x6f0;
+        return rune;
+      }),
+    );
   }
 
-  /// Calls Open Food Facts (free, no key) to get the product name for a barcode.
-  Future<String?> _nameFromBarcode(String barcode) async {
-    try {
-      final uri = Uri.parse(
-        '${ApiConfig.openFoodFactsProduct}/${Uri.encodeComponent(barcode)}.json',
+  static bool isBarcode(String value) =>
+      RegExp(r'^\d{8,14}$').hasMatch(normalizeCode(value));
+
+  Future<ScanLookup> findByCode(String input) async {
+    final code = normalizeCode(input);
+    if (code.isEmpty) return const ScanLookup([]);
+    final country = (await _country()).trim().toLowerCase();
+    if (!isBarcode(code)) {
+      return ScanLookup(
+        await ProductService().searchProducts(code, countryCode: country),
       );
-      final response = await http
-          .get(uri, headers: {'User-Agent': 'Ofertix/1.0'})
-          .timeout(const Duration(seconds: 6));
-
-      if (response.statusCode != 200) return null;
-
-      final data = JsonReaders.asMap(json.decode(response.body));
-      if (data == null || data['status'] != 1) return null;
-
-      final product = JsonReaders.asMap(data['product']) ?? <String, dynamic>{};
-
-      // Prefer localized Spanish name → generic name → brand + generic
-      final nameEs = (product['product_name_es'] ?? '').toString().trim();
-      final nameGen = (product['product_name'] ?? '').toString().trim();
-      final brand = (product['brands'] ?? '')
-          .toString()
-          .trim()
-          .split(',')
-          .first
-          .trim();
-
-      if (nameEs.isNotEmpty) return nameEs;
-      if (nameGen.isNotEmpty) return nameGen;
-      if (brand.isNotEmpty) return brand;
-      return null;
-    } catch (_) {
-      return null;
     }
+    final result = await _api.post(
+      ApiEndpoints.scanProduct,
+      body: {'code': code, 'countryCode': country},
+    );
+    final raw = result is Map ? result : const {};
+    final data = raw['data'] is Map ? raw['data'] as Map : raw;
+    if (data['products'] is! List) {
+      throw const FormatException('Missing barcode lookup results');
+    }
+    final products = <Product>[];
+    final seen = <String>{};
+    String? referenceName;
+    final reference = data['reference'];
+    if (reference is Map && reference['name'] is String) {
+      final name = (reference['name'] as String).trim();
+      if (name.isNotEmpty) referenceName = name;
+    }
+    for (final item in (data['products'] as List).whereType<Map>()) {
+      // Compatible with old servers, where the food database returned a row
+      // in products. This is a label, never a price or a purchasable offer.
+      if (item['source'] == 'open_food_facts') {
+        final name = item['name']?.toString().trim() ?? '';
+        if (referenceName == null && name.isNotEmpty) referenceName = name;
+        continue;
+      }
+      final currencies =
+          [item['currency'], item['currencyCode'], item['currency_code']]
+              .whereType<String>()
+              .map((value) => value.trim().toUpperCase())
+              .where((value) => value.isNotEmpty)
+              .toSet();
+      if (country == 'es' &&
+          (currencies.length != 1 || !currencies.contains('EUR'))) {
+        continue;
+      }
+      final product = Product.tryFromMap(
+        Map<String, dynamic>.from(item),
+        item['id']?.toString() ?? '',
+      );
+      if (product != null &&
+          product.id.isNotEmpty &&
+          product.hasValidPrice &&
+          seen.add(product.id)) {
+        products.add(product);
+      }
+    }
+    return ScanLookup(products, referenceName: referenceName);
   }
 }

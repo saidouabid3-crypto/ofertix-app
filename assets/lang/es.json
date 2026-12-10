@@ -1650,5 +1650,8 @@
   "mkt.messages.blockConfirm": "¿Quieres bloquear a esta persona? Puedes deshacerlo en Ajustes → Usuarios bloqueados.",
   "mkt.messages.blocked": "Usuario bloqueado. Ya no puedes enviar mensajes en este chat.",
   "contribution.reviewRules": "Antes de publicar, lee y acepta las normas de la comunidad.",
-  "contribution.acceptRules": "Acepto las normas"
+  "contribution.acceptRules": "Acepto las normas",
+  "scan.manualBarcode": "Introduce un código de barras",
+  "scan.lookupFailed": "La búsqueda por código no está disponible",
+  "scan.referenceOnly": "Identificado por Open Food Facts. No hay oferta ni precio de tienda."
 }

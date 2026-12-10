@@ -113,5 +113,8 @@
   "mkt.messages.blockConfirm": "Diese Person blockieren? Du kannst sie unter Einstellungen → Blockierte Personen wieder freigeben.",
   "mkt.messages.blocked": "Person blockiert. Du kannst in diesem Chat keine Nachrichten mehr senden.",
   "contribution.reviewRules": "Lies und akzeptiere die Community-Regeln, bevor du etwas veröffentlichst.",
-  "contribution.acceptRules": "Ich akzeptiere die Regeln"
+  "contribution.acceptRules": "Ich akzeptiere die Regeln",
+  "scan.manualBarcode": "Barcode eingeben",
+  "scan.lookupFailed": "Barcodesuche nicht verfügbar",
+  "scan.referenceOnly": "Von Open Food Facts erkannt. Kein Angebot oder Preis gefunden."
 }

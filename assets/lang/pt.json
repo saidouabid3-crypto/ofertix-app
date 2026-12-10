@@ -113,5 +113,8 @@
   "mkt.messages.blockConfirm": "Bloquear esta pessoa? Pode desbloqueá-la em Definições → Utilizadores bloqueados.",
   "mkt.messages.blocked": "Utilizador bloqueado. Já não pode enviar mensagens nesta conversa.",
   "contribution.reviewRules": "Antes de publicar, lê e aceita as regras da comunidade.",
-  "contribution.acceptRules": "Aceito as regras"
+  "contribution.acceptRules": "Aceito as regras",
+  "scan.manualBarcode": "Introduza um código de barras",
+  "scan.lookupFailed": "Pesquisa por código indisponível",
+  "scan.referenceOnly": "Identificado pelo Open Food Facts. Nenhuma oferta ou preço encontrado."
 }
