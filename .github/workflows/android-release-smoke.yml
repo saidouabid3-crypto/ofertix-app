@@ -11,6 +11,12 @@ on:
       - "android/**"
       - "assets/**"
       - "pubspec.*"
+  pull_request:
+    branches:
+      - dot/alvenook-release-review
+    paths:
+      - ".github/workflows/android-release-smoke.yml"
+      - "integration_test/**"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +28,7 @@ concurrency:
 
 jobs:
   smoke:
-    if: github.ref == 'refs/heads/dot/alvenook-android-smoke'
+    if: github.ref == 'refs/heads/dot/alvenook-android-smoke' || (github.head_ref == 'dot/alvenook-android-smoke' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -76,8 +82,6 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 95 "$STAGING_URL/health/ready" | python3 -c 'import json,sys; assert json.load(sys.stdin)["data"]["firebase"] == "not_configured"'
-          flutter --version
-          adb devices -l
           flutter pub get --enforce-lockfile
           flutter test integration_test/release_android_smoke_test.dart -d emulator-5554 --no-pub --dart-define="API_URL=$STAGING_URL" --dart-define=INCLUDE_ADMIN=true
 
