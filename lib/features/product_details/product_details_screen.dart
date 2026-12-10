@@ -714,6 +714,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             letterSpacing: 1.2,
           ),
         ),
+        if (product.selectedSize.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            'product.variantSize'.tr(namedArgs: {'size': product.selectedSize}),
+            style: TextStyle(
+              color: AppThemeColors.text(context),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -737,7 +748,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             if (product.priceAccuracy == 'estimated') ...[
               const SizedBox(height: 6),
               Text(
-                'dealVerdict.approxPriceNote'.tr(),
+                product.needsCheckoutShipping
+                    ? 'product.shippingAtCheckout'.tr()
+                    : 'dealVerdict.approxPriceNote'.tr(),
                 style: TextStyle(
                   color: AppThemeColors.muted(context),
                   fontSize: 12,
@@ -1617,8 +1630,9 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(context)
-                            .withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(
+                          context,
+                        ).withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

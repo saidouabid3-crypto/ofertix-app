@@ -1653,5 +1653,7 @@
   "contribution.acceptRules": "I accept the rules",
   "scan.manualBarcode": "Enter a barcode",
   "scan.lookupFailed": "Barcode lookup is unavailable",
-  "scan.referenceOnly": "Product identification only. No verified store price."
+  "scan.referenceOnly": "Product identification only. No verified store price.",
+  "product.variantSize": "Size {size}",
+  "product.shippingAtCheckout": "Catalog price. Check shipping and the final total at checkout."
 }

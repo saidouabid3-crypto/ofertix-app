@@ -116,5 +116,7 @@
   "contribution.acceptRules": "Accetto le regole",
   "scan.manualBarcode": "Inserisci un codice a barre",
   "scan.lookupFailed": "Ricerca per codice non disponibile",
-  "scan.referenceOnly": "Solo identificazione del prodotto. Nessun prezzo del negozio verificato."
+  "scan.referenceOnly": "Solo identificazione del prodotto. Nessun prezzo del negozio verificato.",
+  "product.variantSize": "Taglia {size}",
+  "product.shippingAtCheckout": "Prezzo di catalogo. Verifica spedizione e totale al pagamento."
 }

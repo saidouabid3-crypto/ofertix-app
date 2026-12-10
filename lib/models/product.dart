@@ -52,6 +52,7 @@ class Product {
   final String aiVerdictLabel;
   final String fakeDiscountRisk;
   final Map<String, dynamic> dealDNA;
+  final String selectedSize;
   final String priceAccuracy;
   final String priceSource;
   final bool finalPriceInStore;
@@ -127,6 +128,7 @@ class Product {
     required this.aiVerdictLabel,
     required this.fakeDiscountRisk,
     required this.dealDNA,
+    this.selectedSize = '',
     required this.priceAccuracy,
     required this.priceSource,
     required this.finalPriceInStore,
@@ -161,6 +163,12 @@ class Product {
         period == 'month' ||
         period == 'monthly';
   }
+
+  bool get needsCheckoutShipping =>
+      priceAccuracy == 'estimated' &&
+      !isMonthlyPrice &&
+      !freeShipping &&
+      shippingPrice <= 0;
 
   /// True only when the API sent a real verdict. Empty, "wait", and
   /// "unknown" are not verdicts.
@@ -518,6 +526,7 @@ class Product {
       aiVerdictLabel: _cleanToken(map['aiVerdictLabel']),
       fakeDiscountRisk: map['fakeDiscountRisk']?.toString().trim() ?? '',
       dealDNA: _asStringMap(dnaRaw),
+      selectedSize: _cleanToken(map['size']),
       priceAccuracy: _cleanToken(map['priceAccuracy']).toLowerCase(),
       priceSource: map['priceSource']?.toString().trim() ?? '',
       finalPriceInStore: map.containsKey('finalPriceInStore')
@@ -667,6 +676,7 @@ class Product {
     'aiVerdictLabel': aiVerdictLabel,
     'fakeDiscountRisk': fakeDiscountRisk,
     'dealDNA': dealDNA,
+    if (selectedSize.isNotEmpty) 'size': selectedSize,
     'priceAccuracy': priceAccuracy,
     'priceSource': priceSource,
     'finalPriceInStore': finalPriceInStore,

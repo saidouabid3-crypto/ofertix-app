@@ -2,6 +2,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ofertix/models/product.dart';
 
 void main() {
+  test('keeps the scanned size without treating unknown shipping as free', () {
+    final offer = Product.fromMap({
+      'name': 'Samba OG',
+      'size': '36 2/3',
+      'newPrice': 40,
+      'currency': 'EUR',
+      'priceAccuracy': 'estimated',
+    }, 'variant-eur');
+    expect(offer.selectedSize, '36 2/3');
+    expect(offer.needsCheckoutShipping, true);
+    expect(offer.freeShipping, false);
+    expect(Product.fromMap(offer.toMap(), offer.id).selectedSize, '36 2/3');
+    final confirmedFree = Product.fromMap({
+      ...offer.toMap(),
+      'freeShipping': true,
+    }, offer.id);
+    expect(confirmedFree.needsCheckoutShipping, false);
+  });
+
   test('parses messy prices and drops unsafe image links', () {
     final product = Product.fromMap({
       'title': 'Auriculares',
