@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/config/api_endpoints.dart';
 import '../models/product.dart';
 import 'auth_service.dart';
+import 'guest_watchlist_migration.dart';
 import 'saved_items_api.dart';
 
 /// Watchlist service with split guest/auth behavior:
@@ -186,31 +187,22 @@ class WatchlistService {
 
   // ─── Post-login migration ──────────────────────────────────────────────────
 
-  /// Copies locally-saved guest rows to `POST /api/watchlist`.
-  ///
-  /// Call this once immediately after a successful login or registration.
-  /// Safe to call even if there are no local items — exits early.
+  bool _migrating = false;
+
+  /// Copies guest items after login, retaining every unconfirmed row locally.
   Future<void> migrateLocalToFirestore() async {
-    if (!_isAuthenticated) return;
-    final localItems = await _readLocalRaw();
-    if (localItems.isEmpty) return;
-
-    int migrated = 0;
-    for (final m in localItems) {
-      try {
-        final id = m['id']?.toString() ?? '';
-        if (id.isEmpty) continue;
-        await _api.save(ApiEndpoints.watchlist, id);
-        migrated++;
-      } catch (_) {
-        // Never block login for a failed watchlist migration.
-      }
-    }
-
-    // Clear local storage only when at least one item was successfully
-    // written. If every Firestore write failed, keep local data intact.
-    if (migrated > 0) {
-      await _writeLocalRaw([]);
+    final uid = _auth.currentUserId;
+    if (uid == null || uid.trim().isEmpty || _migrating) return;
+    _migrating = true;
+    try {
+      await migrateGuestWatchlist(
+        readLocal: _readLocalRaw,
+        writeLocal: _writeLocalRaw,
+        sessionIsCurrent: () => _auth.currentUserId == uid,
+        save: (id) => _api.save(ApiEndpoints.watchlist, id, expectedUid: uid),
+      );
+    } finally {
+      _migrating = false;
     }
   }
 }
