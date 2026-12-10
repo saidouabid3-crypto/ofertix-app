@@ -36,12 +36,23 @@ member = account(f'member-{uuid4().hex[:8]}@qa.invalid')
 expect(requests.get(f'{api}/setup/admin', timeout=timeout), 401)
 expect(member.get(f'{api}/setup/admin', timeout=timeout), 403)
 expect(owner.get(f'{api}/setup/admin', timeout=timeout), 200)
-reel = expect(member.post(
-    f'{api}/smart-reels/upload',
-    data={'title': 'QA MP4', 'store': 'QA Store', 'current_price': '10', 'currency': 'EUR'},
-    files={'video': ('fixture.mp4', fixture, 'video/mp4')},
-    timeout=timeout,
-), 200).json()['data']
+contributor = f'{api}/api/account/community-acceptance'
+status = expect(member.get(contributor, timeout=timeout), 200).json()['data']
+assert not status['accepted']
+
+
+def upload():
+    return member.post(
+        f'{api}/smart-reels/upload',
+        data={'title': 'QA MP4', 'store': 'QA Store', 'current_price': '10', 'currency': 'EUR'},
+        files={'video': ('fixture.mp4', fixture, 'video/mp4')},
+        timeout=timeout,
+    )
+
+
+expect(upload(), 428)
+expect(member.post(contributor, json={'version': status['version']}, timeout=timeout), 200)
+reel = expect(upload(), 200).json()['data']
 assert reel['status'] == 'pending'
 reel_id = reel['id']
 
@@ -59,6 +70,10 @@ expect(member.post(f'{moderation}/approve', json={}, timeout=timeout), 403)
 expect(owner.post(f'{moderation}/approve', json={}, timeout=timeout), 200)
 published = public_item()
 assert published and published['status'] == 'approved'
+expect(owner.post(f'{api}/smart-reels/{reel_id}/report', timeout=timeout), 200)
+queue = expect(owner.get(f'{api}/admin/reports', timeout=timeout), 200).json()['data']['reports']
+assert any(row['targetId'] == reel_id and row['reporterId'] == owner.qa_uid for row in queue)
+
 url = published['video_mp4_url'].replace('10.0.2.2', '127.0.0.1')
 assert url.startswith(f'{api}/qa-media/')
 media_response = expect(requests.get(url, timeout=timeout), 200)

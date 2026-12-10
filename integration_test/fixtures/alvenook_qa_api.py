@@ -54,6 +54,10 @@ def store_fixture(video):
 cloudinary_upload_service.upload_reel_video = store_fixture
 db.collection('products').document('qa-catalog-a').set({
     'name': 'QA wireless headset', 'currency': 'EUR', 'newPrice': 29.5,
+    'gtin': '3017620422003', 'country': 'es', 'countryCode': 'es',
+    'availableCountries': ['es'], 'status': 'active', 'visibleToUsers': True,
+    'affiliateUrl': 'https://example.invalid/deal', 'qualityScore': 90,
+    'trustStatus': 'trusted', 'admissionStatus': 'approved',
     'image': 'https://example.invalid/headset.jpg', 'store': 'QA Store',
 })
 app.mount('/qa-media', StaticFiles(directory=media), name='qa-media')

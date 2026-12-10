@@ -42,6 +42,7 @@ wait_for 'http://127.0.0.1:9099/emulator/v1/projects/demo-alvenook-smoke/config'
   exec env -i PATH="$PATH" HOME="$HOME" PYTHONPATH="$fixtures:$api_root" \
     FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
     GCLOUD_PROJECT=demo-alvenook-smoke ENABLE_PRODUCT_SYNC_WORKER=false \
+    REQUIRE_COMMUNITY_ACCEPTANCE_ON_UPLOAD=true \
     OFERTIX_ADMIN_EMAILS=owner@qa.invalid STRICT_ROUTE_IMPORTS=true \
     ALVENOOK_QA_MEDIA="$work/media" "$python" -m uvicorn alvenook_qa_api:app \
     --host 127.0.0.1 --port 8765
