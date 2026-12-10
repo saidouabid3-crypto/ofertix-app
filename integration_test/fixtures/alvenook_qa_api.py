@@ -31,6 +31,7 @@ class EmulatorCredentials(credentials.Base):
 firebase_admin.initialize_app(EmulatorCredentials(), {'projectId': PROJECT})
 
 from fastapi.staticfiles import StaticFiles
+from core.firebase import db
 from main import app
 from services.cloudinary_upload_service import cloudinary_upload_service
 
@@ -51,4 +52,8 @@ def store_fixture(video):
 
 
 cloudinary_upload_service.upload_reel_video = store_fixture
+db.collection('products').document('qa-catalog-a').set({
+    'name': 'QA wireless headset', 'currency': 'EUR', 'newPrice': 29.5,
+    'image': 'https://example.invalid/headset.jpg', 'store': 'QA Store',
+})
 app.mount('/qa-media', StaticFiles(directory=media), name='qa-media')

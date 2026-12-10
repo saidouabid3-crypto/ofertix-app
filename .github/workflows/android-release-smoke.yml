@@ -99,7 +99,7 @@ jobs:
         run: |
           set -euo pipefail
           api="$RUNNER_TEMP/ofertix-api-qa"
-          api_sha=d498444542aed98d0e1a3a0d9df5aaa30ce40d9a
+          api_sha=2570268845dc65d5985887f7529eaef34faa2a76
           git init -q "$api"
           git -C "$api" fetch --no-tags --depth=1 https://github.com/saidouabid3-crypto/ofertix-api.git "$api_sha"
           git -C "$api" checkout -q --detach FETCH_HEAD
