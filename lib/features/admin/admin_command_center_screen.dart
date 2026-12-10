@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import 'admin_import_intelligence_screen.dart';
 import 'admin_public_catalog_screen.dart';
 import 'admin_logs_screen.dart';
+import 'admin_only.dart';
 import 'admin_moderation_marketplace_screen.dart';
 import 'admin_moderation_reels_screen.dart';
 import 'admin_overview_screen.dart';
@@ -23,9 +24,52 @@ class AdminCommandCenterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AdminProvider()..checkAdminAccess(),
-      child: const _AdminBody(),
+    return AdminOnly(
+      builder: (_) => ChangeNotifierProvider(
+        create: (_) => AdminProvider(),
+        child: const _AdminBody(),
+      ),
+      pending: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      denied: const _AdminDenied(),
+    );
+  }
+}
+
+class _AdminDenied extends StatelessWidget {
+  const _AdminDenied();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppThemeColors.background(context),
+      appBar: AlvenookAppBar(title: Text('admin.title'.tr())),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_rounded, color: AppColors.brand, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                'admin.accessDenied'.tr(),
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'admin.noPermission'.tr(),
+                style: TextStyle(color: AppThemeColors.muted(context)),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -72,48 +116,7 @@ class _AdminBodyState extends State<_AdminBody> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AdminProvider>();
-
-    if (provider.isCheckingAccess) {
-      return Scaffold(
-        backgroundColor: AppThemeColors.background(context),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    if (!provider.isAdmin) {
-      return Scaffold(
-        backgroundColor: AppThemeColors.background(context),
-        appBar: AlvenookAppBar(title: Text('admin.title'.tr())),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.lock_rounded, color: AppColors.brand, size: 48),
-                const SizedBox(height: 16),
-                Text(
-                  'admin.accessDenied'.tr(),
-                  style: TextStyle(
-                    color: AppThemeColors.text(context),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'admin.noPermission'.tr(),
-                  style: TextStyle(color: AppThemeColors.muted(context)),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    final provider = context.read<AdminProvider>();
 
     final pages = [
       const AdminOverviewScreen(),
@@ -132,9 +135,7 @@ class _AdminBodyState extends State<_AdminBody> {
 
     return Scaffold(
       backgroundColor: AppThemeColors.background(context),
-      appBar: AlvenookAppBar(
-        title: Text('admin.title'.tr()),
-      ),
+      appBar: AlvenookAppBar(title: Text('admin.title'.tr())),
       body: Row(
         children: [
           // Side nav

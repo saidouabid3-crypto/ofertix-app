@@ -19,8 +19,13 @@ class WatchlistScreen extends StatefulWidget {
   final Set<String> productIds;
   final void Function(String) onToggleWatch;
 
+  final Future<List<Product>> Function()? loadItems;
+  final Future<bool> Function(String)? removeItem;
+
   const WatchlistScreen({
     super.key,
+    this.loadItems,
+    this.removeItem,
     this.productIds = const {},
     this.onToggleWatch = _noop,
   });
@@ -45,10 +50,14 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
   Future<void> _load() async {
     setState(() => _status = _WatchlistStatus.loading);
     try {
-      final items = await WatchlistService.instance.getWatchlistOnce();
+      final items =
+          await (widget.loadItems ??
+              () => WatchlistService.instance.getWatchlistOnce(
+                reportErrors: true,
+              ))();
       if (!mounted) return;
       setState(() {
-        _products = items;
+        _products = List<Product>.of(items);
         _status = items.isEmpty
             ? _WatchlistStatus.empty
             : _WatchlistStatus.loaded;
@@ -59,9 +68,23 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     }
   }
 
-  Future<void> _remove(Product product) async {
-    await WatchlistService.instance.removeWatch(product.id);
-    if (!mounted) return;
+  Future<bool> _confirmRemoval(Product product) async {
+    var removed = false;
+    try {
+      removed =
+          await (widget.removeItem ?? WatchlistService.instance.removeWatch)(
+            product.id,
+          );
+    } catch (_) {}
+    if (!removed && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('errors.serviceBusy'.tr())));
+    }
+    return removed && mounted;
+  }
+
+  void _removeFromView(Product product) {
     setState(() {
       _products.removeWhere((p) => p.id == product.id);
       if (_products.isEmpty) _status = _WatchlistStatus.empty;
@@ -78,9 +101,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
   Future<void> _openProduct(Product product) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProductDetailsScreen(product: product),
-      ),
+      MaterialPageRoute(builder: (_) => ProductDetailsScreen(product: product)),
     );
     // Reload in case the user removed the product from watchlist inside
     // the Product Details screen.
@@ -118,16 +139,26 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off_rounded, color: AppThemeColors.muted(context), size: 42),
+              Icon(
+                Icons.cloud_off_rounded,
+                color: AppThemeColors.muted(context),
+                size: 42,
+              ),
               const SizedBox(height: 12),
               Text(
                 'watchlist.error'.tr(),
-                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 12),
               TextButton.icon(
                 onPressed: _load,
-                icon: const Icon(Icons.refresh_rounded, color: AppColors.orange),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.orange,
+                ),
                 label: Text(
                   'common.retry'.tr(),
                   style: const TextStyle(color: AppColors.orange),
@@ -151,7 +182,10 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               Text(
                 'auto.watchlist_watchlist_screen.no_products_in_watchlist'.tr(),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -175,7 +209,8 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               return Dismissible(
                 key: ValueKey('watchlist-${product.id}'),
                 direction: DismissDirection.endToStart,
-                onDismissed: (_) => _remove(product),
+                confirmDismiss: (_) => _confirmRemoval(product),
+                onDismissed: (_) => _removeFromView(product),
                 background: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 18),

@@ -120,9 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(height: 38),
 
-              const Center(
-                child: AlvenookLockup(markSize: 84, wordSize: 28),
-              ),
+              const Center(child: AlvenookLockup(markSize: 84, wordSize: 28)),
 
               SizedBox(height: 36),
 
@@ -205,8 +203,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(height: 24),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     'register.haveAccount'.tr(),

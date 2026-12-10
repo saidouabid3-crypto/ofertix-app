@@ -53,9 +53,11 @@ class HomeFeedService {
   }
 
   void _persistSeen() {
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setStringList(_seenKey, List<String>.from(_seenIds));
-    }).catchError((_) {});
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          prefs.setStringList(_seenKey, List<String>.from(_seenIds));
+        })
+        .catchError((_) {});
   }
 
   Future<String> _country([String countryCode = 'auto']) async {
@@ -65,22 +67,20 @@ class HomeFeedService {
     return countryCode;
   }
 
-  bool lastServedFromCache = false;
+  int _requestSequence = 0;
+  final Map<String, int> _latestRequest = {};
 
-  Future<HomeFeed> getHomeFeed({
+  Future<({HomeFeed feed, bool fromCache})> getHomeFeed({
     String countryCode = 'auto',
     String? userId,
+    void Function(HomeFeed)? onCached,
   }) async {
     await _ensureSeenLoaded();
     final country = await _country(countryCode);
-    lastServedFromCache = false;
-    if (await FeedCache.instance.isOffline) {
-      final cached = await FeedCache.instance.read(country);
-      if (cached != null) {
-        lastServedFromCache = true;
-        return HomeFeed.fromMap(cached);
-      }
-    }
+    final revision = ++_requestSequence;
+    _latestRequest[country] = revision;
+    final cached = await _readSavedFeed(country);
+    if (cached != null) onCached?.call(cached);
     final variant = _sessionVariant();
 
     // Send the most recently seen IDs (last _maxSeenParam, capped)
@@ -98,20 +98,38 @@ class HomeFeedService {
           variant: variant,
           seenIds: seenParam,
         ),
+        timeout: const Duration(seconds: 8),
       );
-      if (response is Map) {
+      if (response is Map &&
+          (response['products'] is List || response['sections'] is Map)) {
         final payload = Map<String, dynamic>.from(response);
-        await FeedCache.instance.save(country, payload);
-        return HomeFeed.fromMap(payload);
+        final feed = HomeFeed.fromMap(payload);
+        if (_latestRequest[country] == revision) {
+          try {
+            await FeedCache.instance
+                .save(country, payload)
+                .timeout(const Duration(milliseconds: 400));
+          } catch (_) {
+            // A storage failure must not discard a good online feed.
+          }
+        }
+        return (feed: feed, fromCache: false);
       }
-      return HomeFeed.empty();
-    } catch (error) {
-      final cached = await FeedCache.instance.read(country);
-      if (cached != null) {
-        lastServedFromCache = true;
-        return HomeFeed.fromMap(cached);
-      }
+      throw const FormatException('Invalid catalog response');
+    } catch (_) {
+      if (cached != null) return (feed: cached, fromCache: true);
       rethrow;
+    }
+  }
+
+  Future<HomeFeed?> _readSavedFeed(String country) async {
+    try {
+      final cached = await FeedCache.instance
+          .read(country)
+          .timeout(const Duration(milliseconds: 500));
+      return cached == null ? null : HomeFeed.fromMap(cached);
+    } catch (_) {
+      return null;
     }
   }
 

@@ -211,11 +211,10 @@ class SmartReelModel {
 
   bool get isApprovedForFeed {
     final value = status.trim().toLowerCase();
-    // The feed endpoint already returns approved reels. A missing status
-    // stays visible. An explicit rejected or draft status does not.
-    if (const {'rejected', 'pending', 'draft', 'hidden', 'blocked', 'test'}.contains(value)) {
-      return false;
-    }
+    // An explicit moderation approval is authoritative. The legacy placeholder
+    // filter below exists only for old feed entries with no moderation status.
+    if (value == 'approved') return true;
+    if (value.isNotEmpty) return false;
     final placeholderAuthor = creatorName.trim().toLowerCase() == 'creator';
     if (productId.trim().isEmpty &&
         title.trim().length < 8 &&

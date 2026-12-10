@@ -64,6 +64,20 @@ class CatalogSearch {
     'phone': ['phones', 'mobile', 'smartphone'],
   };
 
+  /// Use the server's ordered multilingual results after the relevance rollout.
+  /// During a staged upgrade old responses still need the legacy client gate.
+  static List<Product> acceptRankedResults(
+    Iterable<Product> products,
+    String query, {
+    Object? relevanceVersion,
+    String? category,
+  }) {
+    if (relevanceVersion == 2) return products.toList();
+    return products
+        .where((product) => matches(product, query, category: category))
+        .toList();
+  }
+
   static bool matches(Product product, String query, {String? category}) {
     final q = query.trim();
     final selected = category?.trim() ?? '';

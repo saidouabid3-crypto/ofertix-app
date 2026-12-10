@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -10,10 +12,43 @@ import '../../services/local_engine_service.dart';
 import '../../services/settings_service.dart';
 import 'home_repository.dart';
 
+typedef HomeFeedLoader =
+    Future<({HomeFeed feed, bool fromCache})> Function(
+      String country,
+      void Function(HomeFeed) onCached,
+    );
+
 class HomeProvider extends ChangeNotifier {
-  final HomeRepository _repository = HomeRepository();
   final HomeFeedService _homeFeedService = HomeFeedService.instance;
-  final LocalEngineService _localEngineService = LocalEngineService.instance;
+  final HomeFeedLoader _feed;
+  final Future<List<Product>> Function(String) _fallback;
+  final Future<List<LocalStoreModel>> Function(String) _stores;
+  final Future<Position?> Function() _position;
+  int _revision = 0;
+  bool _disposed = false;
+  String? _shownCountry;
+
+  HomeProvider({
+    HomeFeedLoader? feed,
+    Future<List<Product>> Function(String)? fallback,
+    Future<List<LocalStoreModel>> Function(String)? stores,
+    Future<Position?> Function()? position,
+  }) : _feed =
+           feed ??
+           ((country, onCached) => HomeFeedService.instance.getHomeFeed(
+             countryCode: country,
+             onCached: onCached,
+           )),
+       _fallback =
+           fallback ??
+           ((country) =>
+               HomeRepository().getProducts(countryCode: country).first),
+       _stores =
+           stores ??
+           ((country) => LocalEngineService.instance.getFeaturedStores(
+             countryCode: country,
+           )),
+       _position = position ?? _loadUserLocation;
 
   HomeFeed homeFeed = HomeFeed.empty();
   List<Product> products = [];
@@ -59,99 +94,117 @@ class HomeProvider extends ChangeNotifier {
   }
 
   Future<void> initialize({String? countryCode, bool isRefresh = false}) async {
+    if (_disposed) return;
+    final revision = ++_revision;
     if (isRefresh) _homeFeedService.rotateVariant();
     isLoading = true;
     errorMessage = null;
     notifyListeners();
 
     try {
-      await _loadUserLocation().timeout(const Duration(seconds: 4));
-    } catch (_) {
-      userPosition = null;
-    }
+      final country =
+          countryCode ?? await SettingsService.instance.getCountry();
+      if (!_isCurrent(revision)) return;
 
-    final country = countryCode ?? await SettingsService.instance.getCountry();
+      if (_shownCountry != null && _shownCountry != country) {
+        showFeed(HomeFeed.empty());
+        isLoading = true;
+        nearbyProducts = [];
+        localStores = [];
+      }
+      _shownCountry = country;
+      unawaited(_loadOptionalSections(country, revision));
 
-    try {
-      homeFeed = await _homeFeedService
-          .getHomeFeed(countryCode: country)
-          .timeout(const Duration(seconds: 12));
-      products = _dedupe([
-        ...homeFeed.heroDeals,
-        ...homeFeed.hotDeals,
-        ...homeFeed.globalOnline,
-        ...homeFeed.topRated,
-        ...homeFeed.bestSellers,
-        ...homeFeed.under10,
-        ...homeFeed.under25,
-        ...homeFeed.recentlyAdded,
-        ...homeFeed.surpriseDeals,
-        ...homeFeed.recommended,
-        ...homeFeed.products,
-      ]);
-      _buildDisplaySections();
+      final response = await _feed(country, (cached) {
+        if (!_isCurrent(revision)) return;
+        showFeed(cached);
+        nearbyProducts = _filterNearbyProducts(products);
+        errorMessage = 'home.feedSaved';
+        notifyListeners();
+      }).timeout(const Duration(seconds: 11));
+      if (!_isCurrent(revision)) return;
+      showFeed(response.feed);
       nearbyProducts = _filterNearbyProducts(products);
-      localStores = await _loadLocalStores(country);
-      if (_homeFeedService.lastServedFromCache) {
+      if (response.fromCache) {
         errorMessage = 'home.offlineCache';
-      }
-      // Mark top visible products as seen so next refresh demotes them
-      for (final p in [...homeFeed.heroDeals, ...homeFeed.forYouToday]) {
-        _homeFeedService.markSeen(p.id);
-      }
-    } catch (e) {
-      errorMessage = ErrorHandler.message(e);
-      try {
-        final fallback = await _repository
-            .getProducts(countryCode: country)
-            .first
-            .timeout(const Duration(seconds: 20));
-        if (fallback.isNotEmpty) {
-          products = fallback;
-          _buildFallbackDisplaySections(fallback);
-          nearbyProducts = _filterNearbyProducts(fallback);
-          errorMessage = null;
+      } else {
+        for (final p in [...homeFeed.heroDeals, ...homeFeed.forYouToday]) {
+          _homeFeedService.markSeen(p.id);
         }
-        localStores = await _loadLocalStores(country);
-      } catch (_) {
-        // Keep deals already on screen when a refresh cannot reach the API.
+      }
+    } catch (error) {
+      if (!_isCurrent(revision)) return;
+      errorMessage = ErrorHandler.message(error);
+      final country = _shownCountry;
+      if (country != null) {
+        try {
+          final fallback = await _fallback(
+            country,
+          ).timeout(const Duration(seconds: 4));
+          if (!_isCurrent(revision)) return;
+          if (fallback.isNotEmpty) {
+            homeFeed = HomeFeed.empty();
+            products = _dedupe(fallback);
+            _buildFallbackDisplaySections(products);
+            nearbyProducts = _filterNearbyProducts(products);
+            errorMessage = null;
+          }
+        } catch (_) {
+          // Keep the last good feed and its retry affordance.
+        }
       }
     } finally {
-      isLoading = false;
-      notifyListeners();
+      if (_isCurrent(revision)) {
+        isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
-  Future<List<LocalStoreModel>> _loadLocalStores(String countryCode) async {
-    try {
-      return await _localEngineService
-          .getFeaturedStores(countryCode: countryCode)
-          .timeout(const Duration(seconds: 8));
-    } catch (_) {
-      return const [];
-    }
+  bool _isCurrent(int revision) => !_disposed && _revision == revision;
+
+  Future<void> _loadOptionalSections(String country, int revision) async {
+    final stores = () async {
+      try {
+        final next = await _stores(country).timeout(const Duration(seconds: 6));
+        if (!_isCurrent(revision)) return;
+        localStores = next;
+        notifyListeners();
+      } catch (_) {}
+    }();
+    final location = () async {
+      try {
+        final next = await _position().timeout(const Duration(seconds: 3));
+        if (!_isCurrent(revision)) return;
+        userPosition = next;
+        nearbyProducts = _filterNearbyProducts(products);
+        notifyListeners();
+      } catch (_) {}
+    }();
+    await Future.wait([stores, location]);
   }
 
-  Future<void> _loadUserLocation() async {
-    try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) return;
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.deniedForever ||
-          permission == LocationPermission.denied) {
-        return;
-      }
-      userPosition = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
-    } catch (_) {
-      userPosition = null;
+  static Future<Position?> _loadUserLocation() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    final permission = await Geolocator.checkPermission();
+    // Home does not request location on startup; Geo Alerts owns that choice.
+    if (permission != LocationPermission.always &&
+        permission != LocationPermission.whileInUse) {
+      return null;
     }
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 3),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _revision++;
+    super.dispose();
   }
 
   List<Product> _filterNearbyProducts(List<Product> allProducts) {

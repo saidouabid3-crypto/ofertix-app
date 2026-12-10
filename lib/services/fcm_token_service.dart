@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
@@ -55,13 +57,40 @@ class FcmTokenService {
     }
   }
 
+  Future<String?> _boundToken(String uid) async {
+    final auth = AuthService.instance;
+    final user = auth.currentUser;
+    if (user == null || user.uid != uid) return null;
+    final token = await user.getIdToken();
+    if (auth.currentUserId != uid) return null;
+    return token;
+  }
+
+  Future<void> detachForUser(String uid) async {
+    try {
+      final token = await _messaging.getToken();
+      if (token == null || token.trim().length < 10) return;
+      final bearer = await _boundToken(uid);
+      if (bearer == null || bearer.isEmpty) return;
+      await ApiService.instance.delete(
+        ApiEndpoints.deviceFcmToken,
+        extraHeaders: {HttpHeaders.authorizationHeader: 'Bearer $bearer'},
+        body: {'token': token},
+        timeout: const Duration(seconds: 2),
+      );
+    } catch (_) {
+      // Unavailable/older API must not block Firebase logout.
+    }
+  }
+
   Future<void> _persist(String uid, String token) async {
     if (uid.trim().isEmpty || token.trim().length < 10) return;
     try {
-      await AuthService.instance.ensureIdToken();
+      final bearer = await _boundToken(uid);
+      if (bearer == null || bearer.isEmpty) return;
       await ApiService.instance.post(
         ApiEndpoints.deviceFcmToken,
-        authorized: true,
+        extraHeaders: {HttpHeaders.authorizationHeader: 'Bearer $bearer'},
         body: {'token': token, 'platform': _platformLabel},
       );
     } catch (_) {

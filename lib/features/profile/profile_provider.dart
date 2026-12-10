@@ -6,7 +6,26 @@ import '../../services/profile_service.dart';
 import 'profile_repository.dart';
 
 class ProfileProvider extends ChangeNotifier {
-  final ProfileRepository _repository = ProfileRepository();
+  ProfileProvider({
+    ProfileRepository? repository,
+    Future<UserProfileModel?> Function()? loadProfile,
+  }) : _repository = repository ?? ProfileRepository(),
+       _loadProfile = loadProfile ?? ProfileService.instance.getCurrentProfile;
+
+  final ProfileRepository _repository;
+  final Future<UserProfileModel?> Function() _loadProfile;
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   User? user;
 
@@ -24,15 +43,26 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> initialize() async {
     user = _repository.currentUser;
 
-    country = await _repository.getCountry();
+    final uid = user?.uid;
+    // Local market options and cached Firebase identity still make Profile
+    // usable when the optional remote profile read fails or hangs.
+    try {
+      country = await _repository.getCountry();
+      currency = await _repository.getCurrency();
+    } catch (_) {
+      // Retain the safe Spain/EUR defaults.
+    }
 
-    currency = await _repository.getCurrency();
-
-    profile = await _profileService.getCurrentProfile();
-
-    isLoading = false;
-
-    notifyListeners();
+    try {
+      final result = await _loadProfile().timeout(const Duration(seconds: 8));
+      if (_repository.currentUser?.uid == uid) profile = result;
+    } catch (_) {
+      // The signed-in identity, navigation and settings remain available.
+    } finally {
+      if (_repository.currentUser?.uid != uid) user = _repository.currentUser;
+      isLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<bool> saveProfile({

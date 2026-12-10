@@ -9,7 +9,7 @@ class AppNotificationService {
 
   static final AppNotificationService instance = AppNotificationService._();
 
-  final FirebaseFirestore _db = FirebaseService.instance.firestore;
+  FirebaseFirestore get _db => FirebaseService.instance.firestore;
 
   String? get _uid => AuthService.instance.currentUserId;
 
@@ -45,16 +45,19 @@ class AppNotificationService {
     }
   }
 
-  Future<void> markAsRead(String notificationId) async {
-    if (notificationId.trim().isEmpty) return;
+  Future<bool> markAsRead(String notificationId) async {
+    if (_uid == null || notificationId.trim().isEmpty) return false;
     try {
       await _col.doc(notificationId).update({'read': true});
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future<void> markAllAsRead() async {
+  Future<bool> markAllAsRead() async {
     final uid = _uid;
-    if (uid == null || uid.isEmpty) return;
+    if (uid == null || uid.isEmpty) return false;
     try {
       final snap = await _col
           .where('userId', isEqualTo: uid)
@@ -65,13 +68,19 @@ class AppNotificationService {
         batch.update(doc.reference, {'read': true});
       }
       await batch.commit();
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future<void> deleteNotification(String notificationId) async {
-    if (notificationId.trim().isEmpty) return;
+  Future<bool> deleteNotification(String notificationId) async {
+    if (_uid == null || notificationId.trim().isEmpty) return false;
     try {
       await _col.doc(notificationId).delete();
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

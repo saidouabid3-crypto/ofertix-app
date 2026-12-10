@@ -154,18 +154,17 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.passwordReset,
-                  ),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.passwordReset),
                   child: Text('launch.forgotPassword'.tr()),
                 ),
               ),
 
               SizedBox(height: 24),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     'auth.noAccount'.tr(),
@@ -253,11 +252,7 @@ class _TopBar extends StatelessWidget {
             ),
             child: IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                color: ui.text,
-                size: 20,
-              ),
+              icon: Icon(Icons.arrow_back_rounded, color: ui.text, size: 20),
             ),
           ),
         Expanded(
@@ -297,9 +292,7 @@ class _LogoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: AlvenookLockup(markSize: 84, wordSize: 28),
-    );
+    return const Center(child: AlvenookLockup(markSize: 84, wordSize: 28));
   }
 }
 

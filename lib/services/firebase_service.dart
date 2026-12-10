@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 class FirebaseService {
@@ -9,15 +10,17 @@ class FirebaseService {
 
   // ── Instance API (singleton pattern — used by Batch 7-13 services) ─────────
 
-  final FirebaseAuth auth = FirebaseAuth.instance;
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final FirebaseMessaging messaging = FirebaseMessaging.instance;
+  FirebaseAuth get auth => FirebaseAuth.instance;
+  FirebaseFirestore get firestore => FirebaseFirestore.instance;
+  FirebaseMessaging get messaging => FirebaseMessaging.instance;
 
-  User? get currentUser => auth.currentUser;
-  String? get currentUserId => auth.currentUser?.uid;
+  User? get currentUser => Firebase.apps.isEmpty ? null : auth.currentUser;
+  String? get currentUserId => currentUser?.uid;
   bool get isLoggedIn => currentUser != null;
 
-  Stream<User?> authStateChanges() => auth.authStateChanges();
+  Stream<User?> authStateChanges() => Firebase.apps.isEmpty
+      ? const Stream<User?>.empty()
+      : auth.authStateChanges();
 
   CollectionReference<Map<String, dynamic>> collection(String path) =>
       firestore.collection(path);
@@ -37,7 +40,7 @@ class FirebaseService {
 
   static final FirebaseFirestore db = FirebaseFirestore.instance;
 
-  static String? get userId => FirebaseAuth.instance.currentUser?.uid;
+  static String? get userId => instance.currentUserId;
 
   static CollectionReference<Map<String, dynamic>> products() =>
       db.collection('products');

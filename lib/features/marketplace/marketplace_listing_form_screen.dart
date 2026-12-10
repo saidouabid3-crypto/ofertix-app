@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_item.dart';
 import '../../services/country_service.dart';
@@ -221,7 +221,7 @@ class _MarketplaceListingFormScreenState
   }
 
   Future<void> _submit() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AuthService.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(
         context,

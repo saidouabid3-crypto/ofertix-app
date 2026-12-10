@@ -15,9 +15,8 @@ class ProductService {
     return FirebaseFirestore.instance;
   }
 
-  // Session-level cache: avoids repeated 200-doc Firestore reads when
-  // multiple Product Details screens open in the same session.
-  List<Product>? _similarProductsCache;
+  // Avoid repeated reads without serving another market's fallback results.
+  final _similarProductsCache = <String, List<Product>>{};
 
   Stream<List<Product>> getProducts({String countryCode = 'es'}) {
     return Stream.fromFuture(getProductsOnce(countryCode: countryCode));
@@ -40,13 +39,9 @@ class ProductService {
     String query, {
     String countryCode = 'es',
   }) async {
-    final local = await _searchFirebase(query, countryCode: countryCode);
-    final remote = await _searchBackend(query, countryCode: countryCode);
-
-    final merged = _mergeProducts([...remote, ...local]);
-    merged.sort(_sortProducts);
-
-    return merged;
+    // Keep authoritative ranking order and avoid a 300-document client scan.
+    if (query.trim().isEmpty) return [];
+    return _searchBackend(query, countryCode: countryCode);
   }
 
   Future<List<Product>> getProductsOnce({
@@ -58,35 +53,6 @@ class ProductService {
     } catch (_) {
       return _loadFirestoreProducts(countryCode: countryCode, limit: limit);
     }
-  }
-
-  Future<List<Product>> _searchFirebase(
-    String query, {
-    String countryCode = 'es',
-  }) async {
-    final db = _db;
-    if (db == null) return [];
-    final snapshot = await db.collection('products').limit(300).get();
-
-    final q = query.toLowerCase();
-    final country = countryCode.toLowerCase();
-
-    return snapshot.docs
-        .map((doc) => Product.tryFromMap(doc.data(), doc.id))
-        .whereType<Product>()
-        .where((p) {
-          if (p.newPrice <= 0) return false;
-
-          if (!p.isOnline && p.country.toLowerCase() != country) {
-            return false;
-          }
-
-          final text = '${p.name} ${p.description} ${p.category} ${p.store}'
-              .toLowerCase();
-
-          return text.contains(q);
-        })
-        .toList();
   }
 
   Future<List<Product>> _loadBackendProducts({
@@ -191,46 +157,25 @@ class ProductService {
         },
       );
 
-      if (response is List) {
-        return response
-            .whereType<Map>()
-            .map((item) {
-              final data = Map<String, dynamic>.from(item);
-              return Product.tryFromMap(data, data['id']?.toString() ?? '');
-            })
-            .whereType<Product>()
-            .toList();
-      }
-
-      if (response is Map && response['products'] is List) {
-        return (response['products'] as List)
-            .whereType<Map>()
-            .map((item) {
-              final data = Map<String, dynamic>.from(item);
-              return Product.tryFromMap(data, data['id']?.toString() ?? '');
-            })
-            .whereType<Product>()
-            .toList();
-      }
-
-      return [];
+      final rows = response is List
+          ? response
+          : response is Map && response['products'] is List
+          ? response['products'] as List
+          : const [];
+      final parsed = rows.whereType<Map>().map((item) {
+        final data = Map<String, dynamic>.from(item);
+        return Product.tryFromMap(data, data['id']?.toString() ?? '');
+      }).whereType<Product>();
+      final seen = <String>{};
+      return CatalogSearch.acceptRankedResults(
+        parsed.where((p) => p.id.isNotEmpty && seen.add(p.id)),
+        query,
+        relevanceVersion: response is Map ? response['relevanceVersion'] : null,
+        category: category,
+      );
     } catch (_) {
       return [];
     }
-  }
-
-  List<Product> _mergeProducts(List<Product> products) {
-    final map = <String, Product>{};
-
-    for (final product in products) {
-      final key = product.id.isNotEmpty
-          ? product.id
-          : '${product.name}_${product.store}_${product.newPrice}';
-
-      map[key] = product;
-    }
-
-    return map.values.toList();
   }
 
   /// Products that share a category and a real word with this one.
@@ -266,10 +211,14 @@ class ProductService {
       } catch (_) {}
     }
 
+    final market = countryCode.trim().toLowerCase();
     try {
-      _similarProductsCache ??= await getProductsOnce(limit: 200);
+      final products = _similarProductsCache[market] ??= await getProductsOnce(
+        countryCode: market,
+        limit: 40,
+      );
       return CatalogSearch.rankSimilar(
-        _similarProductsCache!,
+        products,
         excludeId: excludeId,
         category: category,
         name: name,
@@ -277,7 +226,7 @@ class ProductService {
         limit: limit,
       );
     } catch (_) {
-      _similarProductsCache = null;
+      _similarProductsCache.remove(market);
       return [];
     }
   }

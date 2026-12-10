@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/security/safe_url_launcher.dart';
 import '../../services/block_service.dart';
@@ -163,7 +163,7 @@ class _MarketplaceItemDetailScreenState
   }
 
   Future<void> _loadSavedState() async {
-    if (FirebaseAuth.instance.currentUser == null) return;
+    if (AuthService.instance.currentUser == null) return;
     try {
       final saved = await MarketplaceService.instance.isListingSaved(_item.id);
       if (!mounted) return;
@@ -174,7 +174,7 @@ class _MarketplaceItemDetailScreenState
   }
 
   Future<void> _toggleSaved() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AuthService.instance.currentUserId;
     if (uid == null) {
       ScaffoldMessenger.of(
         context,
@@ -296,7 +296,7 @@ class _MarketplaceItemDetailScreenState
   }
 
   Future<void> _contact() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AuthService.instance.currentUserId;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('mkt.messages.loginRequired'.tr())),
@@ -348,7 +348,7 @@ class _MarketplaceItemDetailScreenState
   // ─── Report ────────────────────────────────────────────────────────────────
 
   Future<void> _report() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AuthService.instance.currentUserId;
     if (kDebugMode) debugPrint('[Marketplace16D] report_tap item=${_item.id}');
 
     if (uid == null) {
@@ -700,7 +700,7 @@ class _MarketplaceItemDetailScreenState
   }
 
   Widget? _buildBottomBar(bool isDark, Color text, Color muted) {
-    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    final currentUserId = AuthService.instance.currentUserId;
     final canContact = MarketplaceItemDetailScreen.canContactSeller(
       item: _item,
       currentUserId: currentUserId,

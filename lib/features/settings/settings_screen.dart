@@ -12,7 +12,7 @@ import '../../providers/theme_provider.dart';
 
 import '../cashback/cashback_screen.dart';
 import '../admin/admin_command_center_screen.dart';
-import '../../services/profile_service.dart';
+import '../admin/admin_only.dart';
 import 'blocked_users_screen.dart';
 import 'settings_provider.dart';
 import '../../widgets/alvenook_app_bar.dart';
@@ -140,10 +140,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
 
                 if (StoreFlags.includeAdmin)
-                  FutureBuilder<bool>(
-                    future: ProfileService.instance.isCurrentUserAdmin(),
-                    builder: (context, snap) {
-                      if (snap.data != true) return const SizedBox.shrink();
+                  AdminOnly(
+                    builder: (context) {
                       return _ActionTile(
                         title: 'admin.commandCenter'.tr(),
                         subtitle: 'admin.commandCenterSubtitle'.tr(),

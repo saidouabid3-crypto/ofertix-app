@@ -6,20 +6,21 @@ The owner supplies every secret. The app does not invent a keystore, a privacy U
 
 The release build reads `android/key.properties` when that file exists. It is gitignored. Do not commit a keystore or the passwords.
 
-1. From the `android/` directory, create an upload keystore and keep the `.jks` file outside git:
+1. For an existing Play listing, use its existing upload key. Create a new key only for a new listing or after Google approves an upload-key reset.
+2. Copy `android/key.properties.example` to `android/key.properties`. Set `storePassword`, `keyPassword`, `keyAlias`, and `storeFile`. Use a file path relative to `android/`, or an absolute path outside the repo.
+3. Check App Bundle Explorer in Play Console. The next `versionCode` must exceed every code already uploaded. The repository default is `1.0.1+2`; if 2 is already used, override the build number.
+4. Build using `flutter build appbundle --release --build-number <next-unique-code>`. Do not upload if the signing identity is not the expected upload certificate.
 
-```bash
-keytool -genkeypair -v \
-  -keystore upload-keystore.jks \
-  -keyalg RSA -keysize 2048 -validity 10000 \
-  -alias upload
-```
+A release build **fails** without complete upload-key settings; it does not fall back to the debug key. For a non-store smoke test without keys, use `flutter build apk --debug`.
 
-2. Copy `android/key.properties.example` to `android/key.properties`.
-3. Set `storePassword`, `keyPassword`, `keyAlias`, and `storeFile`. `storeFile` is relative to the `android/` directory, for example `upload-keystore.jks` if you created it there. Prefer storing the keystore outside the repo and pointing `storeFile` at that path.
-4. `flutter build appbundle`.
+Before moving out of the internal testing track:
 
-`android/app/build.gradle.kts` uses that file for the release signing config. A release build made without `key.properties` is signed with the debug key so engineers can still run it. Do not upload that file to Play.
+- Install a fresh Play-delivered build on a real arm64 Android device. Test cold launch and an update over the previous build. Confirm there is no repeat of the native-loader failure in Crashlytics.
+- Check every native library and APK alignment for 16 KB Android support. Test startup, camera and video on a 16 KB device. See the [official Android instructions](https://developer.android.com/guide/practices/page-sizes).
+- Use two disposable accounts to test sign-up, sign-in, password reset, chat, blocking, favorites and watchlist persistence. Confirm that notifications reach only the intended test account after app restart and sign-out.
+- Recheck account export and deletion with a disposable user. The signed-in app reauthenticates, then the backend removes the Auth record. Cancellation and a wrong password must leave data intact. Check media and push cleanup separately.
+- Verify the live Spain catalog on Wi-Fi and mobile data: typed search, product detail, the correct retailer link, matching model/currency, and dates. For delivered-price comparisons, require real stock and shipping evidence from at least two merchants.
+- Test app-launch behavior with location, camera and notification permission denied; verify UI in Spanish and Arabic. Check the privacy and deletion URL in the store metadata and complete the Data safety form.
 
 ## Legal pages
 
@@ -70,7 +71,7 @@ Both initialize with Firebase. Crash reports are collected in release builds. An
 
 ## API the store build calls
 
-These match `ofertix-api` branch `cursor/launch-readiness-3a81`:
+Check that the deployed backend supports these contracts. The updated delete client sends a newly reauthenticated Firebase token and requires `ok: true` and `authDeleted: true`. Deploy in staging with the updated backend, then check whether the previous client can still send a recent token before enabling stricter server checks in production:
 
 | Action | Method and path |
 | --- | --- |

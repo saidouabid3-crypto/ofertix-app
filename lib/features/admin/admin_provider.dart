@@ -12,14 +12,22 @@ import '../../models/admin_report_model.dart';
 import '../../models/admin_system_health_model.dart';
 import '../../models/admin_user_view_model.dart';
 import '../../services/admin_service.dart';
-import '../../services/profile_service.dart';
 
 class AdminProvider extends ChangeNotifier {
   final AdminService _service = AdminService.instance;
 
-  // ── access ────────────────────────────────────────────────────────────────
-  bool isCheckingAccess = true;
-  bool isAdmin = false;
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   // ── overview ──────────────────────────────────────────────────────────────
   bool isLoadingOverview = false;
@@ -113,18 +121,6 @@ class AdminProvider extends ChangeNotifier {
   // ── action state ──────────────────────────────────────────────────────────
   bool isActing = false;
   String? actionError;
-
-  Future<void> checkAdminAccess() async {
-    isCheckingAccess = true;
-    notifyListeners();
-    try {
-      isAdmin = await ProfileService.instance.isCurrentUserAdmin();
-    } catch (_) {
-      isAdmin = false;
-    }
-    isCheckingAccess = false;
-    notifyListeners();
-  }
 
   Future<void> loadOverview() async {
     isLoadingOverview = true;

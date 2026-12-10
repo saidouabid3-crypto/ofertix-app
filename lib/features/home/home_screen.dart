@@ -168,7 +168,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 padding: const EdgeInsets.only(top: 14),
                                 child: LoadErrorView(
                                   message: _homeMessage(
-                                    products.isEmpty
+                                    products.isEmpty ||
+                                            provider.errorMessage ==
+                                                'home.feedSaved'
                                         ? provider.errorMessage!
                                         : 'home.feedStale',
                                   ),

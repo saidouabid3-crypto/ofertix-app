@@ -31,10 +31,16 @@ class _ReelsFeedEntry {
 }
 
 class SmartReelsScreen extends StatefulWidget {
-  SmartReelsScreen({super.key, required this.baseUrl, this.isVisible = true});
+  SmartReelsScreen({
+    super.key,
+    required this.baseUrl,
+    this.isVisible = true,
+    this.feedService,
+  });
 
   final String baseUrl;
   final bool isVisible;
+  final SmartReelService? feedService;
 
   @override
   State<SmartReelsScreen> createState() => _SmartReelsScreenState();
@@ -57,14 +63,18 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
   String? _cursor;
   bool _hasMore = false;
   bool _loadingMore = false;
+  int _feedEpoch = 0;
+  bool? _routeIsCurrent;
+  bool _visibilityRefreshQueued = false;
 
-  bool get canPlay => widget.isVisible && appIsActive;
+  bool get canPlay =>
+      widget.isVisible && appIsActive && _routeIsCurrent != false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    service = SmartReelService(baseUrl: widget.baseUrl);
+    service = widget.feedService ?? SmartReelService(baseUrl: widget.baseUrl);
     pageController = PageController();
     loadInitial();
   }
@@ -73,123 +83,126 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
   void didUpdateWidget(covariant SmartReelsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.baseUrl != widget.baseUrl) {
-      service = SmartReelService(baseUrl: widget.baseUrl);
-      loadInitial();
+    if (oldWidget.baseUrl != widget.baseUrl ||
+        oldWidget.feedService != widget.feedService) {
+      service = widget.feedService ?? SmartReelService(baseUrl: widget.baseUrl);
+      loadInitial(force: true);
       return;
     }
+    if (!oldWidget.isVisible && widget.isVisible) _refreshWhenVisible();
+  }
 
-    if (oldWidget.isVisible != widget.isVisible && mounted) {
-      setState(() {});
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final wasCurrent = _routeIsCurrent;
+    _routeIsCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (wasCurrent == false && _routeIsCurrent == true) _refreshWhenVisible();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final active = state == AppLifecycleState.resumed;
-
-    if (active != appIsActive && mounted) {
-      setState(() => appIsActive = active);
-    }
+    if (active == appIsActive || !mounted) return;
+    setState(() => appIsActive = active);
+    if (active) _refreshWhenVisible();
   }
 
-  Future<void> loadInitial() async {
-    if (!mounted) return;
+  void _refreshWhenVisible() {
+    if (_visibilityRefreshQueued) return;
+    _visibilityRefreshQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _visibilityRefreshQueued = false;
+      if (mounted && canPlay) refreshFeed(quiet: true);
+    });
+  }
 
+  Future<void> loadInitial({bool force = false}) =>
+      _reloadFeed(initial: true, force: force);
+
+  Future<void> refreshFeed({bool quiet = false}) => _reloadFeed(quiet: quiet);
+
+  Future<void> _reloadFeed({
+    bool initial = false,
+    bool quiet = false,
+    bool force = false,
+  }) async {
+    if (!mounted || (!force && refreshing)) return;
+    final epoch = ++_feedEpoch;
+    final previousFirstId = reels.firstOrNull?.id;
     setState(() {
-      loading = true;
-      errorMessage = null;
+      refreshing = true;
+      if (initial) loading = true;
+      _loadingMore = false;
     });
 
     try {
       final page = await service.getFeed(limit: 10);
-
-      if (!mounted) return;
-
+      if (!mounted || epoch != _feedEpoch) return;
+      final approved = page.items.where((reel) => reel.isApprovedForFeed).toList();
       setState(() {
-        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
+        reels = approved;
         _cursor = page.cursor;
         _hasMore = page.hasMore;
-        loading = false;
         errorMessage = null;
         currentIndex = 0;
       });
 
-      if (page.items.isNotEmpty) {
-        service.trackView(page.items.first.id);
+      if (pageController.hasClients) pageController.jumpToPage(0);
+      if (approved.isNotEmpty && approved.first.id != previousFirstId) {
+        service.trackView(approved.first.id);
       }
     } catch (_) {
-      if (!mounted) return;
-
-      // If the backend reels feed fails, do not block the whole screen.
-      // Ads can still fill the feed through Firestore/AdminAdsService.
-      setState(() {
-        reels = [];
-        _hasMore = false;
-        loading = false;
-        errorMessage = 'reels.loadError';
-        currentIndex = 0;
-      });
+      if (!mounted || epoch != _feedEpoch) return;
+      // Preserve existing successful data, but do not label a failed empty
+      // request as "No reels yet".
+      setState(() => errorMessage = 'reels.loadError');
+      if (reels.isNotEmpty && !quiet) showSnack('reels.loadError'.tr());
+    } finally {
+      if (mounted && epoch == _feedEpoch) {
+        setState(() {
+          loading = false;
+          refreshing = false;
+        });
+      }
     }
   }
 
   Future<void> _loadMore() async {
-    if (!_hasMore || _loadingMore || _cursor == null) return;
+    final cursor = _cursor;
+    if (!_hasMore || refreshing || _loadingMore || cursor == null) return;
+    final epoch = _feedEpoch;
     setState(() => _loadingMore = true);
     try {
-      final page = await service.getFeed(limit: 10, cursor: _cursor);
-      if (!mounted) return;
+      final page = await service.getFeed(limit: 10, cursor: cursor);
+      if (!mounted || epoch != _feedEpoch) return;
+      final ids = reels.map((reel) => reel.id).toSet();
       setState(() {
-        reels.addAll(page.items.where((reel) => reel.isApprovedForFeed));
+        reels.addAll(page.items.where(
+          (reel) => reel.isApprovedForFeed && ids.add(reel.id),
+        ));
         _cursor = page.cursor;
-        _hasMore = page.hasMore;
-        _loadingMore = false;
+        _hasMore = page.hasMore && page.cursor != cursor;
       });
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _loadingMore = false);
-    }
-  }
-
-  Future<void> refreshFeed() async {
-    if (refreshing) return;
-
-    setState(() => refreshing = true);
-
-    try {
-      final page = await service.getFeed(limit: 10);
-
-      if (!mounted) return;
-
-      setState(() {
-        reels = page.items.where((reel) => reel.isApprovedForFeed).toList();
-        _cursor = page.cursor;
-        _hasMore = page.hasMore;
-        currentIndex = 0;
-      });
-
-      if (pageController.hasClients) {
-        pageController.jumpToPage(0);
-      }
-
-      if (page.items.isNotEmpty) {
-        service.trackView(page.items.first.id);
-      }
+      // A retry can still request the same cursor.
     } finally {
-      if (mounted) setState(() => refreshing = false);
+      if (mounted && epoch == _feedEpoch) setState(() => _loadingMore = false);
     }
   }
 
   Future<void> openAddReel() async {
-    final uploaded = await Navigator.push<bool>(
+    final receipt = await Navigator.push<String>(
       context,
       MaterialPageRoute(
         builder: (_) => AddSmartReelScreen(baseUrl: widget.baseUrl),
       ),
     );
 
-    if (uploaded == true) {
-      await refreshFeed();
+    if (!mounted || receipt == null) return;
+    showSnack(receipt.tr());
+    if (receipt == 'reels.uploadPublished') {
+      await refreshFeed(quiet: true);
     }
   }
 
@@ -590,7 +603,7 @@ class _SmartReelsScreenState extends State<SmartReelsScreen>
                     body: errorMessage == null
                         ? 'reels.emptySubtitle'.tr()
                         : null,
-                    onRetry: loadInitial,
+                    onRetry: refreshFeed,
                   );
                 }
 

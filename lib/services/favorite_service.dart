@@ -29,12 +29,13 @@ class FavoriteService {
     yield await getFavoriteIdsOnce();
   }
 
-  Future<List<Product>> getFavoritesOnce() async {
+  Future<List<Product>> getFavoritesOnce({bool reportErrors = false}) async {
     if (!_isAuthenticated) return _getLocalProducts();
     try {
       final items = await _api.list(ApiEndpoints.favorites);
       return items.map(_productFromItem).toList();
     } catch (e) {
+      if (reportErrors) rethrow;
       debugPrint('[FavoriteService.getFavoritesOnce] $e');
       return [];
     }
@@ -64,8 +65,7 @@ class FavoriteService {
     if (cleanId.isEmpty) return false;
     final saved = await isFavorite(cleanId);
     if (saved) {
-      await removeFavorite(cleanId);
-      return false;
+      return !(await removeFavorite(cleanId));
     }
     return addFavorite(product);
   }
@@ -98,8 +98,7 @@ class FavoriteService {
 
   Future<bool> clearFavorites() async {
     if (!_isAuthenticated) {
-      await _writeLocal([]);
-      return true;
+      return _writeLocal([]);
     }
     try {
       final items = await _api.list(ApiEndpoints.favorites);
@@ -130,9 +129,13 @@ class FavoriteService {
     return [];
   }
 
-  Future<void> _writeLocal(List<Map<String, dynamic>> items) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_localKey, jsonEncode(items));
+  Future<bool> _writeLocal(List<Map<String, dynamic>> items) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return await prefs.setString(_localKey, jsonEncode(items));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<List<Product>> _getLocalProducts() async {
@@ -144,8 +147,7 @@ class FavoriteService {
     final items = await _readLocal();
     if (items.any((item) => item['id']?.toString() == product.id)) return true;
     items.add(_localMap(product));
-    await _writeLocal(items);
-    return true;
+    return _writeLocal(items);
   }
 
   Future<bool> _removeLocal(String productId) async {
@@ -153,8 +155,7 @@ class FavoriteService {
     items.removeWhere(
       (item) => (item['id'] ?? item['productId'])?.toString() == productId,
     );
-    await _writeLocal(items);
-    return true;
+    return _writeLocal(items);
   }
 
   Map<String, dynamic> _localMap(Product product) {

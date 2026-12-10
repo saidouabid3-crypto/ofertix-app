@@ -82,9 +82,27 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    final uid = currentUserId;
     ApiService.instance.clearToken();
-    await PushIdentityService.instance.login(null);
-    await _auth?.signOut();
+    if (uid != null) {
+      try {
+        await FcmTokenService.instance
+            .detachForUser(uid)
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {}
+    }
+    try {
+      await _auth?.signOut();
+    } finally {
+      ApiService.instance.clearToken();
+    }
+    try {
+      await PushIdentityService.instance
+          .login(null)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Push logout and slow vendor SDKs do not keep the local user signed in.
+    }
   }
 
   Future<void> resetPassword({required String email}) async {
@@ -102,8 +120,9 @@ class AuthService {
   /// Keeps the API client in sync with a persisted Firebase session.
   /// Safe to call at startup when nobody is signed in.
   Future<void> syncCachedToken() async {
-    final token = await getIdToken();
-    ApiService.instance.setToken(token);
+    final user = currentUser;
+    final token = await user?.getIdToken();
+    if (currentUserId == user?.uid) ApiService.instance.setToken(token);
   }
 
   /// Refreshes the Firebase ID token and attaches it to [ApiService].

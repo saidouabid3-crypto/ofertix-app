@@ -31,10 +31,14 @@ class SearchProvider extends ChangeNotifier {
   // ── Internal ───────────────────────────────────────────────────────────────
   Timer? _debounce;
   String _lastQuery = '';
+  String? _lastCountryCode;
+  int _revision = 0;
+  bool _disposed = false;
+  final ApiService _api;
   static const _recentKey = 'ofertix_recent_searches';
   static const _maxRecent = 10;
 
-  SearchProvider() {
+  SearchProvider({ApiService? api}) : _api = api ?? ApiService.instance {
     _loadRecentSearches();
   }
 
@@ -47,14 +51,15 @@ class SearchProvider extends ChangeNotifier {
   // ── Debounced typing ───────────────────────────────────────────────────────
 
   void onQueryChanged(String query, {String? countryCode}) {
-    _debounce?.cancel();
+    if (_disposed) return;
     if (query.trim().isEmpty) {
-      results = [];
-      suggestions = [];
-      detectedIntent = null;
-      notifyListeners();
+      clear();
       return;
     }
+    _debounce?.cancel();
+    _revision++; // Invalidate in-flight responses during the debounce, too.
+    _lastQuery = query.trim();
+    _lastCountryCode = countryCode;
     _debounce = Timer(const Duration(milliseconds: 500), () {
       search(query, countryCode: countryCode);
     });
@@ -63,8 +68,17 @@ class SearchProvider extends ChangeNotifier {
   // ── Search ─────────────────────────────────────────────────────────────────
 
   Future<void> search(String query, {String? countryCode}) async {
+    if (_disposed) return;
     final q = query.trim();
     if (q.isEmpty) return;
+    _debounce?.cancel();
+    final revision = ++_revision;
+    _lastCountryCode = countryCode;
+    final category = selectedCategory;
+    final discount = minDiscount;
+    final trusted = trustedOnly;
+    final sort = sortMode;
+    bool current() => !_disposed && revision == _revision;
 
     isLoading = true;
     isError = false;
@@ -76,22 +90,24 @@ class SearchProvider extends ChangeNotifier {
       final country =
           countryCode ?? await CountryService.instance.getCurrentCountry();
 
+      if (!current()) return;
       final body = <String, dynamic>{
         'query': q,
         'country': country,
         'limit': 40,
-        if (selectedCategory != null) 'category': selectedCategory,
-        if (minDiscount != null) 'minDiscount': minDiscount,
-        'trustedOnly': trustedOnly,
-        'sort': sortMode,
+        if (category != null) 'category': category,
+        if (discount != null) 'minDiscount': discount,
+        'trustedOnly': trusted,
+        'sort': sort,
       };
 
-      final response = await ApiService.instance.post(
+      final response = await _api.post(
         ApiEndpoints.productSearch,
         body: body,
         timeout: const Duration(seconds: 30),
       );
 
+      if (!current()) return;
       final data = JsonReaders.asMap(response);
       if (data != null) {
         final parsed = <Product>[];
@@ -104,7 +120,12 @@ class SearchProvider extends ChangeNotifier {
             continue;
           }
         }
-        results = _relevant(q, parsed, category: selectedCategory);
+        results = CatalogSearch.acceptRankedResults(
+          parsed,
+          q,
+          relevanceVersion: data['relevanceVersion'],
+          category: category,
+        );
 
         final rawSugg = data['suggestions'];
         suggestions = rawSugg is List
@@ -124,8 +145,8 @@ class SearchProvider extends ChangeNotifier {
             : null;
 
         final browsingCategory =
-            selectedCategory != null &&
-            q.toLowerCase() == selectedCategory!.trim().toLowerCase();
+            category != null &&
+            q.toLowerCase() == category.trim().toLowerCase();
         if (!browsingCategory) await _saveRecentSearch(q);
       } else {
         results = [];
@@ -133,14 +154,17 @@ class SearchProvider extends ChangeNotifier {
         detectedIntent = null;
       }
     } catch (error) {
+      if (!current()) return;
       isError = true;
       errorMessage = ErrorHandler.message(error);
       results = [];
       suggestions = [];
       detectedIntent = null;
     } finally {
-      isLoading = false;
-      notifyListeners();
+      if (current()) {
+        isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -173,27 +197,14 @@ class SearchProvider extends ChangeNotifier {
     return !_categoryNoise.contains(text);
   }
 
-  static List<Product> _relevant(
-    String query,
-    List<Product> parsed, {
-    String? category,
-  }) {
-    return parsed
-        .where(
-          (product) =>
-              CatalogSearch.matches(product, query, category: category),
-        )
-        .toList();
-  }
-
   Future<void> retry({String? countryCode}) async {
     if (_lastQuery.isEmpty) return;
-    await search(_lastQuery, countryCode: countryCode);
+    await search(_lastQuery, countryCode: countryCode ?? _lastCountryCode);
   }
 
   Future<void> reapplyFilters({String? countryCode}) async {
     if (_lastQuery.isEmpty) return;
-    await search(_lastQuery, countryCode: countryCode);
+    await search(_lastQuery, countryCode: countryCode ?? _lastCountryCode);
   }
 
   // ── Filters ────────────────────────────────────────────────────────────────
@@ -237,7 +248,7 @@ class SearchProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final json = prefs.getString(_recentKey);
-      if (json != null) {
+      if (!_disposed && json != null) {
         final decoded = jsonDecode(json);
         if (decoded is List) {
           recentSearches = List<String>.from(decoded.whereType<String>());
@@ -258,7 +269,7 @@ class SearchProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_recentKey, jsonEncode(recentSearches));
     } catch (_) {}
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> clearRecentSearches() async {
@@ -267,13 +278,17 @@ class SearchProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_recentKey);
     } catch (_) {}
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   // ── Clear ──────────────────────────────────────────────────────────────────
 
   void clear() {
     _debounce?.cancel();
+    _revision++;
+    isLoading = false;
+    errorMessage = null;
+    _lastCountryCode = null;
     results = [];
     suggestions = [];
     detectedIntent = null;
@@ -284,6 +299,7 @@ class SearchProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _debounce?.cancel();
     super.dispose();
   }

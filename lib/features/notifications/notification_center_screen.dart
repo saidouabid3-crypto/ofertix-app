@@ -34,17 +34,24 @@ class _NotificationView extends StatelessWidget {
         backgroundColor: AppThemeColors.background(context),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppThemeColors.text(context),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
           children: [
-            Text(
-              'notifications.title'.tr(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 20,
+            Flexible(
+              child: Text(
+                'notifications.title'.tr(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppThemeColors.text(context),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
+                ),
               ),
             ),
             if (unread > 0) ...[
@@ -70,7 +77,8 @@ class _NotificationView extends StatelessWidget {
         actions: [
           if (unread > 0)
             TextButton(
-              onPressed: () => provider.markAllAsRead(),
+              onPressed: () =>
+                  _writeNotification(context, provider.markAllAsRead()),
               child: Text(
                 'notifications.markAllRead'.tr(),
                 style: const TextStyle(
@@ -123,10 +131,24 @@ class _NotificationView extends StatelessWidget {
             return _NotificationCard(
               notification: n,
               onTap: () => _onTap(context, provider, n),
-              onDelete: () => provider.deleteNotification(n.id),
+              onDelete: () => _writeNotification(
+                context,
+                provider.deleteNotification(n.id),
+              ),
             );
           },
         );
+    }
+  }
+
+  Future<void> _writeNotification(
+    BuildContext context,
+    Future<bool> request,
+  ) async {
+    if (!await request && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('errors.serviceBusy'.tr())));
     }
   }
 
@@ -219,7 +241,7 @@ class _NotificationCard extends StatelessWidget {
                           child: Text(
                             n.title,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppThemeColors.text(context),
                               fontWeight: isUnread
                                   ? FontWeight.w800
                                   : FontWeight.w600,
@@ -399,7 +421,10 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               message,
-              style: TextStyle(color: AppThemeColors.muted(context), fontSize: 12),
+              style: TextStyle(
+                color: AppThemeColors.muted(context),
+                fontSize: 12,
+              ),
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,

@@ -60,8 +60,12 @@ Future<void> main() async {
   }
 
   if (firebaseReady && !kIsWeb) {
-    await runStartupStep(
-      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode),
+    unawaited(
+      runStartupStep(
+        FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+          kReleaseMode,
+        ),
+      ),
     );
     final crashlytics = FirebaseCrashlytics.instance.recordFlutterFatalError;
     FlutterError.onError = (FlutterErrorDetails details) {
@@ -75,12 +79,11 @@ Future<void> main() async {
   }
 
   if (firebaseReady) {
-    await runStartupStep(PushIdentityService.instance.start());
-    // A restarted app can still have a Firebase user while the HTTP client
-    // has no token. Token refresh can wait on the network, so it is bounded.
-    await runStartupStep(AuthService.instance.syncCachedToken());
+    // Restore the existing API session, but do not hold the native splash
+    // while slow Play services, push or Crashlytics start.
     await runStartupStep(
-      PushIdentityService.instance.login(AuthService.instance.currentUserId),
+      AuthService.instance.syncCachedToken(),
+      timeout: const Duration(seconds: 2),
     );
   }
 
@@ -106,6 +109,13 @@ Future<void> main() async {
   if (firebaseReady) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(runStartupStep(NotificationService.instance.initialize()));
+      unawaited(
+        runStartupStep(
+          PushIdentityService.instance.login(
+            AuthService.instance.currentUserId,
+          ),
+        ),
+      );
     });
   }
 }
@@ -156,7 +166,9 @@ class OfertixApp extends StatelessWidget {
               final rtl = LanguageConfig.isRtl(context.locale.languageCode);
               final width = MediaQuery.sizeOf(context).width;
               return Directionality(
-                textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                textDirection: rtl
+                    ? ui.TextDirection.rtl
+                    : ui.TextDirection.ltr,
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(

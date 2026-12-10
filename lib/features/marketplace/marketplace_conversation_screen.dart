@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_conversation.dart';
 import '../../models/marketplace_item.dart';
@@ -42,7 +42,7 @@ class _MarketplaceConversationScreenState
   bool _reviewDialogOpen = false;
   String? _error;
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? '';
+  String get _uid => AuthService.instance.currentUserId ?? '';
 
   @override
   void initState() {
@@ -59,6 +59,15 @@ class _MarketplaceConversationScreenState
   }
 
   Future<void> _load() async {
+    final uid = _uid;
+    if (uid.isEmpty) {
+      setState(() {
+        _loading = false;
+        _messages = const [];
+        _error = 'mkt.messages.loginRequired'.tr();
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -67,7 +76,7 @@ class _MarketplaceConversationScreenState
       final thread = await MarketplaceService.instance.fetchConversation(
         _conversation.id,
       );
-      if (!mounted) return;
+      if (!mounted || _uid != uid) return;
       setState(() {
         _conversation = thread.conversation;
         _messages = thread.messages;
