@@ -273,7 +273,7 @@ class _AIDealBrainScreenState extends State<AIDealBrainScreen> {
                 _Input(
                   controller: storeController,
                   label: 'aiBrain.store'.tr(),
-                  hint: 'aiBrain.storeHint'.tr(),
+                  hint: 'local.storeName'.tr(),
                   onChanged: _refreshInputState,
                 ),
                 SizedBox(height: 10),
