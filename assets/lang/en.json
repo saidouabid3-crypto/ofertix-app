@@ -1653,5 +1653,5 @@
   "contribution.acceptRules": "I accept the rules",
   "scan.manualBarcode": "Enter a barcode",
   "scan.lookupFailed": "Barcode lookup is unavailable",
-  "scan.referenceOnly": "Identified by Open Food Facts. No store offer or price found."
+  "scan.referenceOnly": "Product identification only. No verified store price."
 }

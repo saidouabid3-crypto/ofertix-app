@@ -1654,5 +1654,5 @@
   "contribution.acceptRules": "أوافق على القواعد",
   "scan.manualBarcode": "أدخل رمز الباركود",
   "scan.lookupFailed": "البحث بالباركود غير متاح",
-  "scan.referenceOnly": "تم تحديد المنتج عبر Open Food Facts، لكن لم نجد عرضًا أو سعرًا."
+  "scan.referenceOnly": "معلومات للتعرّف على المنتج فقط. لا يوجد سعر متجر مؤكّد."
 }

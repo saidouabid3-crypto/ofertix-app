@@ -116,5 +116,5 @@
   "contribution.acceptRules": "Accetto le regole",
   "scan.manualBarcode": "Inserisci un codice a barre",
   "scan.lookupFailed": "Ricerca per codice non disponibile",
-  "scan.referenceOnly": "Identificato da Open Food Facts. Nessuna offerta o prezzo trovato."
+  "scan.referenceOnly": "Solo identificazione del prodotto. Nessun prezzo del negozio verificato."
 }
