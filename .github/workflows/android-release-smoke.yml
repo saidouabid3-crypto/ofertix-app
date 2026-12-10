@@ -30,7 +30,7 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/dot/alvenook-android-smoke' || (github.head_ref == 'dot/alvenook-android-smoke' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       CI: "true"
       STAGING_URL: https://alvenook-release-staging.onrender.com
@@ -94,6 +94,29 @@ jobs:
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 95 "$STAGING_URL/health/ready" | python3 -c 'import json,sys; assert json.load(sys.stdin)["data"]["firebase"] == "not_configured"'
           flutter pub get --enforce-lockfile
           flutter test integration_test/release_android_smoke_test.dart -d emulator-5554 --no-pub --dart-define="API_URL=$STAGING_URL" --dart-define=INCLUDE_ADMIN=true
+
+      - name: Verify the authenticated Reel lifecycle on Android
+        run: |
+          set -euo pipefail
+          api="$RUNNER_TEMP/ofertix-api-qa"
+          api_sha=d498444542aed98d0e1a3a0d9df5aaa30ce40d9a
+          git init -q "$api"
+          git -C "$api" fetch --no-tags --depth=1 https://github.com/saidouabid3-crypto/ofertix-api.git "$api_sha"
+          git -C "$api" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$api" rev-parse HEAD)" = "$api_sha"
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          export QA_PYTHON="$RUNNER_TEMP/qa-python/bin/python"
+          "$QA_PYTHON" -m pip install --disable-pip-version-check -r "$api/backend/requirements.txt"
+          # Limit local HTTP to the Android emulator host in this disposable debug build.
+          mkdir -p android/app/src/debug/res/xml
+          cat > android/app/src/debug/res/xml/qa_network_security.xml <<'XML'
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="false"/>
+            <domain-config cleartextTrafficPermitted="true"><domain>10.0.2.2</domain></domain-config>
+          </network-security-config>
+          XML
+          sed -i '/<\/manifest>/i\    <application android:networkSecurityConfig="@xml/qa_network_security" />' android/app/src/debug/AndroidManifest.xml
+          bash integration_test/fixtures/run_authenticated_reel_qa.sh "$api/backend" android
 
       - name: Android startup diagnostics on failure
         if: failure()
