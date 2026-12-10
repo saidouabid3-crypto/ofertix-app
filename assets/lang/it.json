@@ -111,5 +111,7 @@
   },
   "mkt.messages.blockUser": "Blocca utente",
   "mkt.messages.blockConfirm": "Vuoi bloccare questa persona? Puoi sbloccarla in Impostazioni → Utenti bloccati.",
-  "mkt.messages.blocked": "Utente bloccato. Non puoi più inviare messaggi in questa chat."
+  "mkt.messages.blocked": "Utente bloccato. Non puoi più inviare messaggi in questa chat.",
+  "contribution.reviewRules": "Prima di pubblicare, leggi e accetta le regole della community.",
+  "contribution.acceptRules": "Accetto le regole"
 }

@@ -111,5 +111,7 @@
   },
   "mkt.messages.blockUser": "Bloquear utilizador",
   "mkt.messages.blockConfirm": "Bloquear esta pessoa? Pode desbloqueá-la em Definições → Utilizadores bloqueados.",
-  "mkt.messages.blocked": "Utilizador bloqueado. Já não pode enviar mensagens nesta conversa."
+  "mkt.messages.blocked": "Utilizador bloqueado. Já não pode enviar mensagens nesta conversa.",
+  "contribution.reviewRules": "Antes de publicar, lê e aceita as regras da comunidade.",
+  "contribution.acceptRules": "Aceito as regras"
 }

@@ -1648,5 +1648,7 @@
   },
   "mkt.messages.blockUser": "Bloquer cette personne",
   "mkt.messages.blockConfirm": "Bloquer cette personne ? Vous pouvez annuler le blocage dans Paramètres → Utilisateurs bloqués.",
-  "mkt.messages.blocked": "Compte bloqué. Vous ne pouvez plus envoyer de messages dans cette discussion."
+  "mkt.messages.blocked": "Compte bloqué. Vous ne pouvez plus envoyer de messages dans cette discussion.",
+  "contribution.reviewRules": "Avant de publier, lisez et acceptez les règles de la communauté.",
+  "contribution.acceptRules": "J’accepte les règles"
 }

@@ -9,6 +9,8 @@ import '../../services/smart_reel_service.dart';
 import '../../widgets/alvenook_app_bar.dart';
 import 'reel_upload_feedback.dart';
 
+import '../legal/contribution_gate.dart';
+
 class AddSmartReelScreen extends StatefulWidget {
   AddSmartReelScreen({super.key, required this.baseUrl});
 
@@ -101,6 +103,7 @@ class _AddSmartReelScreenState extends State<AddSmartReelScreen> {
     setState(() => uploading = true);
 
     try {
+      if (!await confirmContributionRules(context) || !mounted) return;
       final reel = await _service.uploadSmartReel(
         videoFile: selectedVideo!,
         title: titleController.text.trim(),

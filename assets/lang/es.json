@@ -1648,5 +1648,7 @@
   },
   "mkt.messages.blockUser": "Bloquear usuario",
   "mkt.messages.blockConfirm": "¿Quieres bloquear a esta persona? Puedes deshacerlo en Ajustes → Usuarios bloqueados.",
-  "mkt.messages.blocked": "Usuario bloqueado. Ya no puedes enviar mensajes en este chat."
+  "mkt.messages.blocked": "Usuario bloqueado. Ya no puedes enviar mensajes en este chat.",
+  "contribution.reviewRules": "Antes de publicar, lee y acepta las normas de la comunidad.",
+  "contribution.acceptRules": "Acepto las normas"
 }

@@ -1648,5 +1648,7 @@
   },
   "mkt.messages.blockUser": "Block user",
   "mkt.messages.blockConfirm": "Block this person? You can undo it in Settings → Blocked users.",
-  "mkt.messages.blocked": "User blocked. You can no longer send messages in this chat."
+  "mkt.messages.blocked": "User blocked. You can no longer send messages in this chat.",
+  "contribution.reviewRules": "Before publishing, read and accept the Community Rules.",
+  "contribution.acceptRules": "I accept the rules"
 }

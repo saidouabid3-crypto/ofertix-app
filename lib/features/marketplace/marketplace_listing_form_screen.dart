@@ -13,6 +13,8 @@ import '../../services/marketplace_service.dart';
 import 'marketplace_listing_options.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
+import '../legal/contribution_gate.dart';
+
 class MarketplaceListingFormScreen extends StatefulWidget {
   final MarketplaceItem? existingItem;
 
@@ -223,13 +225,16 @@ class _MarketplaceListingFormScreenState
   Future<void> _submit() async {
     final user = AuthService.instance.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('profile.loginRequired'.tr())));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('profile.loginRequired'.tr())));
       return;
     }
     setState(() => _saving = true);
     try {
+      if (!await confirmContributionRules(context) ||
+          !mounted ||
+          AuthService.instance.currentUserId != user.uid)
+        return;
       final token = await user.getIdToken(true);
       if (token == null || token.isEmpty) {
         throw StateError('Missing authentication token');
@@ -296,9 +301,8 @@ class _MarketplaceListingFormScreenState
       Navigator.pop(context, result);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_friendlySubmitError(error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_friendlySubmitError(error))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
