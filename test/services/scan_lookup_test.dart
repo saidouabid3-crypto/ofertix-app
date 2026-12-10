@@ -34,7 +34,8 @@ void main() {
                     {
                       'id': 'known',
                       'name': 'Barcode reference',
-                      'source': 'open_food_facts',
+                      'source': 'Open Products Facts',
+                      'sourceUrl': 'https://world.openproductsfacts.org/product/3017620422003',
                       'newPrice': 0,
                     },
                   ],
@@ -50,6 +51,7 @@ void main() {
       final result = await service.findByCode('٠٣٦٠٠٠٢٩١٤٥٢');
       expect(result.products, isEmpty);
       expect(result.referenceName, 'Barcode reference');
+      expect(result.referenceUrl?.host, 'world.openproductsfacts.org');
     },
   );
 

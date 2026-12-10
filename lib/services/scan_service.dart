@@ -5,9 +5,10 @@ import 'country_service.dart';
 import 'product_service.dart';
 
 class ScanLookup {
-  const ScanLookup(this.products, {this.referenceName});
+  const ScanLookup(this.products, {this.referenceName, this.referenceUrl});
   final List<Product> products;
   final String? referenceName;
+  final Uri? referenceUrl;
 }
 
 class ScanService {
@@ -17,6 +18,28 @@ class ScanService {
 
   final ApiService _api;
   final Future<String> Function() _country;
+
+  static const referenceSources = {
+    'world.openfoodfacts.org': 'Open Food Facts',
+    'world.openbeautyfacts.org': 'Open Beauty Facts',
+    'world.openpetfoodfacts.org': 'Open Pet Food Facts',
+    'world.openproductsfacts.org': 'Open Products Facts',
+  };
+
+  static Uri? _parseReferenceUrl(Object? raw) {
+    final url = raw is String ? Uri.tryParse(raw) : null;
+    if (url == null ||
+        url.scheme != 'https' ||
+        !referenceSources.containsKey(url.host) ||
+        url.hasPort ||
+        url.userInfo.isNotEmpty ||
+        url.hasQuery ||
+        url.hasFragment ||
+        !RegExp(r'^/product/[0-9]{8,14}$').hasMatch(url.path)) {
+      return null;
+    }
+    return url;
+  }
 
   static String normalizeCode(String input) {
     return String.fromCharCodes(
@@ -52,17 +75,24 @@ class ScanService {
     final products = <Product>[];
     final seen = <String>{};
     String? referenceName;
+    Uri? referenceUrl;
     final reference = data['reference'];
     if (reference is Map && reference['name'] is String) {
       final name = (reference['name'] as String).trim();
-      if (name.isNotEmpty) referenceName = name;
+      if (name.isNotEmpty) {
+        referenceName = name;
+        referenceUrl = _parseReferenceUrl(reference['sourceUrl']);
+      }
     }
     for (final item in (data['products'] as List).whereType<Map>()) {
       // Compatible with old servers, where the food database returned a row
       // in products. This is a label, never a price or a purchasable offer.
       if (item['source'] == 'open_food_facts') {
         final name = item['name']?.toString().trim() ?? '';
-        if (referenceName == null && name.isNotEmpty) referenceName = name;
+        if (referenceName == null && name.isNotEmpty) {
+          referenceName = name;
+          referenceUrl = Uri.https('world.openfoodfacts.org', '/product/$code');
+        }
         continue;
       }
       final currencies =
@@ -86,6 +116,10 @@ class ScanService {
         products.add(product);
       }
     }
-    return ScanLookup(products, referenceName: referenceName);
+    return ScanLookup(
+      products,
+      referenceName: referenceName,
+      referenceUrl: referenceUrl,
+    );
   }
 }

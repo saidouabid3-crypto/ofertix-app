@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/scan_service.dart';
@@ -157,6 +158,7 @@ class _ScanScreenState extends State<ScanScreen>
                 ? _NoResultsView(
                     code: provider.lastCode,
                     referenceName: provider.referenceName,
+                    referenceUrl: provider.referenceUrl,
                     failed: provider.failed,
                     onScanAgain: () {
                       _cameraVisible = true;
@@ -521,12 +523,14 @@ class _LoadingView extends StatelessWidget {
 class _NoResultsView extends StatelessWidget {
   final String code;
   final String? referenceName;
+  final Uri? referenceUrl;
   final bool failed;
   final VoidCallback onScanAgain;
 
   const _NoResultsView({
     required this.code,
     required this.referenceName,
+    required this.referenceUrl,
     required this.failed,
     required this.onScanAgain,
   });
@@ -582,6 +586,20 @@ class _NoResultsView extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
+              if (referenceUrl case final url?)
+                TextButton(
+                  onPressed: () async {
+                    try {
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    } catch (_) {
+                      // The product reference remains readable without a browser.
+                    }
+                  },
+                  child: Text(ScanService.referenceSources[url.host] ?? ''),
+                ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
