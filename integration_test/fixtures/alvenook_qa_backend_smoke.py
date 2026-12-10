@@ -21,6 +21,7 @@ def account(email):
     response = session.post(f'{auth}:signInWithPassword?key=fixture', json=payload, timeout=timeout)
     response.raise_for_status()
     session.headers['Authorization'] = f'Bearer {response.json()["idToken"]}'
+    session.qa_uid = response.json()["localId"]
     return session
 
 
@@ -62,6 +63,19 @@ url = published['video_mp4_url'].replace('10.0.2.2', '127.0.0.1')
 assert url.startswith(f'{api}/qa-media/')
 media_response = expect(requests.get(url, timeout=timeout), 200)
 assert media_response.content == fixture
+reel_dm = f'{api}/smart-reels/{reel_id}/message'
+dm = expect(owner.post(reel_dm, json={'text': 'Test chat before block'}, timeout=timeout), 200).json()['data']
+chat = f'{api}/messages/conversations/{dm["id"]}'
+blocks = f'{api}/api/moderation/blocks'
+expect(member.post(blocks, json={'userId': owner.qa_uid, 'reason': 'conversation'}, timeout=timeout), 200)
+expect(owner.post(reel_dm, json={'text': 'Blocked reel DM'}, timeout=timeout), 403)
+for participant in (owner, member):
+    expect(participant.post(f'{chat}/send', json={'text': 'Blocked chat'}, timeout=timeout), 403)
+    history = expect(participant.get(chat, timeout=timeout), 200).json()['data']['items']
+    assert [row['text'] for row in history] == ['Test chat before block']
+expect(member.delete(f'{blocks}/{owner.qa_uid}', timeout=timeout), 200)
+expect(owner.post(f'{chat}/send', json={'text': 'After unblock'}, timeout=timeout), 200)
+print('PASS: isolated Reel messages, bidirectional blocks, chat history and unblock')
 expect(owner.post(f'{moderation}/hide', json={}, timeout=timeout), 200)
 assert not public_item()
 print('PASS: Firebase emulator sign-in, role checks, upload, approve, exact media bytes, hide')
