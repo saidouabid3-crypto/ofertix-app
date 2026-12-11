@@ -27,3 +27,30 @@ test('global listings need explicit destination, and digital credits stay out',(
   assert.deepEqual(selectOffers([{...global,shipsTo:['us']}],'es',''),[]);
   assert.deepEqual(selectOffers([{...global,store:'MuleRun'}],'es',''),[]);
 });
+test('shows page one before the remaining pages finish; preserves good results when a later page fails',async()=>{
+  const {loadMarket}=await import('../website/assets/catalog.mjs');
+  const response=(page,products,hasMore)=>({ok:true,json:async()=>({success:true,data:{country:'us',currency:'USD',page,products,hasMore}})});
+  const requested=[];let first;let release;
+  const slow=new Promise(r=>release=r);
+  const load=loadMarket('us',new AbortController().signal,products=>first=products,async u=>{
+    const p=+u.searchParams.get('page');requested.push(p);
+    if(p===1)return response(1,['first'],true);
+    if(p===2) {await slow;return response(2,['second'],true);}
+    if(p===3)return {ok:false};
+    if(p===4)return response(4,['fourth'],false);
+    return response(5,[],false);
+  });
+  await new Promise(setImmediate);
+  assert.deepEqual(first,['first']);
+  assert.deepEqual(requested,[1,2,3,4,5]);
+  release();
+  assert.deepEqual(await load,{products:['first','second','fourth'],partial:true});
+});
+test('does not request more pages for small catalogs and rejects a mismatched response page',async()=>{
+  const {loadMarket}=await import('../website/assets/catalog.mjs');
+  let n=0;
+  const request=async()=>{n++;return {ok:true,json:async()=>({success:true,data:{country:'es',currency:'EUR',page:1,products:[es],hasMore:false}})};};
+  assert.deepEqual(await loadMarket('es',new AbortController().signal,()=>{},request),{products:[es],partial:false});
+  assert.equal(n,1);
+  await assert.rejects(loadMarket('us',new AbortController().signal,()=>{},request),/bad catalog/);
+});
