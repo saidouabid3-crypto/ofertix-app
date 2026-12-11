@@ -54,3 +54,15 @@ test('does not request more pages for small catalogs and rejects a mismatched re
   assert.equal(n,1);
   await assert.rejects(loadMarket('us',new AbortController().signal,()=>{},request),/bad catalog/);
 });
+test('catalog preview is market-isolated, time-bounded, and does not expose a price',async()=>{
+  const {readSnapshot}=await import('../website/assets/catalog.mjs');
+  const now=Date.parse('2026-12-11T13:00:00Z');
+  const snapshot={schema:1,market:'es',currency:'EUR',capturedAt:new Date(now-1).toISOString(),
+    listings:[{name:'OPPO Reno 13 Pro',store:'OPPO',link:'https://example.com/reno',newPrice:100}]};
+  assert.deepEqual(readSnapshot(snapshot,'es','reno pró',now)?.rows,[{name:es.name,store:es.store,link:es.affiliateUrl}]);
+  assert.equal(readSnapshot(snapshot,'us','',now),null);
+  assert.equal(readSnapshot(snapshot,'es','',now+6*60*60*1000),null);
+  assert.equal(readSnapshot({...snapshot,capturedAt:new Date(now+1).toISOString()},'es','',now),null);
+  assert.equal(readSnapshot({...snapshot,currency:'USD'},'es','',now),null);
+  assert.deepEqual(readSnapshot(snapshot,'es','cafetera',now)?.rows,[]);
+});
