@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../core/security/safe_url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -91,9 +92,8 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() => opening = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_unavailable(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_unavailable(e))));
     }
   }
 
@@ -185,8 +185,7 @@ class _MysteryBoxScreenState extends State<MysteryBoxScreen>
                     SizedBox(height: 12),
                     _InfoCard(
                       icon: Icons.security_rounded,
-                      text:
-                          'One secured reward per day. Server decides the reward, not the app.',
+                      text: 'One secured reward per day. Server decides the reward, not the app.',
                     ),
                   ] else ...[
                     _RewardCard(reward: reward!),
@@ -266,7 +265,7 @@ class _Hero extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            box?.subtitle ?? 'Tu hamza secreta diaria.',
+            box?.subtitle ?? 'Caja diaria.',
             style: TextStyle(
               color: Colors.white70,
               fontWeight: FontWeight.w800,

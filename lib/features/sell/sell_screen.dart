@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/config/api_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_item.dart';
@@ -53,7 +53,10 @@ class _SellScreenState extends State<SellScreen> {
 
   Future<void> _reload() async {
     final next = _loadItems();
-    if (mounted) setState(() { _future = next; });
+    if (mounted)
+      setState(() {
+        _future = next;
+      });
     try {
       await next;
     } catch (_) {
@@ -62,7 +65,7 @@ class _SellScreenState extends State<SellScreen> {
   }
 
   Future<void> _openAddItem() async {
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (AuthService.instance.currentUser == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('profile.loginRequired'.tr())));
@@ -275,7 +278,7 @@ class _AddMarketplaceItemScreenState extends State<AddMarketplaceItemScreen> {
     if (_selectedImages.isEmpty) return;
     if (!_formKey.currentState!.validate()) return;
     if (kDebugMode) {
-      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'not-authenticated';
+      final uid = AuthService.instance.currentUserId ?? 'not-authenticated';
       debugPrint(
         '[SellSubmit] start  images=${_selectedImages.length}  user=$uid',
       );
@@ -285,7 +288,7 @@ class _AddMarketplaceItemScreenState extends State<AddMarketplaceItemScreen> {
     if (_loadingCountry) await _loadSellerCountry();
     if (!mounted) return;
 
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AuthService.instance.currentUser;
     if (user == null) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(

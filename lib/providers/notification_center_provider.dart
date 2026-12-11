@@ -15,6 +15,7 @@ class NotificationCenterProvider extends ChangeNotifier {
   List<AppNotificationModel> notifications = [];
   String? errorMessage;
   StreamSubscription<List<AppNotificationModel>>? _sub;
+  bool _disposed = false;
 
   int get unreadCount => notifications.where((n) => !n.read).length;
   bool get isLoggedIn => AuthService.instance.isLoggedIn;
@@ -36,6 +37,7 @@ class NotificationCenterProvider extends ChangeNotifier {
     _sub?.cancel();
     _sub = _service.watchNotifications().listen(
       (list) {
+        if (_disposed) return;
         notifications = list;
         state = list.isEmpty
             ? NotificationCenterState.empty
@@ -44,6 +46,7 @@ class NotificationCenterProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (e) {
+        if (_disposed) return;
         final msg = e.toString().toLowerCase();
         final isPermissionDenied =
             msg.contains('permission-denied') ||
@@ -62,7 +65,7 @@ class NotificationCenterProvider extends ChangeNotifier {
   }
 
   Future<void> markAsRead(String id) async {
-    await _service.markAsRead(id);
+    if (!await _service.markAsRead(id) || _disposed) return;
     final idx = notifications.indexWhere((n) => n.id == id);
     if (idx != -1) {
       notifications[idx] = notifications[idx].copyWith(read: true);
@@ -70,25 +73,28 @@ class NotificationCenterProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> markAllAsRead() async {
-    await _service.markAllAsRead();
+  Future<bool> markAllAsRead() async {
+    if (!await _service.markAllAsRead() || _disposed) return false;
     notifications = notifications.map((n) => n.copyWith(read: true)).toList();
     notifyListeners();
+    return true;
   }
 
-  Future<void> deleteNotification(String id) async {
-    await _service.deleteNotification(id);
-    notifications.removeWhere((n) => n.id == id);
+  Future<bool> deleteNotification(String id) async {
+    if (!await _service.deleteNotification(id) || _disposed) return false;
+    notifications = notifications.where((n) => n.id != id).toList();
     if (notifications.isEmpty && state == NotificationCenterState.loaded) {
       state = NotificationCenterState.empty;
     }
     notifyListeners();
+    return true;
   }
 
-  void retry() => _subscribe();
+  void retry() => initialize();
 
   @override
   void dispose() {
+    _disposed = true;
     _sub?.cancel();
     super.dispose();
   }

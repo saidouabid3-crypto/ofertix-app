@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../core/errors/app_exception.dart';
+import '../core/errors/auth_failure.dart';
+import '../firebase_options.dart';
 import 'api_service.dart';
 import 'fcm_token_service.dart';
 import 'push_identity_service.dart';
@@ -31,17 +33,39 @@ class AuthService {
     return auth.authStateChanges();
   }
 
+  /// Startup gives Firebase a few seconds, then opens the app anyway.
+  /// Sign-in tries again instead of treating that skip as "not logged in".
+  Future<FirebaseAuth> _requireAuth() async {
+    if (Firebase.apps.isEmpty) {
+      try {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        ).timeout(const Duration(seconds: 20));
+      } catch (_) {}
+    }
+    final auth = _auth;
+    if (auth == null) throw firebaseUnavailable;
+    return auth;
+  }
+
+  Future<T> _call<T>(Future<T> Function(FirebaseAuth auth) action) async {
+    final auth = await _requireAuth();
+    try {
+      return await action(auth);
+    } on FirebaseAuthException catch (error) {
+      throw authFailure(code: error.code, message: error.message);
+    }
+  }
+
   Future<UserCredential> login({
     required String email,
     required String password,
   }) async {
-    final auth = _auth;
-    if (auth == null) {
-      throw const UnauthorizedException('Please log in to continue.');
-    }
-    final credential = await auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
+    final credential = await _call(
+      (auth) => auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      ),
     );
 
     await _syncToken();
@@ -60,13 +84,11 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final auth = _auth;
-    if (auth == null) {
-      throw const UnauthorizedException('Please log in to continue.');
-    }
-    final credential = await auth.createUserWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
+    final credential = await _call(
+      (auth) => auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      ),
     );
 
     await _syncToken();
@@ -82,17 +104,31 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    final uid = currentUserId;
     ApiService.instance.clearToken();
-    await PushIdentityService.instance.login(null);
-    await _auth?.signOut();
+    if (uid != null) {
+      try {
+        await FcmTokenService.instance
+            .detachForUser(uid)
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {}
+    }
+    try {
+      await _auth?.signOut();
+    } finally {
+      ApiService.instance.clearToken();
+    }
+    try {
+      await PushIdentityService.instance
+          .login(null)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Push logout and slow vendor SDKs do not keep the local user signed in.
+    }
   }
 
   Future<void> resetPassword({required String email}) async {
-    final auth = _auth;
-    if (auth == null) {
-      throw const UnauthorizedException('Please log in to continue.');
-    }
-    await auth.sendPasswordResetEmail(email: email.trim());
+    await _call((auth) => auth.sendPasswordResetEmail(email: email.trim()));
   }
 
   Future<String?> getIdToken() async {
@@ -102,8 +138,9 @@ class AuthService {
   /// Keeps the API client in sync with a persisted Firebase session.
   /// Safe to call at startup when nobody is signed in.
   Future<void> syncCachedToken() async {
-    final token = await getIdToken();
-    ApiService.instance.setToken(token);
+    final user = currentUser;
+    final token = await user?.getIdToken();
+    if (currentUserId == user?.uid) ApiService.instance.setToken(token);
   }
 
   /// Refreshes the Firebase ID token and attaches it to [ApiService].

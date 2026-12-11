@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_item.dart';
 import '../../services/marketplace_service.dart';
@@ -61,16 +61,24 @@ class _MarketplaceMyListingsScreenState
     if (!mounted) return;
     setState(() {
       _hasError = false;
-      if (_items.isEmpty) { _loading = true; }
+      if (_items.isEmpty) {
+        _loading = true;
+      }
     });
     try {
       final items = await MarketplaceService.instance.fetchMyItems();
       if (mounted) {
-        setState(() { _items = items; _loading = false; });
+        setState(() {
+          _items = items;
+          _loading = false;
+        });
       }
     } catch (_) {
       if (mounted) {
-        setState(() { _loading = false; _hasError = true; });
+        setState(() {
+          _loading = false;
+          _hasError = true;
+        });
       }
     }
   }
@@ -96,12 +104,18 @@ class _MarketplaceMyListingsScreenState
       message: 'sell16.archiveMessage'.tr(),
       confirmLabel: 'sell16.archive'.tr(),
     );
-    if (!ok) { return; }
+    if (!ok) {
+      return;
+    }
     try {
       await MarketplaceService.instance.archiveMyItem(item.id);
-      if (mounted) { await _load(); }
+      if (mounted) {
+        await _load();
+      }
     } catch (_) {
-      if (mounted) { _snack('sell16.archiveFailed'.tr()); }
+      if (mounted) {
+        _snack('sell16.archiveFailed'.tr());
+      }
     }
   }
 
@@ -111,12 +125,18 @@ class _MarketplaceMyListingsScreenState
       message: 'sell16.markSoldMessage'.tr(),
       confirmLabel: 'sell16.markSold'.tr(),
     );
-    if (!ok) { return; }
+    if (!ok) {
+      return;
+    }
     try {
       await MarketplaceService.instance.markMyItemSold(item.id);
-      if (mounted) { await _load(); }
+      if (mounted) {
+        await _load();
+      }
     } catch (_) {
-      if (mounted) { _snack('sell16.markSoldFailed'.tr()); }
+      if (mounted) {
+        _snack('sell16.markSoldFailed'.tr());
+      }
     }
   }
 
@@ -127,7 +147,9 @@ class _MarketplaceMyListingsScreenState
       confirmLabel: 'sell16.delete'.tr(),
       destructive: true,
     );
-    if (!ok) { return; }
+    if (!ok) {
+      return;
+    }
 
     // Optimistic remove
     final backup = List<MarketplaceItem>.from(_items);
@@ -156,7 +178,10 @@ class _MarketplaceMyListingsScreenState
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        title: Text(
+          title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
         content: Text(message, style: const TextStyle(fontSize: 13.5)),
         actions: [
           TextButton(
@@ -168,7 +193,10 @@ class _MarketplaceMyListingsScreenState
             style: destructive
                 ? TextButton.styleFrom(foregroundColor: AppColors.red)
                 : TextButton.styleFrom(foregroundColor: AppColors.orange),
-            child: Text(confirmLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              confirmLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -191,7 +219,7 @@ class _MarketplaceMyListingsScreenState
     final bg = isDark ? const Color(0xFF050D11) : AppColors.lightBackground;
     final textColor = isDark ? AppColors.text : AppColors.lightText;
 
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (AuthService.instance.currentUser == null) {
       return Scaffold(
         backgroundColor: bg,
         appBar: _buildAppBar(context, isDark, textColor),
@@ -208,8 +236,8 @@ class _MarketplaceMyListingsScreenState
         child: _loading && _items.isEmpty
             ? _LoadingSkeleton(isDark: isDark)
             : _hasError
-                ? _ErrorState(onRetry: _load)
-                : _buildBody(isDark),
+            ? _ErrorState(onRetry: _load)
+            : _buildBody(isDark),
       ),
     );
   }
@@ -276,10 +304,9 @@ class _MarketplaceMyListingsScreenState
                   },
                   onEdit: item.canEdit ? () => _edit(item) : null,
                   onMarkSold: item.canMarkSold ? () => _markSold(item) : null,
-                  onArchive:
-                      (!item.isArchived && !item.isSold)
-                          ? () => _archive(item)
-                          : null,
+                  onArchive: (!item.isArchived && !item.isSold)
+                      ? () => _archive(item)
+                      : null,
                   onDelete: () => _delete(item),
                 );
               },
@@ -289,14 +316,22 @@ class _MarketplaceMyListingsScreenState
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark, Color textColor) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    bool isDark,
+    Color textColor,
+  ) {
     final iconColor = isDark ? AppColors.text : AppColors.lightText;
     final bg = isDark ? const Color(0xFF050D11) : AppColors.lightBackground;
     return AlvenookAppBar(
       backgroundColor: bg,
       elevation: 0,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: iconColor, size: 20),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: iconColor,
+          size: 20,
+        ),
         onPressed: () => Navigator.pop(context),
       ),
       centerTitle: true,
@@ -310,7 +345,11 @@ class _MarketplaceMyListingsScreenState
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.add_rounded, color: AppColors.orange, size: 26),
+          icon: const Icon(
+            Icons.add_rounded,
+            color: AppColors.orange,
+            size: 26,
+          ),
           tooltip: 'sell16.createTitle'.tr(),
           onPressed: () async {
             final result = await Navigator.push<MarketplaceItem>(
@@ -583,8 +622,7 @@ class _MyListingCard extends StatelessWidget {
                             ? CachedNetworkImage(
                                 imageUrl: item.mainImage,
                                 fit: BoxFit.cover,
-                                placeholder: (_, __) =>
-                                    const _ImageFallback(),
+                                placeholder: (_, __) => const _ImageFallback(),
                                 errorWidget: (_, __, ___) =>
                                     const _ImageFallback(broken: true),
                               )
@@ -650,7 +688,9 @@ class _MyListingCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.red.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
@@ -715,28 +755,40 @@ class _MyListingCard extends StatelessWidget {
                       itemBuilder: (_) => [
                         PopupMenuItem<String>(
                           value: 'view',
-                          child: Row(children: [
-                            Icon(Icons.open_in_new_rounded,
-                                size: 15, color: text),
-                            const SizedBox(width: 8),
-                            Text(
-                              'sell16.view'.tr(),
-                              style: TextStyle(fontSize: 13, color: text),
-                            ),
-                          ]),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.open_in_new_rounded,
+                                size: 15,
+                                color: text,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'sell16.view'.tr(),
+                                style: TextStyle(fontSize: 13, color: text),
+                              ),
+                            ],
+                          ),
                         ),
                         PopupMenuItem<String>(
                           value: 'delete',
-                          child: Row(children: [
-                            const Icon(Icons.delete_outline_rounded,
-                                size: 15, color: AppColors.red),
-                            const SizedBox(width: 8),
-                            Text(
-                              'sell16.delete'.tr(),
-                              style: const TextStyle(
-                                  fontSize: 13, color: AppColors.red),
-                            ),
-                          ]),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 15,
+                                color: AppColors.red,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'sell16.delete'.tr(),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.red,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -887,7 +939,9 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
     final hi = widget.isDark
         ? const Color(0xFF152535)
         : const Color(0xFFD8E4EC);
-    final cardBg = widget.isDark ? const Color(0xFF0D1A20) : AppColors.lightCard;
+    final cardBg = widget.isDark
+        ? const Color(0xFF0D1A20)
+        : AppColors.lightCard;
     final border = widget.isDark
         ? Colors.white.withValues(alpha: 0.08)
         : AppColors.lightBorder;
@@ -990,7 +1044,11 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_rounded, size: 46, color: AppColors.orange),
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 46,
+            color: AppColors.orange,
+          ),
           const SizedBox(height: 12),
           Text(
             'marketplace.listingUnavailable'.tr(),
@@ -998,10 +1056,7 @@ class _ErrorState extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const SizedBox(height: 10),
-          TextButton(
-            onPressed: onRetry,
-            child: Text('common.retry'.tr()),
-          ),
+          TextButton(onPressed: onRetry, child: Text('common.retry'.tr())),
         ],
       ),
     ),

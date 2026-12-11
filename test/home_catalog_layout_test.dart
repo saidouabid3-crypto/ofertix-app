@@ -17,9 +17,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// A slice of the live `GET /home-feed` payload from 2026-12-06, plus the
 /// rows that parsing used to reject or that blow out a phone-width card.
-Map<String, dynamic> _liveFeed() {
+Map<String, dynamic> _liveFeed({String country = 'es'}) {
   return {
-    'country': 'es',
+    'country': country,
     'currency': 'EUR',
     'aiStatus': null,
     'stores': [
@@ -38,10 +38,7 @@ Map<String, dynamic> _liveFeed() {
           'dealDNA': {1: 'not a string key'},
         },
       ],
-      'globalOnline': [
-        _liveMonthly(),
-        _liveHtmlTitle(),
-      ],
+      'globalOnline': [_liveMonthly(), _liveHtmlTitle()],
     },
     'products': [_liveOppo()],
   };
@@ -118,38 +115,41 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
 
-  test('live home-feed rows parse, and a bad nested field does not drop the row', () {
-    final feed = HomeFeed.fromMap(_liveFeed());
+  test(
+    'live home-feed rows parse, and a bad nested field does not drop the row',
+    () {
+      final feed = HomeFeed.fromMap(_liveFeed(country: 'gb'));
 
-    expect(feed.hotDeals.map((p) => p.id), [
-      'impact_38996_5011100430',
-      'poison',
-    ]);
-    expect(feed.hotDeals.last.name, 'Broken row');
-    expect(feed.hotDeals.last.newPrice, 0);
-    final oppo = feed.hotDeals.first;
-    expect(oppo.newPrice, 59900);
-    expect(oppo.oldPrice, 79900);
-    expect(oppo.discount, 25);
-    expect(oppo.currency, 'EUR');
-    expect(oppo.newPrice.isFinite, isTrue);
-    expect(oppo.image, 'https://cdn.example/oppo.jpg');
+      expect(feed.hotDeals.map((p) => p.id), [
+        'impact_38996_5011100430',
+        'poison',
+      ]);
+      expect(feed.hotDeals.last.name, 'Broken row');
+      expect(feed.hotDeals.last.newPrice, 0);
+      final oppo = feed.hotDeals.first;
+      expect(oppo.newPrice, 59900);
+      expect(oppo.oldPrice, 79900);
+      expect(oppo.discount, 25);
+      expect(oppo.currency, 'EUR');
+      expect(oppo.newPrice.isFinite, isTrue);
+      expect(Uri.parse(oppo.image).host, 'opsg-imgcdn-eu.heytapimg.com');
 
-    final monthly = feed.globalOnline.first;
-    expect(monthly.isMonthlyPrice, isTrue);
-    expect(monthly.currency, 'USD');
-    expect(monthly.image, 'https://cdn.example/plus.jpg');
+      final monthly = feed.globalOnline.first;
+      expect(monthly.isMonthlyPrice, isTrue);
+      expect(monthly.currency, 'USD');
+      expect(monthly.image, 'https://cdn.example/plus.jpg');
 
-    final shirt = feed.globalOnline[1];
-    expect(shirt.name, "Mens shirt New Men's Casual Blouse");
-    expect(shirt.newPrice, 0);
-    expect(shirt.oldPrice, 0);
-    expect(shirt.currency, isEmpty);
-    expect(shirt.image, isEmpty);
+      final shirt = feed.globalOnline[1];
+      expect(shirt.name, "Mens shirt New Men's Casual Blouse");
+      expect(shirt.newPrice, 0);
+      expect(shirt.oldPrice, 0);
+      expect(shirt.currency, isEmpty);
+      expect(shirt.image, isEmpty);
 
-    expect(feed.stores.map((s) => s.name), ['OPPO']);
-    expect(feed.categories.single.name, 'phones');
-  });
+      expect(feed.stores.map((s) => s.name), ['OPPO']);
+      expect(feed.categories.single.name, 'phones');
+    },
+  );
 
   test('non-finite prices do not throw while formatting', () {
     final product = Product.fromMap({
@@ -201,16 +201,12 @@ void main() {
     await tester.pump();
     FlutterError.onError = previous;
 
-    expect(
-      errors.map((e) => e.exceptionAsString()).join('\n'),
-      isEmpty,
-    );
+    expect(errors.map((e) => e.exceptionAsString()).join('\n'), isEmpty);
     expect(find.text('Alvenook AI buscando ofertas...'), findsWidgets);
-
   });
 
   testWidgets('live catalog cards lay out on a phone', (tester) async {
-    final feed = HomeFeed.fromMap(_liveFeed());
+    final feed = HomeFeed.fromMap(_liveFeed(country: 'gb'));
     final products = [...feed.hotDeals, ...feed.globalOnline];
     final errors = <FlutterErrorDetails>[];
     final previous = FlutterError.onError;
@@ -241,11 +237,11 @@ void main() {
                     itemCount: products.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.58,
-                    ),
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.58,
+                        ),
                     itemBuilder: (context, index) {
                       return ProductGridCard(
                         product: products[index],
@@ -352,35 +348,36 @@ void main() {
     ErrorWidget.builder = previous;
   });
 
-  testWidgets('one broken Home section leaves the header and the next section', (
-    tester,
-  ) async {
-    final previous = FlutterError.onError;
-    FlutterError.onError = (_) {};
-    addTearDown(() => FlutterError.onError = previous);
+  testWidgets(
+    'one broken Home section leaves the header and the next section',
+    (tester) async {
+      final previous = FlutterError.onError;
+      FlutterError.onError = (_) {};
+      addTearDown(() => FlutterError.onError = previous);
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              Text('Alvenook'),
-              HomeSection(builder: _boomSection),
-              Text('Ofertas'),
-            ],
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                Text('Alvenook'),
+                HomeSection(builder: _boomSection),
+                Text('Ofertas'),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(find.text('Alvenook'), findsOneWidget);
-    expect(find.text('Ofertas'), findsOneWidget);
-    expect(find.text('No se pudo mostrar esta sección'), findsOneWidget);
-    await tester.longPress(find.byIcon(Icons.error_outline));
-    await tester.pump();
-    expect(find.textContaining('section failed'), findsOneWidget);
-  });
+      expect(find.text('Alvenook'), findsOneWidget);
+      expect(find.text('Ofertas'), findsOneWidget);
+      expect(find.text('No se pudo mostrar esta sección'), findsOneWidget);
+      await tester.longPress(find.byIcon(Icons.error_outline));
+      await tester.pump();
+      expect(find.textContaining('section failed'), findsOneWidget);
+    },
+  );
 }
 
 Widget _boomSection(BuildContext context) {
@@ -416,6 +413,5 @@ class _Loader extends AssetLoader {
   };
 
   @override
-  Future<Map<String, dynamic>?> load(String path, Locale locale) async =>
-      _copy;
+  Future<Map<String, dynamic>?> load(String path, Locale locale) async => _copy;
 }

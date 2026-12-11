@@ -21,9 +21,11 @@ class FeedCache {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key(country));
     if (raw == null || raw.isEmpty) return null;
-    final decoded = jsonDecode(raw);
-    if (decoded is Map) {
-      return decoded.map((key, value) => MapEntry(key.toString(), value));
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } on FormatException {
+      // A damaged saved payload must never prevent an online reload.
     }
     return null;
   }

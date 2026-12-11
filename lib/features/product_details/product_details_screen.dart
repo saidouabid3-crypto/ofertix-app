@@ -30,6 +30,7 @@ import '../../services/watchlist_service.dart';
 import '../../core/utils/product_trust_ui.dart';
 import '../../widgets/price_truth_card.dart';
 import '../../widgets/deal_verdict_card.dart';
+import 'offer_cost_sheet.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -69,7 +70,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    _loadAiAnalysis();
     _loadFavoriteState();
     _loadWatchState();
     _loadPriceTruth();
@@ -418,11 +418,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(product, hasDiscount),
+                      OfferCostButton(product: product),
                       const SizedBox(height: 18),
-                      if (_showAiCard) ...[
-                        _buildAiMiniCard(),
-                        const SizedBox(height: 14),
-                      ],
+                      _buildAiMiniCard(),
+                      const SizedBox(height: 14),
                       if (_priceTruth != null) ...[
                         PriceTruthCard(result: _priceTruth!),
                         const SizedBox(height: 14),
@@ -667,11 +666,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return VerdictText.label(result.verdict).isNotEmpty;
   }
 
-  bool get _showAiCard {
-    if (isLoadingAi || aiErrorKey != null) return false;
+  bool get _hasAiSummary {
     final summary = aiResult?.summary.trim() ?? '';
-    final hasSummary = summary.isNotEmpty && !VerdictText.isRawKey(summary);
-    return _showAiVerdict || hasSummary;
+    return summary.isNotEmpty && !VerdictText.isRawKey(summary);
   }
 
   Widget _cachedImg(String url) => CachedNetworkImage(
@@ -697,9 +694,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          product.name,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
+          product.catalogTitle,
           style: TextStyle(
             color: AppThemeColors.text(context),
             fontSize: 20,
@@ -717,6 +712,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             letterSpacing: 1.2,
           ),
         ),
+        if (product.selectedSize.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            'product.variantSize'.tr(namedArgs: {'size': product.selectedSize}),
+            style: TextStyle(
+              color: AppThemeColors.text(context),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,7 +746,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             if (product.priceAccuracy == 'estimated') ...[
               const SizedBox(height: 6),
               Text(
-                'dealVerdict.approxPriceNote'.tr(),
+                product.needsCheckoutShipping
+                    ? 'product.shippingAtCheckout'.tr()
+                    : 'dealVerdict.approxPriceNote'.tr(),
                 style: TextStyle(
                   color: AppThemeColors.muted(context),
                   fontSize: 12,
@@ -894,7 +902,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
               ],
             ),
-          ] else if (result != null) ...[
+          ] else if (result == null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _loadAiAnalysis,
+              child: Text('product.requestAiAnalysis'.tr()),
+            ),
+          ] else if (!_showAiVerdict && !_hasAiSummary) ...[
+            const SizedBox(height: 8),
+            Text(
+              'product.aiNoVerifiedInsights'.tr(),
+              style: TextStyle(color: AppThemeColors.muted(context)),
+            ),
+          ] else ...[
             if (_showAiVerdict) ...[
               const SizedBox(height: 12),
               _aiChip(
@@ -903,7 +923,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 VerdictText.label(result.verdict),
               ),
             ],
-            if (result.confidence > 0 || result.score > 0) ...[
+            if (result.hasSourcedVerdict &&
+                (result.confidence > 0 || result.score > 0)) ...[
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -1607,9 +1628,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(
-                          context,
-                        ).withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(context)
+                            .withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

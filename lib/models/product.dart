@@ -2,6 +2,7 @@ import '../core/text/html_text.dart';
 import '../core/utils/catalog_price.dart';
 import '../core/utils/image_utils.dart';
 import '../core/utils/price_utils.dart';
+import 'reviewed_oppo_images.dart';
 
 class Product {
   final String id;
@@ -52,6 +53,7 @@ class Product {
   final String aiVerdictLabel;
   final String fakeDiscountRisk;
   final Map<String, dynamic> dealDNA;
+  final String selectedSize;
   final String priceAccuracy;
   final String priceSource;
   final bool finalPriceInStore;
@@ -127,6 +129,7 @@ class Product {
     required this.aiVerdictLabel,
     required this.fakeDiscountRisk,
     required this.dealDNA,
+    this.selectedSize = '',
     required this.priceAccuracy,
     required this.priceSource,
     required this.finalPriceInStore,
@@ -161,6 +164,12 @@ class Product {
         period == 'month' ||
         period == 'monthly';
   }
+
+  bool get needsCheckoutShipping =>
+      priceAccuracy == 'estimated' &&
+      !isMonthlyPrice &&
+      !freeShipping &&
+      shippingPrice <= 0;
 
   /// True only when the API sent a real verdict. Empty, "wait", and
   /// "unknown" are not verdicts.
@@ -229,22 +238,50 @@ class Product {
     return PriceUtils.canonicalCurrency(value?.toString() ?? '') ?? '';
   }
 
+  static const _catalogCurrencyFields = [
+    'currency',
+    'currencyCode',
+    'currency_code',
+    'catalogCurrency',
+    'catalog_currency',
+    'normalizedCurrency',
+    'priceCurrency',
+  ];
+
+  static String? _requiredCatalogCurrency(String country) =>
+      switch (country.trim().toLowerCase()) {
+        'es' => 'EUR',
+        'us' => 'USD',
+        _ => null,
+      };
+
+  /// Never substitute the feed currency for that of an individual offer.
+  static bool acceptsCatalogCurrency(
+    Map<String, dynamic> map, {
+    required String country,
+  }) {
+    final expected = _requiredCatalogCurrency(country);
+    if (expected == null) return true;
+    final values = [
+      for (final key in _catalogCurrencyFields)
+        if ((map[key]?.toString().trim() ?? '').isNotEmpty) _currency(map[key]),
+    ];
+    final sourceCurrency =
+        map['merchantDefaultCurrency']?.toString().trim() ?? '';
+    return values.isNotEmpty &&
+        values.every((value) => value == expected) &&
+        (sourceCurrency.isEmpty || _currency(sourceCurrency) == expected);
+  }
+
+  bool matchesCatalogMarket(String country) {
+    final expected = _requiredCatalogCurrency(country);
+    return expected == null || currency == expected;
+  }
+
   /// Currency stored on the product. An empty result stays empty.
   /// The catalog must not invent EUR for a price the API did not label.
-  static String _resolveCurrency(Map<String, dynamic> map) {
-    for (final key in [
-      'currency',
-      'currencyCode',
-      'catalogCurrency',
-      'catalog_currency',
-      'normalizedCurrency',
-      'priceCurrency',
-    ]) {
-      final code = _currency(map[key]);
-      if (code.isNotEmpty) return code;
-    }
-    return '';
-  }
+  static String _resolveCurrency(Map<String, dynamic> map) =>
+      _explicitCurrency(map, _catalogCurrencyFields);
 
   static String _explicitCurrency(Map<String, dynamic> map, List<String> keys) {
     for (final key in keys) {
@@ -360,7 +397,13 @@ class Product {
       max: 220,
     );
     // Aggregate all possible image field variants — deduplication happens below.
-    final rawImages = <String>{};
+    final officialImage = reviewedOppoImage(
+      map,
+      map['id']?.toString() ?? documentId,
+    );
+    // Split before the per-URL length check. A glued gallery longer than
+    // 2048 characters used to be thrown away as one cut-off link.
+    final rawImages = <String>[];
     for (final key in [
       'images',
       'imageUrls',
@@ -374,16 +417,23 @@ class Product {
       'photos',
       'pictures',
     ]) {
-      rawImages.addAll(toList(map[key]));
+      rawImages.addAll(ImageUtils.separateGluedUrls(toList(map[key])));
     }
-    final image = _imageUrl(
-      map['mainImage'] ?? map['image'] ?? map['imageUrl'] ?? map['image_url'],
-    );
+    final primaryRaw = officialImage != null
+        ? <String>[officialImage]
+        : ImageUtils.separateGluedUrls([
+            (map['mainImage'] ??
+                        map['image'] ??
+                        map['imageUrl'] ??
+                        map['image_url'])
+                    ?.toString() ??
+                '',
+          ]);
     final images = <String>[
-      if (image.trim().isNotEmpty) image.trim(),
+      ...primaryRaw,
       ...rawImages,
     ].map(_imageUrl).where((e) => e.isNotEmpty).toSet().take(8).toList();
-    final mainImage = images.isNotEmpty ? images.first : image;
+    final mainImage = images.isNotEmpty ? images.first : '';
     final country =
         (map['countryCode'] ??
                 map['country_code'] ??
@@ -394,9 +444,9 @@ class Product {
     final available = toList(
       map['availableCountries'] ?? map['available_countries'],
     ).map((e) => e.toLowerCase()).toList();
-    final ships = toList(
-      map['shipsTo'] ?? map['ships_to'],
-    ).map((e) => e.toLowerCase()).toList();
+    final ships = toList(map['shipsTo'] ?? map['ships_to'])
+        .map((e) => e.toLowerCase())
+        .toList();
     final productCurrency = _resolveCurrency(map);
     final productUnit = CatalogPrice.unitHint(map);
     final currentPick = _pickPrice(
@@ -518,6 +568,7 @@ class Product {
       aiVerdictLabel: _cleanToken(map['aiVerdictLabel']),
       fakeDiscountRisk: map['fakeDiscountRisk']?.toString().trim() ?? '',
       dealDNA: _asStringMap(dnaRaw),
+      selectedSize: _cleanToken(map['size']),
       priceAccuracy: _cleanToken(map['priceAccuracy']).toLowerCase(),
       priceSource: map['priceSource']?.toString().trim() ?? '',
       finalPriceInStore: map.containsKey('finalPriceInStore')
@@ -606,6 +657,16 @@ class Product {
   bool get hasValidPrice => newPrice > 0;
   bool get hasAffiliateLink => affiliateUrl.isNotEmpty;
   bool get hasMultipleImages => images.length > 1;
+
+  /// Title for the product page. The catalog sends a short [name] and, when
+  /// it has one, a longer [fullTitle]. The page shows that longer title.
+  String get catalogTitle {
+    final full = fullTitle.trim();
+    final short = name.trim();
+    if (full.length > short.length) return full;
+    return short.isEmpty ? full : short;
+  }
+
   String get priceLabel {
     switch (priceAccuracy) {
       case 'live':
@@ -667,6 +728,7 @@ class Product {
     'aiVerdictLabel': aiVerdictLabel,
     'fakeDiscountRisk': fakeDiscountRisk,
     'dealDNA': dealDNA,
+    if (selectedSize.isNotEmpty) 'size': selectedSize,
     'priceAccuracy': priceAccuracy,
     'priceSource': priceSource,
     'finalPriceInStore': finalPriceInStore,

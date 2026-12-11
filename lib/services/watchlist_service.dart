@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/config/api_endpoints.dart';
 import '../models/product.dart';
 import 'auth_service.dart';
+import 'guest_watchlist_migration.dart';
 import 'saved_items_api.dart';
 
 /// Watchlist service with split guest/auth behavior:
@@ -48,11 +49,13 @@ class WatchlistService {
     return [];
   }
 
-  Future<void> _writeLocalRaw(List<Map<String, dynamic>> items) async {
+  Future<bool> _writeLocalRaw(List<Map<String, dynamic>> items) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_localKey, jsonEncode(items));
-    } catch (_) {}
+      return await prefs.setString(_localKey, jsonEncode(items));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _isWatchingLocal(String productId) async {
@@ -81,15 +84,13 @@ class WatchlistService {
       'isGlobal': product.isGlobal,
       'savedAt': DateTime.now().toIso8601String(),
     });
-    await _writeLocalRaw(items);
-    return true;
+    return _writeLocalRaw(items);
   }
 
   Future<bool> _removeLocal(String productId) async {
     final items = await _readLocalRaw();
     items.removeWhere((m) => m['id']?.toString() == productId);
-    await _writeLocalRaw(items);
-    return true;
+    return _writeLocalRaw(items);
   }
 
   Future<List<Product>> _getLocalProducts() async {
@@ -125,8 +126,7 @@ class WatchlistService {
     if (cleanId.isEmpty) return false;
     final watching = await isWatching(cleanId);
     if (watching) {
-      await removeWatch(cleanId);
-      return false;
+      return !(await removeWatch(cleanId));
     }
     // Return true only if the write actually succeeded.
     return addWatch(product);
@@ -167,7 +167,7 @@ class WatchlistService {
   }
 
   /// Returns all watchlist products for the current user, newest first.
-  Future<List<Product>> getWatchlistOnce() async {
+  Future<List<Product>> getWatchlistOnce({bool reportErrors = false}) async {
     if (_isAuthenticated) {
       try {
         final items = await _api.list(ApiEndpoints.watchlist);
@@ -177,6 +177,7 @@ class WatchlistService {
           return Product.fromMap(data, pid);
         }).toList();
       } catch (_) {
+        if (reportErrors) rethrow;
         return [];
       }
     } else {
@@ -186,31 +187,22 @@ class WatchlistService {
 
   // ─── Post-login migration ──────────────────────────────────────────────────
 
-  /// Copies locally-saved guest rows to `POST /api/watchlist`.
-  ///
-  /// Call this once immediately after a successful login or registration.
-  /// Safe to call even if there are no local items — exits early.
+  bool _migrating = false;
+
+  /// Copies guest items after login, retaining every unconfirmed row locally.
   Future<void> migrateLocalToFirestore() async {
-    if (!_isAuthenticated) return;
-    final localItems = await _readLocalRaw();
-    if (localItems.isEmpty) return;
-
-    int migrated = 0;
-    for (final m in localItems) {
-      try {
-        final id = m['id']?.toString() ?? '';
-        if (id.isEmpty) continue;
-        await _api.save(ApiEndpoints.watchlist, id);
-        migrated++;
-      } catch (_) {
-        // Never block login for a failed watchlist migration.
-      }
-    }
-
-    // Clear local storage only when at least one item was successfully
-    // written. If every Firestore write failed, keep local data intact.
-    if (migrated > 0) {
-      await _writeLocalRaw([]);
+    final uid = _auth.currentUserId;
+    if (uid == null || uid.trim().isEmpty || _migrating) return;
+    _migrating = true;
+    try {
+      await migrateGuestWatchlist(
+        readLocal: _readLocalRaw,
+        writeLocal: _writeLocalRaw,
+        sessionIsCurrent: () => _auth.currentUserId == uid,
+        save: (id) => _api.save(ApiEndpoints.watchlist, id, expectedUid: uid),
+      );
+    } finally {
+      _migrating = false;
     }
   }
 }

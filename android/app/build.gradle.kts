@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
@@ -11,9 +10,29 @@ plugins {
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-val hasReleaseKeystore = keystorePropertiesFile.exists()
-if (hasReleaseKeystore) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+if (keystorePropertiesFile.isFile) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+val releaseStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+val releaseSigningReady = releaseStoreFile?.isFile == true &&
+    listOf("keyAlias", "keyPassword", "storePassword").all {
+        !keystoreProperties.getProperty(it).isNullOrBlank()
+    } &&
+    !keystoreProperties.getProperty("keyAlias").equals("androiddebugkey", ignoreCase = true) &&
+    !releaseStoreFile.name.equals("debug.keystore", ignoreCase = true)
+
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    doLast {
+        check(releaseSigningReady) {
+            "A release build requires an upload keystore and complete android/key.properties. " +
+                "Use flutter build apk --debug for local smoke tests without a release key."
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyReleaseSigning)
 }
 
 android {
@@ -36,11 +55,11 @@ android {
     }
 
     signingConfigs {
-        if (hasReleaseKeystore) {
+        if (releaseSigningReady) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
+                storeFile = releaseStoreFile
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -48,13 +67,8 @@ android {
 
     buildTypes {
         release {
-            // Without android/key.properties this stays on the debug key so
-            // local builds still run. Do not upload that build to Play.
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // No debug signing fallback for production variants.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

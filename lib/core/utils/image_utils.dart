@@ -1,4 +1,36 @@
 class ImageUtils {
+  static final RegExp _httpScheme = RegExp(
+    r'https?:\/\/',
+    caseSensitive: false,
+  );
+
+  /// Split a gallery value that contains several photo URLs stuck together.
+  ///
+  /// Affiliate feeds sometimes store `https://a.jpghttps://b.jpg` as one
+  /// string, and a length cap can cut the last URL off. A single URL is left
+  /// intact, including Cloudinary commas. Trailing separators are removed.
+  static List<String> separateGluedUrls(Iterable<String> values) {
+    final out = <String>[];
+    for (final value in values) {
+      final text = value.trim();
+      if (text.isEmpty) continue;
+      final matches = _httpScheme.allMatches(text).toList();
+      if (matches.length <= 1) {
+        out.add(text);
+        continue;
+      }
+      for (var i = 0; i < matches.length; i++) {
+        final start = matches[i].start;
+        final end = i + 1 < matches.length ? matches[i + 1].start : text.length;
+        var piece = text.substring(start, end).trim();
+        piece = piece.replaceFirst(RegExp(r'[\s,|;]+$'), '');
+        // The last fragment of a glued string is often cut off mid-URL.
+        if (piece.isNotEmpty && isValidImageUrl(piece)) out.add(piece);
+      }
+    }
+    return out;
+  }
+
   /// DHgate and some affiliate feeds still publish `http://` image URLs.
   /// Phones block those. Load the https form instead.
   static String secureImageUrl(String url) {

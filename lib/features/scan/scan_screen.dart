@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../services/scan_service.dart';
 import '../../widgets/product_grid_card.dart';
 import '../product_details/product_details_screen.dart';
 import 'scan_provider.dart';
@@ -20,9 +24,9 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final MobileScannerController _scanner = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    detectionSpeed: DetectionSpeed.normal,
     facing: CameraFacing.back,
     torchEnabled: false,
   );
@@ -30,10 +34,12 @@ class _ScanScreenState extends State<ScanScreen>
   final TextEditingController _urlCtrl = TextEditingController();
   final FocusNode _urlFocus = FocusNode();
   late final AnimationController _lineCtrl;
+  bool _cameraVisible = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _lineCtrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
@@ -42,25 +48,56 @@ class _ScanScreenState extends State<ScanScreen>
 
   @override
   void dispose() {
-    _scanner.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_scanner.dispose());
     _urlCtrl.dispose();
     _urlFocus.dispose();
     _lineCtrl.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_cameraVisible || !_scanner.value.hasCameraPermission) return;
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_setCameraRunning(true));
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      unawaited(_setCameraRunning(false));
+    }
+  }
+
+  Future<void> _setCameraRunning(bool running) async {
+    try {
+      if (running) {
+        await _scanner.start();
+      } else {
+        await _scanner.stop();
+      }
+    } catch (_) {
+      // The widget shows permission/hardware errors and the manual entry stays usable.
+    }
+  }
+
   void _onDetect(BarcodeCapture capture, ScanProvider provider) {
-    final code = capture.barcodes.firstOrNull?.rawValue;
-    if (code == null || code.isEmpty) return;
+    if (provider.hasScanned) return;
+    final codes = capture.barcodes
+        .map((item) => item.rawValue?.trim() ?? '')
+        .where((code) => code.isNotEmpty);
+    final code =
+        codes.where(ScanService.isBarcode).firstOrNull ?? codes.firstOrNull;
+    if (code == null) return;
     HapticFeedback.mediumImpact();
+    _cameraVisible = false;
     provider.scanCode(code);
   }
 
   void _submitUrl(ScanProvider provider) {
-    final url = _urlCtrl.text.trim();
-    if (url.isEmpty) return;
+    final code = _urlCtrl.text.trim();
+    if (code.isEmpty || provider.hasScanned) return;
     _urlFocus.unfocus();
-    provider.scanCode(url);
+    _cameraVisible = false;
+    provider.scanCode(code);
   }
 
   @override
@@ -86,15 +123,39 @@ class _ScanScreenState extends State<ScanScreen>
                 ),
               ),
               actions: [
-                IconButton(
-                  onPressed: _scanner.toggleTorch,
-                  icon: const Icon(Icons.flash_on_rounded, color: Colors.white, size: 22),
-                  tooltip: 'scan.torch'.tr(),
-                ),
-                IconButton(
-                  onPressed: _scanner.switchCamera,
-                  icon: const Icon(Icons.cameraswitch_rounded, color: Colors.white, size: 22),
-                ),
+                if (_cameraVisible)
+                  ValueListenableBuilder<MobileScannerState>(
+                    valueListenable: _scanner,
+                    builder: (_, state, __) {
+                      if (!state.isRunning) return const SizedBox.shrink();
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.torchState != TorchState.unavailable)
+                            IconButton(
+                              onPressed: _scanner.toggleTorch,
+                              icon: Icon(
+                                state.torchState == TorchState.on
+                                    ? Icons.flash_on_rounded
+                                    : Icons.flash_off_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                              tooltip: 'scan.torch'.tr(),
+                            ),
+                          if ((state.availableCameras ?? 0) > 1)
+                            IconButton(
+                              onPressed: _scanner.switchCamera,
+                              icon: const Icon(
+                                Icons.cameraswitch_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 const SizedBox(width: 4),
               ],
             ),
@@ -104,6 +165,7 @@ class _ScanScreenState extends State<ScanScreen>
                 ? _ResultsView(
                     provider: provider,
                     onScanAgain: () {
+                      _cameraVisible = true;
                       provider.resetScanner();
                       _urlCtrl.clear();
                     },
@@ -111,7 +173,12 @@ class _ScanScreenState extends State<ScanScreen>
                 : (provider.hasScanned && provider.lastCode.isNotEmpty)
                 ? _NoResultsView(
                     code: provider.lastCode,
+                    referenceName: provider.referenceName,
+                    referenceUrl: provider.referenceUrl,
+                    catalogAvailable: provider.catalogAvailable,
+                    failed: provider.failed,
                     onScanAgain: () {
+                      _cameraVisible = true;
                       provider.resetScanner();
                       _urlCtrl.clear();
                     },
@@ -124,6 +191,7 @@ class _ScanScreenState extends State<ScanScreen>
                     provider: provider,
                     onDetect: _onDetect,
                     onSubmitUrl: _submitUrl,
+                    onRetryCamera: () => _setCameraRunning(true),
                   ),
           );
         },
@@ -134,6 +202,70 @@ class _ScanScreenState extends State<ScanScreen>
 
 // ─── Scanner view ─────────────────────────────────────────────────────────────
 
+class _CameraRecovery extends StatefulWidget {
+  const _CameraRecovery({
+    required this.permissionDenied,
+    required this.unsupported,
+    required this.onRetry,
+  });
+
+  final bool permissionDenied;
+  final bool unsupported;
+  final Future<void> Function() onRetry;
+
+  @override
+  State<_CameraRecovery> createState() => _CameraRecoveryState();
+}
+
+class _CameraRecoveryState extends State<_CameraRecovery> {
+  bool _retryInProgress = false;
+
+  Future<void> _retry() async {
+    if (_retryInProgress) return;
+    setState(() => _retryInProgress = true);
+    try {
+      await widget.onRetry();
+    } finally {
+      if (mounted) setState(() => _retryInProgress = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xFF050D11),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              (widget.permissionDenied
+                      ? 'scan.cameraPermission'
+                      : 'scan.unavailable')
+                  .tr(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (!widget.unsupported)
+              TextButton(
+                key: const ValueKey('scan-retry-camera'),
+                onPressed: _retryInProgress ? null : _retry,
+                style: TextButton.styleFrom(foregroundColor: AppColors.orange),
+                child: Text('scan.retryCamera'.tr()),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _ScannerView extends StatelessWidget {
   final MobileScannerController scanner;
   final AnimationController lineCtrl;
@@ -142,6 +274,7 @@ class _ScannerView extends StatelessWidget {
   final ScanProvider provider;
   final void Function(BarcodeCapture, ScanProvider) onDetect;
   final void Function(ScanProvider) onSubmitUrl;
+  final Future<void> Function() onRetryCamera;
 
   const _ScannerView({
     required this.scanner,
@@ -151,6 +284,7 @@ class _ScannerView extends StatelessWidget {
     required this.provider,
     required this.onDetect,
     required this.onSubmitUrl,
+    required this.onRetryCamera,
   });
 
   @override
@@ -165,95 +299,100 @@ class _ScannerView extends StatelessWidget {
           controller: scanner,
           onDetect: (c) => onDetect(c, provider),
           errorBuilder: (context, error, child) {
-            return ColoredBox(
-              color: const Color(0xFF050D11),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Text(
-                    'scan.unavailable'.tr(),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      height: 1.4,
-                      fontWeight: FontWeight.w700,
+            return _CameraRecovery(
+              permissionDenied:
+                  error.errorCode == MobileScannerErrorCode.permissionDenied,
+              unsupported:
+                  error.errorCode == MobileScannerErrorCode.unsupported,
+              onRetry: onRetryCamera,
+            );
+          },
+        ),
+
+        ValueListenableBuilder<MobileScannerState>(
+          valueListenable: scanner,
+          builder: (_, state, __) {
+            if (!state.isRunning) return const SizedBox.shrink();
+            return IgnorePointer(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Dark overlay outside frame
+                  IgnorePointer(child: CustomPaint(painter: _OverlayPainter())),
+
+                  // Animated scan line
+                  AnimatedBuilder(
+                    animation: lineCtrl,
+                    builder: (_, __) {
+                      final frac = lineCtrl.value;
+                      return Positioned(
+                        left: (MediaQuery.of(context).size.width - 256) / 2,
+                        top:
+                            MediaQuery.of(context).size.height * 0.24 +
+                            256 * frac,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 256,
+                            height: 2,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.transparent,
+                                  AppColors.orange.withValues(alpha: 0.85),
+                                  Colors.transparent,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  // Corner guides
+                  IgnorePointer(
+                    child: Center(
+                      child: SizedBox(
+                        width: 256,
+                        height: 256,
+                        child: CustomPaint(painter: _CornerPainter()),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
 
-        // Dark overlay outside frame
-        IgnorePointer(
-          child: CustomPaint(
-            painter: _OverlayPainter(),
-          ),
-        ),
-
-        // Animated scan line
-        AnimatedBuilder(
-          animation: lineCtrl,
-          builder: (_, __) {
-            final frac = lineCtrl.value;
-            return Positioned(
-              left: (MediaQuery.of(context).size.width - 256) / 2,
-              top: MediaQuery.of(context).size.height * 0.24 +
-                  256 * frac,
-              child: Container(
-                width: 256,
-                height: 2,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      AppColors.orange.withValues(alpha: 0.85),
-                      Colors.transparent,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            );
-          },
-        ),
-
-        // Corner guides
-        Center(
-          child: SizedBox(
-            width: 256,
-            height: 256,
-            child: CustomPaint(painter: _CornerPainter()),
-          ),
-        ),
-
-        // Status label
-        Positioned(
-          bottom: 200 + bottom,
-          left: 32,
-          right: 32,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: provider.isLoading
-                ? _StatusChip(
-                    icon: Icons.search_rounded,
-                    text: 'scan.searching'.tr(),
-                    accent: true,
-                  )
-                : provider.lastCode.isNotEmpty
-                    ? _StatusChip(
-                        icon: Icons.check_circle_rounded,
-                        text: 'scan.detected'.tr(),
-                        accent: true,
-                      )
-                    : _StatusChip(
-                        icon: Icons.qr_code_scanner_rounded,
-                        text: 'scan.hint'.tr(),
-                        accent: false,
+                  // Status label
+                  Positioned(
+                    bottom: 200 + bottom,
+                    left: 32,
+                    right: 32,
+                    child: IgnorePointer(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: provider.isLoading
+                            ? _StatusChip(
+                                icon: Icons.search_rounded,
+                                text: 'scan.searching'.tr(),
+                                accent: true,
+                              )
+                            : provider.lastCode.isNotEmpty
+                            ? _StatusChip(
+                                icon: Icons.check_circle_rounded,
+                                text: 'scan.detected'.tr(),
+                                accent: true,
+                              )
+                            : _StatusChip(
+                                icon: Icons.qr_code_scanner_rounded,
+                                text: 'scan.hint'.tr(),
+                                accent: false,
+                              ),
                       ),
-          ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
 
         // Bottom sheet: URL input
@@ -282,7 +421,7 @@ class _ScannerView extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'scan.orPasteLink'.tr(),
+                  'scan.manualBarcode'.tr(),
                   style: const TextStyle(
                     color: AppColors.gray,
                     fontSize: 12,
@@ -305,10 +444,13 @@ class _ScannerView extends StatelessWidget {
                         child: TextField(
                           controller: urlCtrl,
                           focusNode: urlFocus,
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
                           onSubmitted: (_) => onSubmitUrl(provider),
                           decoration: InputDecoration(
-                            hintText: 'scan.urlHint'.tr(),
+                            hintText: '3017620422003',
                             hintStyle: TextStyle(
                               color: Colors.white.withValues(alpha: 0.35),
                               fontSize: 13,
@@ -319,7 +461,9 @@ class _ScannerView extends StatelessWidget {
                               size: 18,
                             ),
                             border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 13,
+                            ),
                           ),
                         ),
                       ),
@@ -347,7 +491,6 @@ class _ScannerView extends StatelessWidget {
             ),
           ),
         ),
-
       ],
     );
   }
@@ -364,7 +507,7 @@ class _ResultsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
-    final top    = MediaQuery.of(context).padding.top;
+    final top = MediaQuery.of(context).padding.top;
 
     return Container(
       color: const Color(0xFF050D11),
@@ -387,8 +530,11 @@ class _ResultsView extends StatelessWidget {
                 ),
                 TextButton.icon(
                   onPressed: onScanAgain,
-                  icon: const Icon(Icons.qr_code_scanner_rounded,
-                      color: AppColors.orange, size: 18),
+                  icon: const Icon(
+                    Icons.qr_code_scanner_rounded,
+                    color: AppColors.orange,
+                    size: 18,
+                  ),
                   label: Text(
                     'scan.scanAgain'.tr(),
                     style: const TextStyle(
@@ -447,7 +593,10 @@ class _LoadingView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: AppColors.brand, strokeWidth: 2.5),
+            const CircularProgressIndicator(
+              color: AppColors.brand,
+              strokeWidth: 2.5,
+            ),
             const SizedBox(height: 16),
             Text(
               'scan.analyzing'.tr(),
@@ -467,13 +616,24 @@ class _LoadingView extends StatelessWidget {
 
 class _NoResultsView extends StatelessWidget {
   final String code;
+  final String? referenceName;
+  final Uri? referenceUrl;
+  final bool catalogAvailable;
+  final bool failed;
   final VoidCallback onScanAgain;
 
-  const _NoResultsView({required this.code, required this.onScanAgain});
+  const _NoResultsView({
+    required this.code,
+    required this.referenceName,
+    required this.referenceUrl,
+    required this.catalogAvailable,
+    required this.failed,
+    required this.onScanAgain,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isBarcode = RegExp(r'^\d{8,14}$').hasMatch(code.trim());
+    final isBarcode = ScanService.isBarcode(code);
     return ColoredBox(
       color: const Color(0xFF050D11),
       child: Center(
@@ -497,7 +657,9 @@ class _NoResultsView extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                'scan.noResults'.tr(),
+                failed
+                    ? 'scan.lookupFailed'.tr()
+                    : referenceName ?? 'scan.noResults'.tr(),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -506,7 +668,13 @@ class _NoResultsView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                isBarcode
+                failed
+                    ? 'common.retry'.tr()
+                    : !catalogAvailable
+                    ? 'scan.catalogUnavailable'.tr()
+                    : referenceName != null
+                    ? 'scan.referenceOnly'.tr()
+                    : isBarcode
                     ? 'scan.noBarcode'.tr()
                     : 'scan.noTerm'.tr(),
                 textAlign: TextAlign.center,
@@ -516,6 +684,20 @@ class _NoResultsView extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
+              if (referenceUrl case final url?)
+                TextButton(
+                  onPressed: () async {
+                    try {
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    } catch (_) {
+                      // The product reference remains readable without a browser.
+                    }
+                  },
+                  child: Text(ScanService.referenceSources[url.host] ?? ''),
+                ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -548,7 +730,11 @@ class _StatusChip extends StatelessWidget {
   final String text;
   final bool accent;
 
-  const _StatusChip({required this.icon, required this.text, required this.accent});
+  const _StatusChip({
+    required this.icon,
+    required this.text,
+    required this.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -571,25 +757,25 @@ class _StatusChip extends StatelessWidget {
             maxWidth: MediaQuery.sizeOf(context).width - 48,
           ),
           child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: Colors.white, size: 16),
-            const SizedBox(width: 7),
-            Flexible(
-              child: Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: Colors.white, size: 16),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -642,16 +828,34 @@ class _CornerPainter extends CustomPainter {
     canvas.drawLine(Offset(r, 0), Offset(r + len, 0), paint);
     canvas.drawLine(Offset(0, r), Offset(0, r + len), paint);
     // TR
-    canvas.drawLine(Offset(size.width - r, 0), Offset(size.width - r - len, 0), paint);
+    canvas.drawLine(
+      Offset(size.width - r, 0),
+      Offset(size.width - r - len, 0),
+      paint,
+    );
     canvas.drawLine(Offset(size.width, r), Offset(size.width, r + len), paint);
     // BL
-    canvas.drawLine(Offset(r, size.height), Offset(r + len, size.height), paint);
-    canvas.drawLine(Offset(0, size.height - r), Offset(0, size.height - r - len), paint);
+    canvas.drawLine(
+      Offset(r, size.height),
+      Offset(r + len, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height - r),
+      Offset(0, size.height - r - len),
+      paint,
+    );
     // BR
-    canvas.drawLine(Offset(size.width - r, size.height),
-        Offset(size.width - r - len, size.height), paint);
-    canvas.drawLine(Offset(size.width, size.height - r),
-        Offset(size.width, size.height - r - len), paint);
+    canvas.drawLine(
+      Offset(size.width - r, size.height),
+      Offset(size.width - r - len, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width, size.height - r),
+      Offset(size.width, size.height - r - len),
+      paint,
+    );
   }
 
   @override

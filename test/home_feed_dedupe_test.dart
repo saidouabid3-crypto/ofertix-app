@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ofertix/features/home/home_screen.dart';
 import 'package:ofertix/models/home_feed.dart';
+import 'package:ofertix/models/product.dart';
 
 Map<String, dynamic> _product(
   String id, {
@@ -37,6 +38,74 @@ List<String> _ids(List products) =>
     products.map((p) => p.id as String).toList();
 
 void main() {
+  test('Spain feed keeps only consistently declared EUR offer prices', () {
+    final rows = [
+      _product('eur'),
+      _product('alias')
+        ..remove('currency')
+        ..['currency_code'] = 'eur',
+      {..._product('usd'), 'currency': 'USD'},
+      {..._product('conflict'), 'priceCurrency': 'GBP'},
+      _product('missing')..remove('currency'),
+      _product('invalid')..['currency'] = '??',
+      {
+        ..._product('nested'),
+        'newPrice': {'amount': 10, 'currency': 'USD'},
+      },
+    ];
+    final feed = HomeFeed.fromMap({
+      'country': 'ES',
+      'currency': 'EUR',
+      'sections': {'hotDeals': rows},
+      'products': rows,
+    });
+    expect(_ids(feed.hotDeals), ['eur', 'alias']);
+    expect(_ids(feed.products), ['eur', 'alias']);
+    expect(feed.products.last.currency, 'EUR');
+
+    final gb = HomeFeed.fromMap({'country': 'gb', 'products': rows});
+    expect(_ids(gb.products), contains('usd'));
+  });
+  test('US home excludes EUR, GBP and inconsistent source currencies', () {
+    final rows = [
+      {..._product('usd'), 'currency': 'USD'},
+      {..._product('eur'), 'currency': 'EUR'},
+      {..._product('gbp'), 'currency': 'GBP'},
+      {
+        ..._product('nested'),
+        'currency': 'USD',
+        'newPrice': {'amount': 10, 'currency': 'EUR'},
+      },
+      {
+        ..._product('source'),
+        'currency': 'USD',
+        'merchantDefaultCurrency': 'GBP',
+      },
+      _product('unknown')..remove('currency'),
+    ];
+    final feed = HomeFeed.fromMap({
+      'country': 'us',
+      'currency': 'USD',
+      'sections': {'hotDeals': rows},
+      'products': rows,
+    });
+    expect(_ids(feed.hotDeals), ['usd']);
+    expect(_ids(feed.products), ['usd']);
+  });
+
+  test('OPPO photos use only the official exact-SKU replacement', () {
+    final known = Product.fromMap(
+      _product('impact_38996_5011100430', store: 'OPPO'),
+      'impact_38996_5011100430',
+    );
+    final unknown = Product.fromMap(
+      _product('impact_38996_9999999999', store: 'OPPO'),
+      'impact_38996_9999999999',
+    );
+    expect(Uri.parse(known.image).host, 'opsg-imgcdn-eu.heytapimg.com');
+    expect(Uri.parse(unknown.image).host, 'example.com');
+  });
+
   test('HomeFeed sections dedupe by id, URL, and SKU across source lists', () {
     final feed = HomeFeed.fromMap({
       'sections': {
@@ -101,10 +170,7 @@ void main() {
     expect(_ids(feed.products), ['flat-safe']);
   });
 
-  test(
-    'home category chips are shown by the surface visibility helper',
-    () {
-      expect(HomeSurfaceVisibility.showTopCategoryRail, isTrue);
-    },
-  );
+  test('home category chips are shown by the surface visibility helper', () {
+    expect(HomeSurfaceVisibility.showTopCategoryRail, isTrue);
+  });
 }

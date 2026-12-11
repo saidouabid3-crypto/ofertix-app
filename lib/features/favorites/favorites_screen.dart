@@ -20,8 +20,13 @@ class FavoritesScreen extends StatefulWidget {
   final Set<String> favoriteIds;
   final void Function(String) onFavorite;
 
+  final Future<List<Product>> Function()? loadItems;
+  final Future<bool> Function(String)? removeItem;
+
   const FavoritesScreen({
     super.key,
+    this.loadItems,
+    this.removeItem,
     this.favoriteIds = const {},
     this.onFavorite = _noop,
   });
@@ -45,12 +50,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _load() async {
     setState(() => _status = _FavStatus.loading);
     try {
-      final items = await FavoriteService.instance.getFavoritesOnce();
+      final items =
+          await (widget.loadItems ??
+              () => FavoriteService.instance.getFavoritesOnce(
+                reportErrors: true,
+              ))();
       if (!mounted) return;
       setState(() {
-        _products = items;
-        _status =
-            items.isEmpty ? _FavStatus.empty : _FavStatus.loaded;
+        _products = List<Product>.of(items);
+        _status = items.isEmpty ? _FavStatus.empty : _FavStatus.loaded;
       });
     } catch (_) {
       if (!mounted) return;
@@ -58,9 +66,23 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
   }
 
-  Future<void> _remove(Product product) async {
-    await FavoriteService.instance.removeFavorite(product.id);
-    if (!mounted) return;
+  Future<bool> _confirmRemoval(Product product) async {
+    var removed = false;
+    try {
+      removed =
+          await (widget.removeItem ?? FavoriteService.instance.removeFavorite)(
+            product.id,
+          );
+    } catch (_) {}
+    if (!removed && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('errors.serviceBusy'.tr())));
+    }
+    return removed && mounted;
+  }
+
+  void _removeFromView(Product product) {
     setState(() {
       _products.removeWhere((p) => p.id == product.id);
       if (_products.isEmpty) _status = _FavStatus.empty;
@@ -77,9 +99,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _openProduct(Product product) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProductDetailsScreen(product: product),
-      ),
+      MaterialPageRoute(builder: (_) => ProductDetailsScreen(product: product)),
     );
     if (mounted) _load();
   }
@@ -115,18 +135,26 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off_rounded,
-                  color: AppThemeColors.muted(context), size: 42),
+              Icon(
+                Icons.cloud_off_rounded,
+                color: AppThemeColors.muted(context),
+                size: 42,
+              ),
               const SizedBox(height: 12),
               Text(
                 'common.error'.tr(),
-                style: TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 12),
               TextButton.icon(
                 onPressed: _load,
-                icon: const Icon(Icons.refresh_rounded,
-                    color: AppColors.orange),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.orange,
+                ),
                 label: Text(
                   'common.retry'.tr(),
                   style: const TextStyle(color: AppColors.orange),
@@ -150,8 +178,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               Text(
                 'favorites.empty'.tr(),
                 textAlign: TextAlign.center,
-                style:
-                    TextStyle(color: AppThemeColors.muted(context), fontSize: 14),
+                style: TextStyle(
+                  color: AppThemeColors.muted(context),
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -164,8 +194,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           child: GridView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: _products.length,
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
@@ -176,7 +205,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               return Dismissible(
                 key: ValueKey('fav-${product.id}'),
                 direction: DismissDirection.endToStart,
-                onDismissed: (_) => _remove(product),
+                confirmDismiss: (_) => _confirmRemoval(product),
+                onDismissed: (_) => _removeFromView(product),
                 background: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 18),

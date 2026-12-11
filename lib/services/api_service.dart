@@ -158,10 +158,20 @@ class ApiService {
         ? response['products'] ?? response['items']
         : response;
     final products = rawItems is List
-        ? rawItems.whereType<Map>().map((item) {
-            final data = Map<String, dynamic>.from(item);
-            return Product.tryFromMap(data, data['id']?.toString() ?? '');
-          }).whereType<Product>().toList()
+        ? rawItems
+              .whereType<Map>()
+              .map((item) {
+                final data = Map<String, dynamic>.from(item);
+                if (!Product.acceptsCatalogCurrency(
+                  data,
+                  country: countryCode,
+                )) {
+                  return null;
+                }
+                return Product.tryFromMap(data, data['id']?.toString() ?? '');
+              })
+              .whereType<Product>()
+              .toList()
         : <Product>[];
 
     final total = response is Map
@@ -483,5 +493,8 @@ class ApiService {
 }
 
 String _withoutLegacyBrand(String message) {
-  return message.replaceAll(RegExp('Ofertix', caseSensitive: false), 'Alvenook');
+  return message.replaceAll(
+    RegExp('Ofertix', caseSensitive: false),
+    'Alvenook',
+  );
 }

@@ -1,17 +1,19 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_item.dart';
 import '../../services/country_service.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_listing_options.dart';
 import '../../widgets/alvenook_app_bar.dart';
+
+import '../legal/contribution_gate.dart';
 
 class MarketplaceListingFormScreen extends StatefulWidget {
   final MarketplaceItem? existingItem;
@@ -221,15 +223,18 @@ class _MarketplaceListingFormScreenState
   }
 
   Future<void> _submit() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AuthService.instance.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('profile.loginRequired'.tr())));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('profile.loginRequired'.tr())));
       return;
     }
     setState(() => _saving = true);
     try {
+      if (!await confirmContributionRules(context) ||
+          !mounted ||
+          AuthService.instance.currentUserId != user.uid)
+        return;
       final token = await user.getIdToken(true);
       if (token == null || token.isEmpty) {
         throw StateError('Missing authentication token');
@@ -296,9 +301,8 @@ class _MarketplaceListingFormScreenState
       Navigator.pop(context, result);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_friendlySubmitError(error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_friendlySubmitError(error))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

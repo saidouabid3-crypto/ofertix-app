@@ -2,6 +2,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ofertix/models/product.dart';
 
 void main() {
+  test('keeps the scanned size without treating unknown shipping as free', () {
+    final offer = Product.fromMap({
+      'name': 'Samba OG',
+      'size': '36 2/3',
+      'newPrice': 40,
+      'currency': 'EUR',
+      'priceAccuracy': 'estimated',
+    }, 'variant-eur');
+    expect(offer.selectedSize, '36 2/3');
+    expect(offer.needsCheckoutShipping, true);
+    expect(offer.freeShipping, false);
+    expect(Product.fromMap(offer.toMap(), offer.id).selectedSize, '36 2/3');
+    final confirmedFree = Product.fromMap({
+      ...offer.toMap(),
+      'freeShipping': true,
+    }, offer.id);
+    expect(confirmedFree.needsCheckoutShipping, false);
+  });
+
   test('parses messy prices and drops unsafe image links', () {
     final product = Product.fromMap({
       'title': 'Auriculares',
@@ -211,8 +230,7 @@ void main() {
       'newPrice': 599,
       'oldPrice': 799,
       'currency': 'EUR',
-      'image':
-          'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
+      'image': 'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
       'images': [
         'https://www.oppo.com/es/product/oppo-reno13-pro-5g.P.P1100186?sku=5011100430',
         'https://cdn.example/reno.webp',
@@ -234,50 +252,52 @@ void main() {
     );
   });
 
-  test('quoted feature lines stay readable when a quote is extra or cut off', () {
-    final extra = Product.fromMap({
-      'name': 'OPPO Find X9 Ultra',
-      'newPrice': 1499,
-      'currency': 'EUR',
-      'description':
-          '"Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×", "Cámaras Hasselblad | doble sensor de 200 MP", "Video Ultra Nítido 8K""',
-    }, 'ultra');
-    expect(
-      extra.description,
-      'Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×, Cámaras Hasselblad | doble sensor de 200 MP, Video Ultra Nítido 8K',
-    );
+  test(
+    'quoted feature lines stay readable when a quote is extra or cut off',
+    () {
+      final extra = Product.fromMap({
+        'name': 'OPPO Find X9 Ultra',
+        'newPrice': 1499,
+        'currency': 'EUR',
+        'description': '"Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×", "Cámaras Hasselblad | doble sensor de 200 MP", "Video Ultra Nítido 8K""',
+      }, 'ultra');
+      expect(
+        extra.description,
+        'Teleobjetivo óptico Hasselblad de 50 MP con zoom óptico 10×, Cámaras Hasselblad | doble sensor de 200 MP, Video Ultra Nítido 8K',
+      );
 
-    final single = Product.fromMap({
-      'name': 'OPPO SUPERVOOC',
-      'newPrice': 29,
-      'currency': 'EUR',
-      'description': '"SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto"',
-    }, 'charger');
-    expect(
-      single.description,
-      'SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto',
-    );
+      final single = Product.fromMap({
+        'name': 'OPPO SUPERVOOC',
+        'newPrice': 29,
+        'currency': 'EUR',
+        'description': '"SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto"',
+      }, 'charger');
+      expect(
+        single.description,
+        'SUPERVOOC 45W丨Carga rápida丨Adaptador de doble puerto',
+      );
 
-    final clipped = Product.fromMap({
-      'name': 'OPPO Reno13 F',
-      'newPrice': 279,
-      'currency': 'EUR',
-      'description':
-          '"Livephoto Pro", "Diseño Iridiscente", "AI Flash Photo: brilla',
-    }, 'f');
-    expect(
-      clipped.description,
-      'Livephoto Pro, Diseño Iridiscente, AI Flash Photo: brilla',
-    );
+      final clipped = Product.fromMap({
+        'name': 'OPPO Reno13 F',
+        'newPrice': 279,
+        'currency': 'EUR',
+        'description':
+            '"Livephoto Pro", "Diseño Iridiscente", "AI Flash Photo: brilla',
+      }, 'f');
+      expect(
+        clipped.description,
+        'Livephoto Pro, Diseño Iridiscente, AI Flash Photo: brilla',
+      );
 
-    final sentence = Product.fromMap({
-      'name': 'Panel',
-      'newPrice': 10,
-      'currency': 'USD',
-      'description': '"Hello" is a normal sentence, not a list',
-    }, 'sentence');
-    expect(sentence.description, '"Hello" is a normal sentence, not a list');
-  });
+      final sentence = Product.fromMap({
+        'name': 'Panel',
+        'newPrice': 10,
+        'currency': 'USD',
+        'description': '"Hello" is a normal sentence, not a list',
+      }, 'sentence');
+      expect(sentence.description, '"Hello" is a normal sentence, not a list');
+    },
+  );
 
   test('an svg logo is not treated as a product photo', () {
     final product = Product.fromMap({
@@ -291,5 +311,48 @@ void main() {
     expect(product.image, isEmpty);
     expect(product.currency, 'USD');
     expect(product.isMonthlyPrice, isTrue);
+  });
+
+  test('the product page title keeps the longer title the API sent', () {
+    final product = Product.fromMap({
+      'name': 'OPPO Reno14 5G',
+      'fullTitle': 'OPPO Reno14 5G, 12+512GB, Luminous Green',
+      'newPrice': 499,
+      'currency': 'EUR',
+    }, 'reno');
+
+    expect(product.name, 'OPPO Reno14 5G');
+    expect(product.catalogTitle, 'OPPO Reno14 5G, 12+512GB, Luminous Green');
+  });
+
+  test('glued gallery photos split and a cut-off tail is dropped', () {
+    final glued =
+        'https://cdn.example/keep.jpghttps://cdn.example/${'a' * 2100}';
+    expect(glued.length, greaterThan(2048));
+    final product = Product.fromMap({
+      'name': 'Lamp',
+      'newPrice': 12,
+      'currency': 'EUR',
+      'images': [glued],
+      'image': 'https://cdn.example/front.webphttps://cdn.example/side.png',
+    }, 'lamp');
+
+    expect(product.images, [
+      'https://cdn.example/front.webp',
+      'https://cdn.example/side.png',
+      'https://cdn.example/keep.jpg',
+    ]);
+  });
+
+  test('a cloudinary comma stays inside one photo URL', () {
+    const url =
+        'https://res.cloudinary.com/demo/image/upload/c_fill,w_400/a.jpg';
+    final product = Product.fromMap({
+      'name': 'Cloud',
+      'newPrice': 9,
+      'currency': 'USD',
+      'images': [url],
+    }, 'cloud');
+    expect(product.images, [url]);
   });
 }

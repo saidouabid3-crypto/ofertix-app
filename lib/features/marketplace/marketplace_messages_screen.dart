@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_conversation.dart';
 import '../../services/marketplace_service.dart';
@@ -93,7 +93,7 @@ class _MarketplaceMessagesScreenState extends State<MarketplaceMessagesScreen> {
   bool _loading = true;
   String? _error;
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? '';
+  String get _uid => AuthService.instance.currentUserId ?? '';
 
   @override
   void initState() {
@@ -113,7 +113,8 @@ class _MarketplaceMessagesScreenState extends State<MarketplaceMessagesScreen> {
   void _onSearchChanged() => setState(() {});
 
   Future<void> _loadInbox() async {
-    if (_uid.isEmpty) {
+    final uid = _uid;
+    if (uid.isEmpty) {
       setState(() {
         _loading = false;
         _conversations = const [];
@@ -127,7 +128,8 @@ class _MarketplaceMessagesScreenState extends State<MarketplaceMessagesScreen> {
     });
     try {
       final raw = await MarketplaceService.instance.fetchInbox();
-      final result = dedupeInboxConversations(raw, _uid);
+      if (!mounted || _uid != uid) return;
+      final result = dedupeInboxConversations(raw, uid);
       debugPrint(
         '[16F-D] inbox_load before=${result.before} '
         'after=${result.after} hidden_self=${result.hiddenSelf}',

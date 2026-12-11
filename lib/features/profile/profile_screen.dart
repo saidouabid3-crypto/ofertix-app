@@ -12,7 +12,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../services/account_api.dart';
 import '../../services/auth_service.dart';
-import '../../services/profile_service.dart';
+import '../admin/admin_only.dart';
 import '../alerts/alerts_screen.dart';
 import '../favorites/favorites_screen.dart';
 import '../rewards/rewards_screen.dart';
@@ -292,10 +292,8 @@ class ProfileScreen extends StatelessWidget {
 
                 // ── Admin ────────────────────────────────────────────────────
                 if (StoreFlags.includeAdmin)
-                  FutureBuilder<bool>(
-                    future: ProfileService.instance.isCurrentUserAdmin(),
-                    builder: (ctx, snap) {
-                      if (snap.data != true) return const SizedBox.shrink();
+                  AdminOnly(
+                    builder: (ctx) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

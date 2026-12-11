@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/errors/error_handler.dart';
+import 'auth_error_text.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/validation/input_validators.dart';
 import '../../core/theme/app_theme.dart';
@@ -89,9 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       if (!mounted) return;
       _showSnack(
-        'register.registerFailed'.tr(
-          namedArgs: {'error': ErrorHandler.message(e)},
-        ),
+        'register.registerFailed'.tr(namedArgs: {'error': authErrorText(e)}),
       );
     } finally {
       if (mounted) {
@@ -120,9 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(height: 38),
 
-              const Center(
-                child: AlvenookLockup(markSize: 84, wordSize: 28),
-              ),
+              const Center(child: AlvenookLockup(markSize: 84, wordSize: 28)),
 
               SizedBox(height: 36),
 
@@ -205,8 +201,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(height: 24),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     'register.haveAccount'.tr(),

@@ -8,6 +8,7 @@ import '../models/marketplace_item.dart';
 import '../models/marketplace_review.dart';
 import '../models/smart_reel_model.dart';
 import '../core/config/api_endpoints.dart';
+import 'admin_access_service.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
 import 'settings_service.dart';
@@ -17,7 +18,7 @@ class ProfileService {
 
   static final ProfileService instance = ProfileService._();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
   final AuthService _auth = AuthService.instance;
   final SettingsService _settings = SettingsService.instance;
   final ApiService _api = ApiService.instance;
@@ -345,26 +346,7 @@ class ProfileService {
     return reels;
   }
 
-  Future<bool> isCurrentUserAdmin() async {
-    final user = _auth.currentUser;
-    if (user == null) return false;
-
-    final token = await user.getIdTokenResult(true);
-    final claims = token.claims ?? const <String, dynamic>{};
-    if (claims['admin'] == true || claims['role'] == 'admin') {
-      return true;
-    }
-
-    final doc = await _users.doc(user.uid).get();
-    final data = doc.data();
-    if (data == null) return false;
-
-    final role = data['role']?.toString().toLowerCase().trim() ?? '';
-    return data['isAdmin'] == true ||
-        data['admin'] == true ||
-        role == 'admin' ||
-        role == 'owner';
-  }
+  Future<bool> isCurrentUserAdmin() => AdminAccessService.instance.canAccess();
 
   Future<String> uploadAvatar(XFile file) async {
     final token = await _auth.getIdToken();

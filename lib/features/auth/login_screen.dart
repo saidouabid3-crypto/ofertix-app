@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/errors/error_handler.dart';
+import 'auth_error_text.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/validation/input_validators.dart';
 import '../../core/theme/app_theme.dart';
@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
     } catch (e) {
       if (!mounted) return;
-      _showSnack(ErrorHandler.message(e));
+      _showSnack(authErrorText(e));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -154,18 +154,17 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.passwordReset,
-                  ),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.passwordReset),
                   child: Text('launch.forgotPassword'.tr()),
                 ),
               ),
 
               SizedBox(height: 24),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     'auth.noAccount'.tr(),
@@ -253,11 +252,7 @@ class _TopBar extends StatelessWidget {
             ),
             child: IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                color: ui.text,
-                size: 20,
-              ),
+              icon: Icon(Icons.arrow_back_rounded, color: ui.text, size: 20),
             ),
           ),
         Expanded(
@@ -297,9 +292,7 @@ class _LogoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: AlvenookLockup(markSize: 84, wordSize: 28),
-    );
+    return const Center(child: AlvenookLockup(markSize: 84, wordSize: 28));
   }
 }
 

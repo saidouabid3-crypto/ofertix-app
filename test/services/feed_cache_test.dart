@@ -15,6 +15,18 @@ void main() {
     expect(cached?['products'], isA<List>());
   });
 
+  test(
+    'a corrupt saved feed is ignored and cannot leak across markets',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'home_feed_cache_es': 'bad json',
+        'home_feed_cache_fr': '{"products":[{"id":"only-fr"}]}',
+      });
+      expect(await FeedCache.instance.read('es'), isNull);
+      expect((await FeedCache.instance.read('fr'))?['products'], isNotEmpty);
+    },
+  );
+
   test('store build hides admin, experiments, and premium by default', () {
     expect(StoreFlags.includeAdmin, isFalse);
     expect(StoreFlags.showExperimental, isFalse);

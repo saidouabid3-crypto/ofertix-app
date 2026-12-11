@@ -3,13 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/config/environment.dart';
+import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_handler.dart';
 import '../../core/security/safe_url_launcher.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/account_api.dart';
 import '../../services/auth_service.dart';
-import '../../services/push_identity_service.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
@@ -30,13 +30,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 
   Future<void> _delete() async {
+    if (_busy) return;
     final user = AuthService.instance.currentUser;
     final email = user?.email?.trim() ?? '';
     if (user == null || email.isEmpty) {
       _snack('account.deleteNeedEmail'.tr());
       return;
     }
-    if (_password.text.length < 6) {
+    final password = _password.text;
+    if (password.length < 6) {
       _snack('account.deleteNeedPassword'.tr());
       return;
     }
@@ -57,18 +59,33 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (!mounted || confirmed != true || _busy) return;
+    if (AuthService.instance.currentUserId != user.uid) {
+      _snack('account.deleteNeedEmail'.tr());
+      return;
+    }
     setState(() => _busy = true);
     try {
       final credential = EmailAuthProvider.credential(
         email: email,
-        password: _password.text,
+        password: password,
       );
-      await user.reauthenticateWithCredential(credential);
-      await AccountApi().deleteAccount();
-      await user.delete();
-      await PushIdentityService.instance.login(null);
-      await AuthService.instance.logout();
+      final reauthenticated = await user.reauthenticateWithCredential(
+        credential,
+      );
+      final verifiedUser = reauthenticated.user;
+      if (verifiedUser?.uid != user.uid ||
+          AuthService.instance.currentUserId != user.uid) {
+        throw const UnauthorizedException('Please confirm your sign-in again.');
+      }
+      final freshIdToken = await verifiedUser!.getIdToken(true);
+      if (AuthService.instance.currentUserId != user.uid) {
+        throw const UnauthorizedException('Please confirm your sign-in again.');
+      }
+      await AccountApi().deleteAccount(freshIdToken: freshIdToken ?? '');
+      if (AuthService.instance.currentUserId == user.uid) {
+        await AuthService.instance.logout();
+      }
       if (!mounted) return;
       Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
     } catch (error) {
@@ -80,7 +97,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -124,7 +143,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: _busy ? null : _delete,
-            child: Text(_busy ? 'account.deleting'.tr() : 'account.deleteButton'.tr()),
+            child: Text(
+              _busy ? 'account.deleting'.tr() : 'account.deleteButton'.tr(),
+            ),
           ),
         ],
       ),

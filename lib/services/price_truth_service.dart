@@ -10,7 +10,10 @@ class PriceTruthService {
 
   /// Fetches price history from Firestore and runs the analysis.
   Future<PriceTruthResult> analyze(Product product) async {
-    final history = await PriceHistoryService.instance.getHistory(product.id);
+    final history = await PriceHistoryService.instance.getHistory(
+      product.id,
+      currency: product.currency,
+    );
     return analyzeWithHistory(product, history);
   }
 
@@ -19,15 +22,23 @@ class PriceTruthService {
     Product product,
     List<PriceHistoryModel> history,
   ) {
-    // Drop any points with invalid prices before analysis.
-    final validHistory = history.where((h) => h.price > 0).toList();
-
     final current = product.newPrice;
     final old = product.oldPrice;
-    final currency = product.currency;
+    final currency = product.currency.trim().toUpperCase();
+    // Never compare amounts from different currencies or legacy unlabelled points.
+    final validHistory = history
+        .where(
+          (h) =>
+              h.price.isFinite &&
+              h.price > 0 &&
+              currency.isNotEmpty &&
+              h.currency.trim().toUpperCase() == currency,
+        )
+        .toList();
     final hasDiscount = product.hasRealDiscount && product.discount > 0;
-    final discountPct =
-        (hasDiscount && old > 0) ? ((old - current) / old) * 100 : null;
+    final discountPct = (hasDiscount && old > 0)
+        ? ((old - current) / old) * 100
+        : null;
     final fakeRisk = product.fakeDiscountRisk.toLowerCase().trim();
 
     if (current <= 0) {
@@ -47,8 +58,9 @@ class PriceTruthService {
       final prices = validHistory.map((h) => h.price).toList();
       final lowest = prices.reduce((a, b) => a < b ? a : b);
       final average = prices.reduce((a, b) => a + b) / prices.length;
-      final quality =
-          validHistory.length >= 10 ? DataQuality.high : DataQuality.medium;
+      final quality = validHistory.length >= 10
+          ? DataQuality.high
+          : DataQuality.medium;
 
       if (hasDiscount) {
         // Current price is at or near all-time low — real deal.

@@ -4,10 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../core/config/api_endpoints.dart';
+import '../core/errors/app_exception.dart';
 import '../models/smart_reel_model.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
-import 'profile_service.dart';
 
 /// Result of a paginated feed fetch.
 class ReelsFeedPage {
@@ -30,7 +30,7 @@ class SmartReelService {
 
   final ApiService _api;
   final AuthService _auth = AuthService.instance;
-  final ProfileService _profileService = ProfileService.instance;
+  static const maxUploadBytes = 80 * 1024 * 1024;
 
   // ─── Auth helpers ─────────────────────────────────────────────────────────
 
@@ -39,7 +39,7 @@ class SmartReelService {
   }) async {
     final token = await _auth.getIdToken();
     if (token == null || token.trim().isEmpty) {
-      throw Exception(emptyMessage);
+      throw UnauthorizedException(emptyMessage);
     }
     return {'Authorization': 'Bearer ${token.trim()}'};
   }
@@ -76,13 +76,17 @@ class SmartReelService {
     bool hasMore = false;
 
     if (decoded is Map<String, dynamic>) {
-      rawItems = (decoded['items'] as List?) ?? [];
+      final items = decoded['items'];
+      if (items is! List) {
+        throw const AppException('Unexpected reels feed response');
+      }
+      rawItems = items;
       nextCursor = decoded['next_cursor']?.toString();
       hasMore = decoded['has_more'] == true;
     } else if (decoded is List) {
       rawItems = decoded;
     } else {
-      rawItems = [];
+      throw const AppException('Unexpected reels feed response');
     }
 
     final items = rawItems
@@ -106,15 +110,17 @@ class SmartReelService {
     String currency = 'EUR',
     String? affiliateUrl,
     String? productId,
-    String? creatorId,
-    String? creatorName,
-    String? creatorAvatarUrl,
   }) async {
-    final resolvedCreator = await _resolveCreator(
-      creatorId: creatorId,
-      creatorName: creatorName,
-      creatorAvatarUrl: creatorAvatarUrl,
+    final authHeaders = await _authHeaders(
+      emptyMessage: 'Debes iniciar sesión para subir reels.',
     );
+    final size = await videoFile.length();
+    if (size == 0) {
+      throw const AppException('Empty video', code: 'invalid_reel_video');
+    }
+    if (size > maxUploadBytes) {
+      throw const NetworkException('Video over 80 MiB', statusCode: 413);
+    }
 
     final fields = <String, String>{
       'title': title.trim(),
@@ -124,9 +130,6 @@ class SmartReelService {
       'currency': currency.trim().isEmpty
           ? 'EUR'
           : currency.trim().toUpperCase(),
-      'creator_id': resolvedCreator.id,
-      'creator_name': resolvedCreator.name,
-      'creator_avatar_url': resolvedCreator.avatarUrl,
       if (oldPrice != null && oldPrice > 0) 'old_price': oldPrice.toString(),
       if (affiliateUrl != null && affiliateUrl.trim().isNotEmpty)
         'affiliate_url': affiliateUrl.trim(),
@@ -144,17 +147,18 @@ class SmartReelService {
           contentType: _detectVideoType(videoFile.path),
         ),
       ],
-      extraHeaders: await _authHeaders(
-        emptyMessage: 'Debes iniciar sesión para subir reels.',
-      ),
+      extraHeaders: authHeaders,
       timeout: const Duration(seconds: 120),
     );
 
-    if (decoded is! Map<String, dynamic>) {
-      throw Exception('Invalid upload response');
+    if (decoded is Map<String, dynamic>) {
+      final reel = SmartReelModel.fromJson(decoded);
+      if (reel.id.trim().isNotEmpty) return reel;
     }
-
-    return SmartReelModel.fromJson(decoded);
+    throw const AppException(
+      'Invalid upload response',
+      code: 'invalid_reel_upload_response',
+    );
   }
 
   Future<SmartReelModel> updateSmartReel({
@@ -329,40 +333,6 @@ class SmartReelService {
     } catch (_) {}
   }
 
-  Future<_ResolvedCreator> _resolveCreator({
-    String? creatorId,
-    String? creatorName,
-    String? creatorAvatarUrl,
-  }) async {
-    final user = _auth.currentUser;
-
-    String id = creatorId?.trim() ?? '';
-    String name = creatorName?.trim() ?? '';
-    String avatar = creatorAvatarUrl?.trim() ?? '';
-
-    if (id.isEmpty && user != null) id = user.uid;
-    if (name.isEmpty && user != null) name = user.displayName?.trim() ?? '';
-
-    try {
-      final profile = await _profileService.getCurrentProfile();
-      if (profile != null) {
-        if (id.isEmpty) id = profile.uid;
-        if (name.isEmpty) name = profile.displayName;
-        if (avatar.isEmpty) avatar = profile.photoUrl;
-      }
-    } catch (_) {}
-
-    if (id.isEmpty) id = 'mobile_user';
-
-    if (name.isEmpty) {
-      final email = user?.email ?? '';
-      if (email.contains('@')) name = email.split('@').first;
-    }
-
-    if (name.isEmpty) name = 'Creator';
-    return _ResolvedCreator(id: id, name: name, avatarUrl: avatar);
-  }
-
   MediaType _detectVideoType(String path) {
     final lower = path.toLowerCase();
     if (lower.endsWith('.mov')) return MediaType('video', 'quicktime');
@@ -370,16 +340,4 @@ class SmartReelService {
     if (lower.endsWith('.webm')) return MediaType('video', 'webm');
     return MediaType('video', 'mp4');
   }
-}
-
-class _ResolvedCreator {
-  final String id;
-  final String name;
-  final String avatarUrl;
-
-  const _ResolvedCreator({
-    required this.id,
-    required this.name,
-    required this.avatarUrl,
-  });
 }

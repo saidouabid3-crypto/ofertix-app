@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -46,6 +48,21 @@ class NotificationService {
         final payload = response.payload ?? '';
         if (payload.startsWith('product:')) {
           _openProduct(payload.substring('product:'.length));
+          return;
+        }
+        try {
+          final data = jsonDecode(payload);
+          if (data is! Map<String, dynamic> ||
+              !pushBelongsToAccount(
+                data,
+                FirebaseService.instance.currentUserId,
+              )) {
+            return;
+          }
+          final productId = productIdFromPushData(data);
+          if (productId != null) _openProduct(productId);
+        } catch (_) {
+          // Ignore old or malformed notification payloads.
         }
       },
     );
@@ -57,13 +74,15 @@ class NotificationService {
         ?.createNotificationChannel(_channel);
 
     FirebaseMessaging.onMessage.listen((message) {
-      final productId = productIdFromPushData(
-        Map<String, dynamic>.from(message.data),
-      );
+      final data = Map<String, dynamic>.from(message.data);
+      if (!pushBelongsToAccount(data, FirebaseService.instance.currentUserId)) {
+        return;
+      }
+      final productId = productIdFromPushData(data);
       showLocalNotification(
         title: message.notification?.title ?? 'Alvenook',
         body: message.notification?.body ?? 'New smart deal available',
-        payload: productId == null ? null : 'product:$productId',
+        payload: productId == null ? null : jsonEncode(data),
       );
     });
 
@@ -88,9 +107,11 @@ class NotificationService {
   }
 
   void _handleMessageTap(RemoteMessage message) {
-    final productId = productIdFromPushData(
-      Map<String, dynamic>.from(message.data),
-    );
+    final data = Map<String, dynamic>.from(message.data);
+    if (!pushBelongsToAccount(data, FirebaseService.instance.currentUserId)) {
+      return;
+    }
+    final productId = productIdFromPushData(data);
     if (productId != null) {
       _openProduct(productId);
       return;

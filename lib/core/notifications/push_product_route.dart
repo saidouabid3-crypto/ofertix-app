@@ -52,3 +52,20 @@ Map<String, dynamic>? _asMap(dynamic value) {
   }
   return null;
 }
+
+/// Account-scoped pushes must still target the signed-in user when displayed
+/// or opened. Older deliveries without an owner remain backward compatible.
+bool pushBelongsToAccount(Map<String, dynamic> data, String? activeUid) {
+  final additional = _asMap(data['additionalData'] ?? data['additional_data']);
+  final custom = _asMap(data['custom']);
+  final nested = _asMap(custom?['a']);
+  final recipients = [
+    data['recipientUid'],
+    additional?['recipientUid'],
+    custom?['recipientUid'],
+    nested?['recipientUid'],
+  ].where((value) => value != null);
+  return recipients.every(
+    (value) => value is String && value.isNotEmpty && value == activeUid,
+  );
+}

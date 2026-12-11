@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/auth_service.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/marketplace_item.dart';
@@ -214,7 +214,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
     if (kDebugMode) {
       debugPrint('[Marketplace16B-A] quick_action_sell_open_form');
     }
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (AuthService.instance.currentUser == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -398,12 +398,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
             // ── Loading skeleton (first load only) ────────────────────────
             if (_loading && _allItems.isEmpty)
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  24,
-                ),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -445,12 +440,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
             // ── Listing grid ───────────────────────────────────────────────
             else
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  24,
-                ),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,

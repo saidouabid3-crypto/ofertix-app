@@ -22,6 +22,7 @@ class ProductGridCard extends StatefulWidget {
   final VoidCallback? onFavorite;
   final VoidCallback onTap;
   final Position? userPosition;
+  final bool dense;
 
   const ProductGridCard({
     super.key,
@@ -30,6 +31,7 @@ class ProductGridCard extends StatefulWidget {
     this.onFavorite,
     required this.onTap,
     this.userPosition,
+    this.dense = false,
   });
 
   @override
@@ -191,7 +193,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final compact = constraints.maxWidth <= 155;
-                    final imageHeight = compact ? 120.0 : 136.0;
+                    final imageHeight = widget.dense ? 108.0 : (compact ? 120.0 : 136.0);
 
                     return Container(
                       clipBehavior: Clip.antiAlias,
@@ -376,7 +378,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                                 children: [
                                   Text(
                                     product.name,
-                                    maxLines: 1,
+                                    maxLines: widget.dense ? 2 : 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: text,

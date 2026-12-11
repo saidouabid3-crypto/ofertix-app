@@ -47,6 +47,7 @@ import '../../features/local/create_store_screen.dart';
 import '../../features/local/create_offer_screen.dart';
 import '../../features/local/admin_offer_review_screen.dart';
 import '../../features/admin/admin_command_center_screen.dart';
+import '../../features/admin/admin_only.dart';
 import '../../features/marketplace/marketplace_messages_screen.dart';
 import '../../features/notifications/notification_center_screen.dart';
 import '../../features/product_details/product_details_loader_screen.dart';
@@ -196,7 +197,19 @@ class AppRouter {
         if (!StoreFlags.includeAdmin) {
           return _page(const RouteFallbackScreen());
         }
-        return _page(const AdminOfferReviewScreen());
+        return _page(
+          AdminOnly(
+            builder: (_) => const AdminOfferReviewScreen(),
+            denied: const RouteFallbackScreen(
+              title: 'admin.accessDenied',
+              message: 'admin.noPermission',
+              localize: true,
+            ),
+            pending: const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+        );
 
       case AppRoutes.notifications:
         return _page(const NotificationCenterScreen());
