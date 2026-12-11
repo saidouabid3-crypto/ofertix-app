@@ -109,11 +109,18 @@ class ProductService {
   /// The detail route wraps the product. The envelope currency is the
   /// shopper's country, not the price currency, so only the nested product
   /// is parsed.
-  static Product? productFromDetailPayload(dynamic payload, String productId) {
+  static Product? productFromDetailPayload(
+    dynamic payload,
+    String productId, {
+    String? market,
+  }) {
     if (payload is! Map) return null;
     final nested = payload['product'];
     if (nested is! Map) return null;
     final data = Map<String, dynamic>.from(nested);
+    if (market != null &&
+        !Product.acceptsCatalogCurrency(data, country: market))
+      return null;
     final id = productId.trim().isNotEmpty
         ? productId.trim()
         : (data['id']?.toString() ?? '');
@@ -130,16 +137,28 @@ class ProductService {
       final response = await ApiService.instance.get(
         ApiEndpoints.productDetailForCountry(id, countryCode),
       );
-      final product = productFromDetailPayload(response, id);
-      if (product != null && product.id.isNotEmpty) return product;
+      final product = productFromDetailPayload(
+        response,
+        id,
+        market: countryCode,
+      );
+      if (product != null &&
+          product.id.isNotEmpty &&
+          product.matchesCatalogMarket(countryCode)) {
+        return product;
+      }
     } catch (_) {}
 
     final db = _db;
     if (db == null) return null;
     try {
       final doc = await db.collection('products').doc(id).get();
-      if (doc.exists && doc.data() != null) {
-        return Product.tryFromMap(doc.data()!, doc.id);
+      final data = doc.data();
+      if (doc.exists &&
+          data != null &&
+          Product.acceptsCatalogCurrency(data, country: countryCode)) {
+        final product = Product.tryFromMap(data, doc.id);
+        if (product?.matchesCatalogMarket(countryCode) == true) return product;
       }
     } catch (_) {}
     return null;

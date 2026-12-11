@@ -1,4 +1,7 @@
 {
+  "catalog.browseAll": "Browse all products",
+  "catalog.loadMore": "Load more products",
+  "catalog.empty": "No products are available.",
   "ai_deal": {
     "alternatives": "Alternatives",
     "analyze": "Analyze like a pro",

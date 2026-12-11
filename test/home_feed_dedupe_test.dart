@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ofertix/features/home/home_screen.dart';
 import 'package:ofertix/models/home_feed.dart';
+import 'package:ofertix/models/product.dart';
 
 Map<String, dynamic> _product(
   String id, {
@@ -65,6 +66,46 @@ void main() {
     final gb = HomeFeed.fromMap({'country': 'gb', 'products': rows});
     expect(_ids(gb.products), contains('usd'));
   });
+  test('US home excludes EUR, GBP and inconsistent source currencies', () {
+    final rows = [
+      {..._product('usd'), 'currency': 'USD'},
+      {..._product('eur'), 'currency': 'EUR'},
+      {..._product('gbp'), 'currency': 'GBP'},
+      {
+        ..._product('nested'),
+        'currency': 'USD',
+        'newPrice': {'amount': 10, 'currency': 'EUR'},
+      },
+      {
+        ..._product('source'),
+        'currency': 'USD',
+        'merchantDefaultCurrency': 'GBP',
+      },
+      _product('unknown')..remove('currency'),
+    ];
+    final feed = HomeFeed.fromMap({
+      'country': 'us',
+      'currency': 'USD',
+      'sections': {'hotDeals': rows},
+      'products': rows,
+    });
+    expect(_ids(feed.hotDeals), ['usd']);
+    expect(_ids(feed.products), ['usd']);
+  });
+
+  test('OPPO photos use only the official exact-SKU replacement', () {
+    final known = Product.fromMap(
+      _product('impact_38996_5011100430', store: 'OPPO'),
+      'impact_38996_5011100430',
+    );
+    final unknown = Product.fromMap(
+      _product('impact_38996_9999999999', store: 'OPPO'),
+      'impact_38996_9999999999',
+    );
+    expect(Uri.parse(known.image).host, 'opsg-imgcdn-eu.heytapimg.com');
+    expect(Uri.parse(unknown.image).host, 'example.com');
+  });
+
   test('HomeFeed sections dedupe by id, URL, and SKU across source lists', () {
     final feed = HomeFeed.fromMap({
       'sections': {

@@ -102,7 +102,10 @@ class HomeFeedService {
       );
       if (response is Map &&
           (response['products'] is List || response['sections'] is Map)) {
-        final payload = Map<String, dynamic>.from(response);
+        final payload = _marketPayload(
+          Map<String, dynamic>.from(response),
+          country,
+        );
         final feed = HomeFeed.fromMap(payload);
         if (_latestRequest[country] == revision) {
           try {
@@ -122,12 +125,25 @@ class HomeFeedService {
     }
   }
 
+  Map<String, dynamic> _marketPayload(
+    Map<String, dynamic> payload,
+    String market,
+  ) {
+    final returned = payload['country']?.toString().trim().toLowerCase();
+    if (returned != null && returned.isNotEmpty && returned != market) {
+      throw const FormatException('Mismatched market in home feed');
+    }
+    return {...payload, 'country': market};
+  }
+
   Future<HomeFeed?> _readSavedFeed(String country) async {
     try {
       final cached = await FeedCache.instance
           .read(country)
           .timeout(const Duration(milliseconds: 500));
-      return cached == null ? null : HomeFeed.fromMap(cached);
+      return cached == null
+          ? null
+          : HomeFeed.fromMap(_marketPayload(cached, country));
     } catch (_) {
       return null;
     }

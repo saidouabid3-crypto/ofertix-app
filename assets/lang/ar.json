@@ -1,4 +1,7 @@
 {
+  "catalog.browseAll": "تصفح جميع المنتجات",
+  "catalog.loadMore": "عرض المزيد من المنتجات",
+  "catalog.empty": "لا توجد منتجات متاحة.",
   "ai_deal": {
     "alternatives": "بدائل",
     "analyze": "حلّل كالمحترفين",

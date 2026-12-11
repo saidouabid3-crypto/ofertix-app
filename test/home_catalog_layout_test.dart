@@ -118,7 +118,7 @@ void main() {
   test(
     'live home-feed rows parse, and a bad nested field does not drop the row',
     () {
-      final feed = HomeFeed.fromMap(_liveFeed(country: 'us'));
+      final feed = HomeFeed.fromMap(_liveFeed(country: 'gb'));
 
       expect(feed.hotDeals.map((p) => p.id), [
         'impact_38996_5011100430',
@@ -132,7 +132,7 @@ void main() {
       expect(oppo.discount, 25);
       expect(oppo.currency, 'EUR');
       expect(oppo.newPrice.isFinite, isTrue);
-      expect(oppo.image, 'https://cdn.example/oppo.jpg');
+      expect(Uri.parse(oppo.image).host, 'opsg-imgcdn-eu.heytapimg.com');
 
       final monthly = feed.globalOnline.first;
       expect(monthly.isMonthlyPrice, isTrue);
@@ -206,7 +206,7 @@ void main() {
   });
 
   testWidgets('live catalog cards lay out on a phone', (tester) async {
-    final feed = HomeFeed.fromMap(_liveFeed(country: 'us'));
+    final feed = HomeFeed.fromMap(_liveFeed(country: 'gb'));
     final products = [...feed.hotDeals, ...feed.globalOnline];
     final errors = <FlutterErrorDetails>[];
     final previous = FlutterError.onError;

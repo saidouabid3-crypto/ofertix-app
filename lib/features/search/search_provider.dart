@@ -113,9 +113,12 @@ class SearchProvider extends ChangeNotifier {
         final parsed = <Product>[];
         for (final entry in JsonReaders.asList(data['products'])) {
           final map = JsonReaders.asMap(entry);
-          if (map == null) continue;
+          if (map == null ||
+              !Product.acceptsCatalogCurrency(map, country: country))
+            continue;
           try {
-            parsed.add(Product.fromMap(map, map['id']?.toString() ?? ''));
+            final product = Product.fromMap(map, map['id']?.toString() ?? '');
+            if (product.matchesCatalogMarket(country)) parsed.add(product);
           } catch (_) {
             continue;
           }

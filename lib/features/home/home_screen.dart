@@ -1,3 +1,4 @@
+import 'catalog_screen.dart';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -64,6 +65,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void openSearch() {
     Navigator.push(context, MaterialPageRoute(builder: (_) => SearchScreen()));
+  }
+
+  void openCatalog() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const CatalogScreen()),
+    );
   }
 
   void openCategory(HomeCategory category, List<Product> products) {
@@ -199,6 +207,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               trendingProducts: trendingProducts,
                               onProduct: openProduct,
                               onSearch: openSearch,
+                              onCatalog: openCatalog,
+                              onRentals: () => Navigator.push<void>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => SearchScreen(
+                                    initialCategory: 'cars',
+                                    initialCategoryLabel: 'categories.cars'
+                                        .tr(),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ]),
@@ -223,6 +242,8 @@ class _HomeCatalog extends StatelessWidget {
     required this.trendingProducts,
     required this.onProduct,
     required this.onSearch,
+    required this.onCatalog,
+    required this.onRentals,
   });
 
   final HomeProvider provider;
@@ -231,6 +252,8 @@ class _HomeCatalog extends StatelessWidget {
   final List<Product> trendingProducts;
   final ValueChanged<Product> onProduct;
   final VoidCallback onSearch;
+  final VoidCallback onCatalog;
+  final VoidCallback onRentals;
 
   @override
   Widget build(BuildContext context) {
@@ -241,27 +264,58 @@ class _HomeCatalog extends StatelessWidget {
         child: _LoadingGrid(),
       );
     }
-    if (products.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 36),
-        child: _CatalogEmpty(onSearch: onSearch),
-      );
-    }
+    final featured = hotProducts.where((p) => !p.isMonthlyPrice).toList();
+    final rentals = products.any((p) => p.isMonthlyPrice);
+    final used = <String>{};
+
+    List<Product> takeRetail(Iterable<Product> items, int limit) => items
+        .where((p) => !p.isMonthlyPrice && p.hasValidPrice && used.add(p.id))
+        .take(limit)
+        .toList();
+
+    final spotlight = featured.length > 1 && featured.first.image.isNotEmpty
+        ? featured.first
+        : null;
+    if (spotlight != null) used.add(spotlight.id);
+    final topCards = takeRetail(featured, 4);
+    final suggested = takeRetail(provider.forYouToday, 4);
+    final online = takeRetail([
+      ...onlineProducts,
+      ...products.where((p) => p.isOnline),
+    ], 6);
+    final trending = takeRetail(trendingProducts, 4);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (hotProducts.isNotEmpty)
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const ValueKey('home-browse-catalog'),
+            onPressed: onCatalog,
+            icon: const Icon(Icons.grid_view_rounded),
+            label: Text('catalog.browseAll'.tr()),
+          ),
+        ),
+        if (products.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: _CatalogEmpty(onSearch: onSearch),
+          ),
+        if (spotlight != null || topCards.isNotEmpty)
           HomeSection(
             builder: (context) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 16),
-                _OfferHighlight(
-                  product: hotProducts.first,
-                  onTap: () => onProduct(hotProducts.first),
-                ),
-                const SizedBox(height: 20),
+                if (spotlight != null) ...[
+                  _OfferHighlight(
+                    product: spotlight,
+                    onTap: () => onProduct(spotlight),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _SectionHeader(
                   icon: Icons.local_fire_department_rounded,
                   iconColor: AppColors.brand,
@@ -271,29 +325,14 @@ class _HomeCatalog extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ProductGrid(
-                  products: hotProducts.take(4).toList(),
+                  products: topCards,
                   userPosition: provider.userPosition,
                   onProductTap: onProduct,
                 ),
               ],
             ),
           ),
-        const SizedBox(height: 16),
-        const HomeSection(builder: _homeAd),
-        if (StoreFlags.showExperimental)
-          HomeSection(
-            builder: (context) => Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: _CashbackBanner(
-                onTap: () => Navigator.pushNamed(context, '/cashback'),
-              ),
-            ),
-          ),
-        const Padding(
-          padding: EdgeInsets.only(top: 16),
-          child: HomeSection(builder: _homeHunt),
-        ),
-        if (provider.forYouToday.isNotEmpty)
+        if (suggested.isNotEmpty)
           HomeSection(
             builder: (context) => Column(
               mainAxisSize: MainAxisSize.min,
@@ -308,14 +347,14 @@ class _HomeCatalog extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _ProductGrid(
-                  products: provider.forYouToday.take(4).toList(),
+                  products: suggested,
                   userPosition: provider.userPosition,
                   onProductTap: onProduct,
                 ),
               ],
             ),
           ),
-        if (onlineProducts.isNotEmpty)
+        if (online.isNotEmpty)
           HomeSection(
             builder: (context) => Column(
               mainAxisSize: MainAxisSize.min,
@@ -330,14 +369,14 @@ class _HomeCatalog extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ProductGrid(
-                  products: onlineProducts.take(4).toList(),
+                  products: online,
                   userPosition: provider.userPosition,
                   onProductTap: onProduct,
                 ),
               ],
             ),
           ),
-        if (trendingProducts.isNotEmpty)
+        if (trending.isNotEmpty)
           HomeSection(
             builder: (context) => Column(
               mainAxisSize: MainAxisSize.min,
@@ -352,13 +391,36 @@ class _HomeCatalog extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ProductGrid(
-                  products: trendingProducts,
+                  products: trending,
                   userPosition: provider.userPosition,
                   onProductTap: onProduct,
                 ),
               ],
             ),
           ),
+        if (rentals)
+          TextButton.icon(
+            onPressed: onRentals,
+            icon: const Icon(Icons.directions_car_outlined),
+            label: Text('categories.cars'.tr()),
+          ),
+        if (products.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const HomeSection(builder: _homeAd),
+          if (StoreFlags.showExperimental)
+            HomeSection(
+              builder: (context) => Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _CashbackBanner(
+                  onTap: () => Navigator.pushNamed(context, '/cashback'),
+                ),
+              ),
+            ),
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: HomeSection(builder: _homeHunt),
+          ),
+        ],
       ],
     );
   }
@@ -949,13 +1011,15 @@ class _ProductGrid extends StatelessWidget {
         crossAxisCount: _columnsFor(MediaQuery.sizeOf(context).width),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.58,
+        mainAxisExtent:
+            223 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5),
       ),
       itemBuilder: (context, index) {
         final product = products[index];
         return ProductGridCard(
           product: product,
           userPosition: userPosition,
+          dense: true,
           onTap: () => onProductTap(product),
         );
       },

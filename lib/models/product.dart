@@ -2,6 +2,7 @@ import '../core/text/html_text.dart';
 import '../core/utils/catalog_price.dart';
 import '../core/utils/image_utils.dart';
 import '../core/utils/price_utils.dart';
+import 'reviewed_oppo_images.dart';
 
 class Product {
   final String id;
@@ -247,22 +248,35 @@ class Product {
     'priceCurrency',
   ];
 
-  /// Market prices must use a known, consistent source currency. Never use
-  /// the surrounding feed's currency as the price's own currency.
+  static String? _requiredCatalogCurrency(String country) =>
+      switch (country.trim().toLowerCase()) {
+        'es' => 'EUR',
+        'us' => 'USD',
+        _ => null,
+      };
+
+  /// Never substitute the feed currency for that of an individual offer.
   static bool acceptsCatalogCurrency(
     Map<String, dynamic> map, {
     required String country,
   }) {
-    if (country.trim().toLowerCase() != 'es') return true;
+    final expected = _requiredCatalogCurrency(country);
+    if (expected == null) return true;
     final values = [
       for (final key in _catalogCurrencyFields)
         if ((map[key]?.toString().trim() ?? '').isNotEmpty) _currency(map[key]),
     ];
-    return values.isNotEmpty && values.every((value) => value == 'EUR');
+    final sourceCurrency =
+        map['merchantDefaultCurrency']?.toString().trim() ?? '';
+    return values.isNotEmpty &&
+        values.every((value) => value == expected) &&
+        (sourceCurrency.isEmpty || _currency(sourceCurrency) == expected);
   }
 
-  bool matchesCatalogMarket(String country) =>
-      country.trim().toLowerCase() != 'es' || currency == 'EUR';
+  bool matchesCatalogMarket(String country) {
+    final expected = _requiredCatalogCurrency(country);
+    return expected == null || currency == expected;
+  }
 
   /// Currency stored on the product. An empty result stays empty.
   /// The catalog must not invent EUR for a price the API did not label.
@@ -399,9 +413,18 @@ class Product {
     ]) {
       rawImages.addAll(toList(map[key]));
     }
-    final image = _imageUrl(
-      map['mainImage'] ?? map['image'] ?? map['imageUrl'] ?? map['image_url'],
+    final officialImage = reviewedOppoImage(
+      map,
+      map['id']?.toString() ?? documentId,
     );
+    final image =
+        officialImage ??
+        _imageUrl(
+          map['mainImage'] ??
+              map['image'] ??
+              map['imageUrl'] ??
+              map['image_url'],
+        );
     final images = <String>[
       if (image.trim().isNotEmpty) image.trim(),
       ...rawImages,
