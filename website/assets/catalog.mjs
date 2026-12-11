@@ -73,6 +73,34 @@ const partialCopy={
   fr:'Certains résultats sont indisponibles. Relancez la recherche pour compléter le catalogue.',
   ar:'تعذّر تحميل بعض النتائج. أعد البحث لتحميل باقي الكتالوغ.'
 };
+const snapshotCopy={
+  es:['Vista previa del catálogo, actualizada','Confirmando el catálogo en directo…','No se pudo actualizar. Puedes volver a buscar.'],
+  en:['Catalog preview, updated','Checking the live catalog…','Could not refresh. Search again to retry.'],
+  fr:['Aperçu du catalogue, actualisé','Vérification du catalogue en direct…','Actualisation indisponible. Relancez la recherche.'],
+  ar:['معاينة الكتالوغ، آخر تحديث','جارٍ فحص الكتالوغ المباشر…','تعذّر التحديث. أعد البحث للمحاولة مجدداً.']
+};
+export function readSnapshot(data, market, query, now=Date.now()) {
+  if (!Object.hasOwn(currencies,market) || data?.schema!==1 || data.market!==market ||
+      data.currency!==currencies[market] || !Array.isArray(data.listings) || data.listings.length>40) return null;
+  const stamp=Date.parse(data.capturedAt);
+  if (!Number.isFinite(stamp) || stamp>now || now-stamp>6*60*60*1000) return null;
+  const terms=normalize(query).split(' ').filter(Boolean);
+  const rows=data.listings.flatMap(x=>{
+    if (typeof x?.name!=='string' || typeof x?.store!=='string' ||
+        x.name.length>280 || x.store.length>100) return [];
+    const words=normalize(x.name+' '+x.store).split(' ');
+    const link=cleanLink(x.link);
+    if (!link || !terms.every(t=>words.some(w=>w.startsWith(t)))) return [];
+    return [{name:x.name,store:x.store,link}];
+  });
+  return {stamp,rows};
+}
+async function loadSnapshot(market, query, signal) {
+  if(!Object.hasOwn(currencies,market)) return null;
+  const url = new URL('./catalog-snapshot/'+market+'.json',import.meta.url);
+  const response = await fetch(url,{signal,credentials:'omit'});
+  return response.ok ? readSnapshot(await response.json(),market,query) : null;
+}
 function mount() {
   const form=document.querySelector('[data-catalog-form]');
   if (!form) return;
@@ -81,6 +109,8 @@ function mount() {
   const market=form.elements.market, input=form.elements.q;
   const language=document.documentElement.lang;
   const t=copy[language]||copy.es, partialText=partialCopy[language]||partialCopy.es;
+  const previewT=snapshotCopy[language]||snapshotCopy.es;
+  const clock=new Intl.DateTimeFormat(language,{dateStyle:'short',timeStyle:'short'});
   const params = new URLSearchParams(location.search);
   if (Object.hasOwn(currencies,params.get('market'))) market.value=params.get('market');
   input.value=(params.get('q')||'').slice(0,100);
@@ -109,11 +139,24 @@ function mount() {
     section.hidden=false;section.setAttribute('aria-busy','true');status.textContent=t[0];more.hidden=true;
     list.replaceChildren();shown=0;rows=[];
     if(scroll) section.scrollIntoView({block:'start'});
+    let gotLive=false, previewLabel='';
+    const showPreview=loadSnapshot(selected,q,current.signal).then(preview=>{
+      if(id!==sequence || gotLive || !preview?.rows.length) return;
+      rows=preview.rows;
+      previewLabel=previewT[0]+' '+clock.format(preview.stamp)+' · '+currencies[selected]+'. ';
+      status.textContent=previewLabel+previewT[1];
+      section.setAttribute('aria-busy','false');
+      render();
+    }).catch(()=>{});
     try {
       let entry=caches.get(selected);
       if(!entry || Date.now()-entry.time>120000) {
         const result=await loadMarket(selected,current.signal,products=>{
           if(id!==sequence) return;
+          gotLive=true;
+          if(previewLabel) {
+            list.replaceChildren(); shown=0; previewLabel='';
+          }
           rows=selectOffers(products,selected,q);
           render();
           if (rows.length) {
@@ -125,11 +168,15 @@ function mount() {
         if(!entry.partial && id===sequence) caches.set(selected,entry);
       }
       if(id!==sequence) return;
+      gotLive=true;
       rows=selectOffers(entry.products,selected,q);
       const fullText=rows.length+' '+t[6]+' · '+currencies[selected]+'. '+t[7];
       status.textContent=rows.length ? (entry.partial ? fullText+' '+partialText : fullText) : (entry.partial ? partialText : t[2]);
       render(Math.max(0,12-shown));
-    } catch { if(id===sequence) status.textContent=t[1]; }
+    } catch {
+      await showPreview;
+      if(id===sequence) status.textContent=previewLabel ? previewLabel+previewT[2] : t[1];
+    }
     finally { clearTimeout(timeout);if(id===sequence)section.setAttribute('aria-busy','false'); }
   }
   form.addEventListener('submit',e=>{e.preventDefault();search(true);});
