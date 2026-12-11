@@ -93,6 +93,16 @@ void main() {
       expect(urls, isEmpty);
     });
 
+    test('glued gallery photos become separate links', () {
+      final urls = MarketplaceItemDetailScreen.buildGalleryUrls(
+        _item(
+          coverImage:
+              'https://example.com/1.jpghttps://example.com/2.webp,https://example.com/cut',
+        ),
+      );
+      expect(urls, ['https://example.com/1.jpg', 'https://example.com/2.webp']);
+    });
+
     test('non-http URLs are excluded', () {
       final urls = MarketplaceItemDetailScreen.buildGalleryUrls(
         _item(images: ['local/path/img.jpg', 'https://example.com/valid.jpg']),

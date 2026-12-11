@@ -1,3 +1,5 @@
+import '../core/utils/image_utils.dart';
+
 class MarketplaceItem {
   final String id;
   final String sellerId;
@@ -109,9 +111,13 @@ class MarketplaceItem {
                 'es')
             .toString()
             .toLowerCase();
-    final images = _toList(map['images'], lowercase: false);
-    final legacyImage = (map['coverImage'] ?? map['image'] ?? '').toString();
-    if (images.isEmpty && legacyImage.isNotEmpty) images.add(legacyImage);
+    final images = ImageUtils.separateGluedUrls(
+      _toList(map['images'] ?? map['gallery'], lowercase: false),
+    );
+    final legacyImage = ImageUtils.separateGluedUrls([
+      (map['coverImage'] ?? map['image'] ?? '').toString(),
+    ]);
+    if (images.isEmpty) images.addAll(legacyImage);
     final rawStatus = (map['status'] ?? '').toString();
     return MarketplaceItem(
       id: id,

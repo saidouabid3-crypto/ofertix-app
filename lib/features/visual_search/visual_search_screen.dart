@@ -14,8 +14,10 @@ import '../../widgets/load_error_view.dart';
 import '../product_details/product_details_screen.dart';
 import '../../widgets/alvenook_app_bar.dart';
 
-typedef ImageSearchFn =
-    Future<List<Product>> Function(Uint8List bytes, String filename);
+typedef ImageSearchFn = Future<List<Product>> Function(
+  Uint8List bytes,
+  String filename,
+);
 
 /// Pick or take a photo, upload it, and show matching products.
 class VisualSearchScreen extends StatefulWidget {
@@ -94,7 +96,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
       appBar: AlvenookAppBar(
         backgroundColor: background,
         foregroundColor: text,
-        title: const Text('Visual Search'),
+        title: Text('visualSearch.title'.tr()),
       ),
       body: Column(
         children: [
@@ -141,7 +143,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                             ? null
                             : () => _pick(ImageSource.camera),
                         icon: const Icon(Icons.photo_camera_rounded),
-                        label: const Text('Take photo'),
+                        label: Text('visualSearch.takePhoto'.tr()),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -151,14 +153,14 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                             ? null
                             : () => _pick(ImageSource.gallery),
                         icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text('Choose photo'),
+                        label: Text('visualSearch.choosePhoto'.tr()),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Camera and photo access are only used to find this product.',
+                  'visualSearch.permissionNote'.tr(),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
@@ -182,6 +184,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
       return Center(
         child: LoadErrorView(
           message: _error!,
+          retryLabel: 'common.retry'.tr(),
           onRetry: () => _pick(ImageSource.gallery),
         ),
       );
@@ -189,7 +192,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
     if (!_searched) {
       return Center(
         child: Text(
-          'Take or choose a photo to find similar deals.',
+          'visualSearch.emptyHint'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(color: muted),
         ),
@@ -198,7 +201,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
     if (_results.isEmpty) {
       return Center(
         child: Text(
-          'No matching products for this photo.',
+          'visualSearch.noMatches'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(color: text, fontWeight: FontWeight.w700),
         ),
@@ -220,7 +223,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
             color: AppColors.orange,
           ),
           title: Text(
-            product.name,
+            product.catalogTitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: text, fontWeight: FontWeight.w800),

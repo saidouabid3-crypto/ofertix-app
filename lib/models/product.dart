@@ -397,7 +397,13 @@ class Product {
       max: 220,
     );
     // Aggregate all possible image field variants — deduplication happens below.
-    final rawImages = <String>{};
+    final officialImage = reviewedOppoImage(
+      map,
+      map['id']?.toString() ?? documentId,
+    );
+    // Split before the per-URL length check. A glued gallery longer than
+    // 2048 characters used to be thrown away as one cut-off link.
+    final rawImages = <String>[];
     for (final key in [
       'images',
       'imageUrls',
@@ -411,25 +417,23 @@ class Product {
       'photos',
       'pictures',
     ]) {
-      rawImages.addAll(toList(map[key]));
+      rawImages.addAll(ImageUtils.separateGluedUrls(toList(map[key])));
     }
-    final officialImage = reviewedOppoImage(
-      map,
-      map['id']?.toString() ?? documentId,
-    );
-    final image =
-        officialImage ??
-        _imageUrl(
-          map['mainImage'] ??
-              map['image'] ??
-              map['imageUrl'] ??
-              map['image_url'],
-        );
+    final primaryRaw = officialImage != null
+        ? <String>[officialImage]
+        : ImageUtils.separateGluedUrls([
+            (map['mainImage'] ??
+                        map['image'] ??
+                        map['imageUrl'] ??
+                        map['image_url'])
+                    ?.toString() ??
+                '',
+          ]);
     final images = <String>[
-      if (image.trim().isNotEmpty) image.trim(),
+      ...primaryRaw,
       ...rawImages,
     ].map(_imageUrl).where((e) => e.isNotEmpty).toSet().take(8).toList();
-    final mainImage = images.isNotEmpty ? images.first : image;
+    final mainImage = images.isNotEmpty ? images.first : '';
     final country =
         (map['countryCode'] ??
                 map['country_code'] ??
@@ -440,9 +444,9 @@ class Product {
     final available = toList(
       map['availableCountries'] ?? map['available_countries'],
     ).map((e) => e.toLowerCase()).toList();
-    final ships = toList(
-      map['shipsTo'] ?? map['ships_to'],
-    ).map((e) => e.toLowerCase()).toList();
+    final ships = toList(map['shipsTo'] ?? map['ships_to'])
+        .map((e) => e.toLowerCase())
+        .toList();
     final productCurrency = _resolveCurrency(map);
     final productUnit = CatalogPrice.unitHint(map);
     final currentPick = _pickPrice(
@@ -653,6 +657,16 @@ class Product {
   bool get hasValidPrice => newPrice > 0;
   bool get hasAffiliateLink => affiliateUrl.isNotEmpty;
   bool get hasMultipleImages => images.length > 1;
+
+  /// Title for the product page. The catalog sends a short [name] and, when
+  /// it has one, a longer [fullTitle]. The page shows that longer title.
+  String get catalogTitle {
+    final full = fullTitle.trim();
+    final short = name.trim();
+    if (full.length > short.length) return full;
+    return short.isEmpty ? full : short;
+  }
+
   String get priceLabel {
     switch (priceAccuracy) {
       case 'live':

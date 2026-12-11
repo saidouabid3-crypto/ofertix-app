@@ -694,9 +694,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          product.name,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
+          product.catalogTitle,
           style: TextStyle(
             color: AppThemeColors.text(context),
             fontSize: 20,
@@ -1630,9 +1628,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gray,
                       side: BorderSide(
-                        color: AppThemeColors.muted(
-                          context,
-                        ).withValues(alpha: 0.3),
+                        color: AppThemeColors.muted(context)
+                            .withValues(alpha: 0.3),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

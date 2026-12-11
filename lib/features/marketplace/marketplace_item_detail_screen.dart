@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../../services/auth_service.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/security/safe_url_launcher.dart';
@@ -12,6 +13,7 @@ import '../../services/block_service.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/image_utils.dart';
 import '../../models/marketplace_item.dart';
 import '../../services/marketplace_service.dart';
 import 'marketplace_conversation_screen.dart';
@@ -38,8 +40,16 @@ class MarketplaceItemDetailScreen extends StatefulWidget {
     final result = <String>[];
 
     void add(String url) {
-      final clean = url.trim();
-      if (clean.isNotEmpty && clean.startsWith('http') && seen.add(clean)) {
+      final pieces = ImageUtils.separateGluedUrls([url]);
+      final glued = pieces.length > 1;
+      for (final piece in pieces) {
+        final clean = piece.trim();
+        if (clean.isEmpty || !clean.startsWith('http') || !seen.add(clean)) {
+          continue;
+        }
+        // A glued string's last piece is often cut off mid-URL. Keep a lone
+        // http link even without an image extension; drop a broken fragment.
+        if (glued && !ImageUtils.isValidImageUrl(clean)) continue;
         result.add(clean);
       }
     }

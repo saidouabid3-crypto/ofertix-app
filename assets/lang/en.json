@@ -1661,5 +1661,11 @@
   "scan.catalogUnavailable": "Store offers could not be checked right now. Try again.",
   "scan.referenceOnly": "Product identification only. No verified store price.",
   "product.variantSize": "Size {size}",
-  "product.shippingAtCheckout": "Catalog price. Check shipping and the final total at checkout."
+  "product.shippingAtCheckout": "Catalog price. Check shipping and the final total at checkout.",
+  "visualSearch.title": "Photo search",
+  "visualSearch.takePhoto": "Take photo",
+  "visualSearch.choosePhoto": "Choose photo",
+  "visualSearch.permissionNote": "Camera and photo access are only used to find this product.",
+  "visualSearch.emptyHint": "Take or choose a photo to find similar deals.",
+  "visualSearch.noMatches": "No matching products for this photo."
 }

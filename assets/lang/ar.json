@@ -1662,5 +1662,11 @@
   "scan.catalogUnavailable": "تعذّر التحقق من عروض المتاجر الآن. حاول مرة أخرى.",
   "scan.referenceOnly": "معلومات للتعرّف على المنتج فقط. لا يوجد سعر متجر مؤكّد.",
   "product.variantSize": "المقاس {size}",
-  "product.shippingAtCheckout": "السعر من الكتالوج. تحقّق من الشحن والمبلغ النهائي عند الدفع."
+  "product.shippingAtCheckout": "السعر من الكتالوج. تحقّق من الشحن والمبلغ النهائي عند الدفع.",
+  "visualSearch.title": "البحث بالصورة",
+  "visualSearch.takePhoto": "التقاط صورة",
+  "visualSearch.choosePhoto": "اختيار صورة",
+  "visualSearch.permissionNote": "تُستخدم الكاميرا والصور فقط للعثور على هذا المنتج.",
+  "visualSearch.emptyHint": "التقط صورة أو اخترها للبحث عن عروض مشابهة.",
+  "visualSearch.noMatches": "لا توجد منتجات مطابقة لهذه الصورة."
 }

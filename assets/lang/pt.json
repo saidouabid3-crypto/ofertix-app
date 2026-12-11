@@ -119,5 +119,11 @@
   "scan.catalogUnavailable": "Não foi possível consultar as ofertas das lojas agora. Tente novamente.",
   "scan.referenceOnly": "Apenas identificação do produto. Sem preço de loja verificado.",
   "product.variantSize": "Tamanho {size}",
-  "product.shippingAtCheckout": "Preço de catálogo. Confirma o envio e o total no pagamento."
+  "product.shippingAtCheckout": "Preço de catálogo. Confirma o envio e o total no pagamento.",
+  "visualSearch.title": "Pesquisa por foto",
+  "visualSearch.takePhoto": "Tirar foto",
+  "visualSearch.choosePhoto": "Escolher foto",
+  "visualSearch.permissionNote": "A câmara e as fotos só são usadas para encontrar este produto.",
+  "visualSearch.emptyHint": "Tira ou escolhe uma foto para encontrar ofertas parecidas.",
+  "visualSearch.noMatches": "Não há produtos correspondentes a esta foto."
 }
