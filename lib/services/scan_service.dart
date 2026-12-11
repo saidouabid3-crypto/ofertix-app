@@ -5,10 +5,16 @@ import 'country_service.dart';
 import 'product_service.dart';
 
 class ScanLookup {
-  const ScanLookup(this.products, {this.referenceName, this.referenceUrl});
+  const ScanLookup(
+    this.products, {
+    this.referenceName,
+    this.referenceUrl,
+    this.catalogAvailable = true,
+  });
   final List<Product> products;
   final String? referenceName;
   final Uri? referenceUrl;
+  final bool catalogAvailable;
 }
 
 class ScanService {
@@ -110,6 +116,7 @@ class ScanService {
       products,
       referenceName: referenceName,
       referenceUrl: referenceUrl,
+      catalogAvailable: data['catalogAvailable'] != false,
     );
   }
 }

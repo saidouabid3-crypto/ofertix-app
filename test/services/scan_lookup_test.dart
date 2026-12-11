@@ -38,6 +38,7 @@ void main() {
                       'newPrice': 0,
                     },
                   ],
+                  'catalogAvailable': false,
                   'reference': {
                     'name': 'Barcode reference',
                     'source': 'Open Products Facts',
@@ -56,6 +57,7 @@ void main() {
       final result = await service.findByCode('٠٣٦٠٠٠٢٩١٤٥٢');
       expect(result.products, isEmpty);
       expect(result.referenceName, 'Barcode reference');
+      expect(result.catalogAvailable, isFalse);
       expect(result.referenceUrl?.host, 'world.openproductsfacts.org');
     },
   );
@@ -95,4 +97,23 @@ void main() {
     expect(provider.isLoading, isFalse);
     provider.dispose();
   });
+  test(
+    'keeps reference visible without claiming offers were checked',
+    () async {
+      final provider = ScanProvider(
+        lookup: (_) async => const ScanLookup(
+          [],
+          referenceName: 'Known product',
+          catalogAvailable: false,
+        ),
+      );
+      await provider.scanCode('3017620422003');
+      expect(provider.referenceName, 'Known product');
+      expect(provider.catalogAvailable, isFalse);
+      expect(provider.failed, isFalse);
+      provider.resetScanner();
+      expect(provider.catalogAvailable, isTrue);
+      provider.dispose();
+    },
+  );
 }

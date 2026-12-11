@@ -175,6 +175,7 @@ class _ScanScreenState extends State<ScanScreen>
                     code: provider.lastCode,
                     referenceName: provider.referenceName,
                     referenceUrl: provider.referenceUrl,
+                    catalogAvailable: provider.catalogAvailable,
                     failed: provider.failed,
                     onScanAgain: () {
                       _cameraVisible = true;
@@ -617,6 +618,7 @@ class _NoResultsView extends StatelessWidget {
   final String code;
   final String? referenceName;
   final Uri? referenceUrl;
+  final bool catalogAvailable;
   final bool failed;
   final VoidCallback onScanAgain;
 
@@ -624,6 +626,7 @@ class _NoResultsView extends StatelessWidget {
     required this.code,
     required this.referenceName,
     required this.referenceUrl,
+    required this.catalogAvailable,
     required this.failed,
     required this.onScanAgain,
   });
@@ -667,6 +670,8 @@ class _NoResultsView extends StatelessWidget {
               Text(
                 failed
                     ? 'common.retry'.tr()
+                    : !catalogAvailable
+                    ? 'scan.catalogUnavailable'.tr()
                     : referenceName != null
                     ? 'scan.referenceOnly'.tr()
                     : isBarcode

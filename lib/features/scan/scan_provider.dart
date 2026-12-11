@@ -13,6 +13,7 @@ class ScanProvider extends ChangeNotifier {
   bool isLoading = false;
   bool hasScanned = false;
   bool failed = false;
+  bool catalogAvailable = true;
   String? referenceName;
   Uri? referenceUrl;
   String lastCode = '';
@@ -34,6 +35,7 @@ class ScanProvider extends ChangeNotifier {
       results = reply.products;
       referenceName = reply.referenceName;
       referenceUrl = reply.referenceUrl;
+      catalogAvailable = reply.catalogAvailable;
     } catch (_) {
       if (request == _request) failed = true;
     } finally {
@@ -49,6 +51,7 @@ class ScanProvider extends ChangeNotifier {
     hasScanned = false;
     isLoading = false;
     failed = false;
+    catalogAvailable = true;
     referenceName = null;
     referenceUrl = null;
     lastCode = '';

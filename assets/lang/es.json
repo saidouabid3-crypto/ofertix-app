@@ -1658,6 +1658,7 @@
   "contribution.acceptRules": "Acepto las normas",
   "scan.manualBarcode": "Introduce un código de barras",
   "scan.lookupFailed": "La búsqueda por código no está disponible",
+  "scan.catalogUnavailable": "Ahora mismo no se pueden consultar las ofertas de tiendas. Vuelve a intentarlo.",
   "scan.referenceOnly": "Solo identificación del producto. Sin precio confirmado de tienda.",
   "product.variantSize": "Talla {size}",
   "product.shippingAtCheckout": "Precio de catálogo. Comprueba el envío y el total final al pagar."

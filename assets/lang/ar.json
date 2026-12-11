@@ -1659,6 +1659,7 @@
   "contribution.acceptRules": "أوافق على القواعد",
   "scan.manualBarcode": "أدخل رمز الباركود",
   "scan.lookupFailed": "البحث بالباركود غير متاح",
+  "scan.catalogUnavailable": "تعذّر التحقق من عروض المتاجر الآن. حاول مرة أخرى.",
   "scan.referenceOnly": "معلومات للتعرّف على المنتج فقط. لا يوجد سعر متجر مؤكّد.",
   "product.variantSize": "المقاس {size}",
   "product.shippingAtCheckout": "السعر من الكتالوج. تحقّق من الشحن والمبلغ النهائي عند الدفع."

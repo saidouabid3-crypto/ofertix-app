@@ -1658,6 +1658,7 @@
   "contribution.acceptRules": "I accept the rules",
   "scan.manualBarcode": "Enter a barcode",
   "scan.lookupFailed": "Barcode lookup is unavailable",
+  "scan.catalogUnavailable": "Store offers could not be checked right now. Try again.",
   "scan.referenceOnly": "Product identification only. No verified store price.",
   "product.variantSize": "Size {size}",
   "product.shippingAtCheckout": "Catalog price. Check shipping and the final total at checkout."

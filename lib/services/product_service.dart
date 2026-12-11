@@ -7,6 +7,10 @@ import '../models/product.dart';
 import 'api_service.dart';
 
 class ProductService {
+  ProductService({ApiService? api}) : _api = api ?? ApiService.instance;
+
+  final ApiService _api;
+
   static final ProductService instance = ProductService();
 
   /// Null when startup skipped Firebase. Home must still render the HTTP catalog.
@@ -59,7 +63,7 @@ class ProductService {
     required String countryCode,
     required int limit,
   }) async {
-    final page = await ApiService.instance.getProductsPage(
+    final page = await _api.getProductsPage(
       page: 1,
       limit: limit.clamp(1, 40).toInt(),
       countryCode: countryCode,
@@ -134,7 +138,7 @@ class ProductService {
     final id = productId.trim();
     if (id.isEmpty) return null;
     try {
-      final response = await ApiService.instance.get(
+      final response = await _api.get(
         ApiEndpoints.productDetailForCountry(id, countryCode),
       );
       final product = productFromDetailPayload(
@@ -149,18 +153,8 @@ class ProductService {
       }
     } catch (_) {}
 
-    final db = _db;
-    if (db == null) return null;
-    try {
-      final doc = await db.collection('products').doc(id).get();
-      final data = doc.data();
-      if (doc.exists &&
-          data != null &&
-          Product.acceptsCatalogCurrency(data, country: countryCode)) {
-        final product = Product.tryFromMap(data, doc.id);
-        if (product?.matchesCatalogMarket(countryCode) == true) return product;
-      }
-    } catch (_) {}
+    // The catalog API owns visibility and provenance. Never reopen a raw
+    // Firestore offer refused or unavailable through the public endpoint.
     return null;
   }
 
@@ -170,7 +164,7 @@ class ProductService {
     String? category,
   }) async {
     try {
-      final response = await ApiService.instance.post(
+      final response = await _api.post(
         '/api/products/search',
         body: {
           'query': query,

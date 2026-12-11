@@ -1658,6 +1658,7 @@
   "contribution.acceptRules": "J’accepte les règles",
   "scan.manualBarcode": "Saisir un code-barres",
   "scan.lookupFailed": "La recherche par code-barres est indisponible",
+  "scan.catalogUnavailable": "Impossible de vérifier les offres des magasins pour le moment. Réessayez.",
   "scan.referenceOnly": "Identification du produit uniquement. Aucun prix magasin vérifié.",
   "product.variantSize": "Taille {size}",
   "product.shippingAtCheckout": "Prix du catalogue. Vérifiez la livraison et le total au paiement."

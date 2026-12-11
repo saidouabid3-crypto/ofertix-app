@@ -116,6 +116,7 @@
   "contribution.acceptRules": "Ich akzeptiere die Regeln",
   "scan.manualBarcode": "Barcode eingeben",
   "scan.lookupFailed": "Barcodesuche nicht verfügbar",
+  "scan.catalogUnavailable": "Händlerangebote konnten gerade nicht geprüft werden. Versuche es erneut.",
   "scan.referenceOnly": "Nur Produktidentifikation. Kein bestätigter Händlerpreis.",
   "product.variantSize": "Größe {size}",
   "product.shippingAtCheckout": "Katalogpreis. Prüfe Versand und Endbetrag beim Bezahlen."

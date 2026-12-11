@@ -116,6 +116,7 @@
   "contribution.acceptRules": "Aceito as regras",
   "scan.manualBarcode": "Introduza um código de barras",
   "scan.lookupFailed": "Pesquisa por código indisponível",
+  "scan.catalogUnavailable": "Não foi possível consultar as ofertas das lojas agora. Tente novamente.",
   "scan.referenceOnly": "Apenas identificação do produto. Sem preço de loja verificado.",
   "product.variantSize": "Tamanho {size}",
   "product.shippingAtCheckout": "Preço de catálogo. Confirma o envio e o total no pagamento."
