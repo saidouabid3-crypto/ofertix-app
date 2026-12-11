@@ -42,27 +42,45 @@ export function selectOffers(products, market, query) {
     return [{name:p.name,store:p.store,link}];
   });
 }
-async function loadMarket(market, signal) {
-  const all = [];
-  for(let page=1; page<=5; page++) {
-    const req = new URL(API);
-    req.search = new URLSearchParams({country:market,page:String(page),limit:'40'});
-    const response = await fetch(req,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
-    if (!response.ok) throw new Error('catalog unavailable');
-    const json=await response.json(); const p=json?.data;
-    if (json?.success !== true || p?.country !== market || p?.currency !== currencies[market] || !Array.isArray(p?.products)) throw new Error('bad catalog');
-    all.push(...p.products);
-    if (p.hasMore !== true || p.products.length === 0) break;
-  }
-  return all;
+async function loadPage(market, page, signal, request) {
+  const req = new URL(API);
+  req.search = new URLSearchParams({country:market,page:String(page),limit:'40'});
+  const response = await request(req,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if (!response.ok) throw new Error('catalog unavailable');
+  const json=await response.json(); const p=json?.data;
+  if (json?.success !== true || p?.country !== market || p?.currency !== currencies[market] ||
+      p?.page !== page || !Array.isArray(p?.products)) throw new Error('bad catalog');
+  return p;
 }
+export async function loadMarket(market, signal, onFirstPage=()=>{}, request=fetch) {
+  const first=await loadPage(market,1,signal,request);
+  onFirstPage(first.products);
+  if(first.hasMore !== true || first.products.length === 0) return {products:first.products,partial:false};
+  const rest=await Promise.allSettled([2,3,4,5].map(page=>loadPage(market,page,signal,request)));
+  const products=[...first.products];
+  let partial=false;
+  for(const entry of rest) {
+    if(entry.status==='rejected') {partial=true;continue;}
+    const {value}=entry;
+    products.push(...value.products);
+    if(value.hasMore !== true || value.products.length===0) break;
+  }
+  return {products,partial};
+}
+const partialCopy={
+  es:'Algunos resultados no se pudieron cargar. Vuelve a buscar para completar el catálogo.',
+  en:'Some results could not load. Search again to complete the catalog.',
+  fr:'Certains résultats sont indisponibles. Relancez la recherche pour compléter le catalogue.',
+  ar:'تعذّر تحميل بعض النتائج. أعد البحث لتحميل باقي الكتالوغ.'
+};
 function mount() {
   const form=document.querySelector('[data-catalog-form]');
   if (!form) return;
   const section=document.querySelector('#catalog-results'), status=document.querySelector('[data-catalog-status]');
   const list=document.querySelector('[data-catalog-results]'), more=document.querySelector('[data-catalog-more]');
   const market=form.elements.market, input=form.elements.q;
-  const t=copy[document.documentElement.lang]||copy.es;
+  const language=document.documentElement.lang;
+  const t=copy[language]||copy.es, partialText=partialCopy[language]||partialCopy.es;
   const params = new URLSearchParams(location.search);
   if (Object.hasOwn(currencies,params.get('market'))) market.value=params.get('market');
   input.value=(params.get('q')||'').slice(0,100);
@@ -70,35 +88,47 @@ function mount() {
   const caches=new Map();
   more.textContent=t[5];
   const el=(tag,txt,className)=>{const n=document.createElement(tag);n.textContent=txt;if(className)n.className=className;return n;};
-  function render() {
-    for(const row of rows.slice(shown,shown+12)) {
+  function render(limit=12) {
+    if (!Number.isInteger(limit)) limit=12;
+    const next=rows.slice(shown,shown+limit);
+    for(const row of next) {
       const card=el('li','','catalog-card');
       const name=el('h3',row.name); name.dir='auto';
       const store=el('p',row.store); store.dir='auto';
       const link=el('a',t[3]);link.href=row.link;link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';link.setAttribute('aria-label',t[3]+' · '+row.name);
       card.append(store,name,el('p',t[4]),link);list.append(card);
     }
-    shown+=12;more.hidden=shown>=rows.length;
+    shown+=next.length;more.hidden=shown>=rows.length;
   }
   async function search(scroll) {
     const id=++sequence, selected=market.value, q=input.value.trim();
     pending?.abort();
     pending=new AbortController();
     const current=pending;
-    const timeout=setTimeout(()=>current.abort(),12000);
+    const timeout=setTimeout(()=>current.abort(),18000);
     section.hidden=false;section.setAttribute('aria-busy','true');status.textContent=t[0];more.hidden=true;
     list.replaceChildren();shown=0;rows=[];
     if(scroll) section.scrollIntoView({block:'start'});
     try {
       let entry=caches.get(selected);
       if(!entry || Date.now()-entry.time>120000) {
-        entry={products:await loadMarket(selected,current.signal),time:Date.now()};
-        caches.set(selected,entry);
+        const result=await loadMarket(selected,current.signal,products=>{
+          if(id!==sequence) return;
+          rows=selectOffers(products,selected,q);
+          render();
+          if (rows.length) {
+            section.setAttribute('aria-busy','false');
+            status.textContent=rows.length+' '+t[6]+' · '+currencies[selected]+'. '+t[0];
+          }
+        });
+        entry={...result,time:Date.now()};
+        if(!entry.partial && id===sequence) caches.set(selected,entry);
       }
       if(id!==sequence) return;
       rows=selectOffers(entry.products,selected,q);
-      status.textContent=rows.length ? rows.length+' '+t[6]+' · '+currencies[selected]+'. '+t[7] : t[2];
-      render();
+      const fullText=rows.length+' '+t[6]+' · '+currencies[selected]+'. '+t[7];
+      status.textContent=rows.length ? (entry.partial ? fullText+' '+partialText : fullText) : (entry.partial ? partialText : t[2]);
+      render(Math.max(0,12-shown));
     } catch { if(id===sequence) status.textContent=t[1]; }
     finally { clearTimeout(timeout);if(id===sequence)section.setAttribute('aria-busy','false'); }
   }
