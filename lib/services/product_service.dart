@@ -1,6 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
-
 import '../core/config/api_endpoints.dart';
 import '../core/search/catalog_search.dart';
 import '../models/product.dart';
@@ -12,15 +9,6 @@ class ProductService {
   final ApiService _api;
 
   static final ProductService instance = ProductService();
-
-  /// Null when startup skipped Firebase. Home must still render the HTTP catalog.
-  FirebaseFirestore? get _db {
-    if (Firebase.apps.isEmpty) return null;
-    return FirebaseFirestore.instance;
-  }
-
-  // Avoid repeated reads without serving another market's fallback results.
-  final _similarProductsCache = <String, List<Product>>{};
 
   Stream<List<Product>> getProducts({String countryCode = 'es'}) {
     return Stream.fromFuture(getProductsOnce(countryCode: countryCode));
@@ -52,17 +40,8 @@ class ProductService {
     String countryCode = 'es',
     int limit = 300,
   }) async {
-    try {
-      return await _loadBackendProducts(countryCode: countryCode, limit: limit);
-    } catch (_) {
-      return _loadFirestoreProducts(countryCode: countryCode, limit: limit);
-    }
-  }
-
-  Future<List<Product>> _loadBackendProducts({
-    required String countryCode,
-    required int limit,
-  }) async {
+    // The catalog API owns visibility, price and delivery checks. A raw
+    // Firestore document must never substitute for a failed public read.
     final page = await _api.getProductsPage(
       page: 1,
       limit: limit.clamp(1, 40).toInt(),
@@ -71,32 +50,6 @@ class ProductService {
     final products = page.products
         .where((p) => _isDisplayableProduct(p, country: countryCode))
         .toList();
-    products.sort(_sortProducts);
-    return products;
-  }
-
-  Future<List<Product>> _loadFirestoreProducts({
-    required String countryCode,
-    required int limit,
-  }) async {
-    final db = _db;
-    if (db == null) return [];
-    final snapshot = await db
-        .collection('products')
-        .where('visibleToUsers', isEqualTo: true)
-        .limit(limit.clamp(1, 80).toInt())
-        .get();
-    final country = countryCode.toLowerCase();
-
-    final products = snapshot.docs
-        .where(
-          (doc) => Product.acceptsCatalogCurrency(doc.data(), country: country),
-        )
-        .map((doc) => Product.tryFromMap(doc.data(), doc.id))
-        .whereType<Product>()
-        .where((p) => _isDisplayableProduct(p, country: country))
-        .toList();
-
     products.sort(_sortProducts);
     return products;
   }
@@ -239,10 +192,7 @@ class ProductService {
 
     final market = countryCode.trim().toLowerCase();
     try {
-      final products = _similarProductsCache[market] ??= await getProductsOnce(
-        countryCode: market,
-        limit: 40,
-      );
+      final products = await getProductsOnce(countryCode: market, limit: 40);
       return CatalogSearch.rankSimilar(
         products,
         excludeId: excludeId,
@@ -252,7 +202,6 @@ class ProductService {
         limit: limit,
       );
     } catch (_) {
-      _similarProductsCache.remove(market);
       return [];
     }
   }
