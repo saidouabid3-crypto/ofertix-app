@@ -12,11 +12,21 @@ class PriceHistoryService {
     if (productId.trim().isEmpty || price.isNaN) return;
   }
 
-  Future<List<PriceHistoryModel>> getHistory(String productId) async {
+  Future<List<PriceHistoryModel>> getHistory(
+    String productId, {
+    required String currency,
+  }) async {
+    final currencyCode = currency.trim().toUpperCase();
+    if (productId.trim().isEmpty ||
+        !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode)) {
+      return [];
+    }
     try {
-      final snapshot = await FirebaseService.products()
-          .doc(productId)
+      final snapshot = await FirebaseService.db
           .collection('price_history')
+          .where('productId', isEqualTo: productId)
+          .where('currency', isEqualTo: currencyCode)
+          .where('priceHistoryVersion', isEqualTo: 2)
           .orderBy('date', descending: true)
           .limit(60)
           .get();
