@@ -66,3 +66,20 @@ test('catalog preview is market-isolated, time-bounded, and does not expose a pr
   assert.equal(readSnapshot({...snapshot,currency:'USD'},'es','',now),null);
   assert.deepEqual(readSnapshot(snapshot,'es','cafetera',now)?.rows,[]);
 });
+test('store and category filters can be combined; sort does not mutate the source',async()=>{
+  const {catalogKind,filterCatalog}=await import('../website/assets/catalog.mjs');
+  assert.equal(catalogKind('phones'),'electronics');
+  assert.equal(catalogKind('Kitchen Appliances'),'home');
+  assert.equal(catalogKind('other'),'other');
+  const data=[{name:'Z',store:'A',category:'home'},{name:'A',store:'A',category:'home'},{name:'B',store:'B',category:'sports'},{name:'C',store:'A'}];
+  assert.deepEqual(filterCatalog(data,'home','A','name','es').map(x=>x.name),['A','Z']);
+  assert.deepEqual(filterCatalog(data,'other','A','','es').map(x=>x.name),['C']);
+  assert.equal(data[0].name,'Z');
+});
+test('only recognized snapshot categories are carried through',async()=>{
+  const {readSnapshot}=await import('../website/assets/catalog.mjs');
+  const stamp=Date.parse('2026-12-11T13:00:00Z');
+  const base={schema:1,market:'es',currency:'EUR',capturedAt:new Date(stamp).toISOString()};
+  const row={name:es.name,store:es.store,link:es.affiliateUrl};
+  assert.deepEqual(readSnapshot({...base,listings:[{...row,category:'home'},{...row,category:'constructor'}]},'es','',stamp)?.rows,[{...row,category:'home'},row]);
+});

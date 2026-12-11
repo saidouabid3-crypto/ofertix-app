@@ -36,39 +36,37 @@
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/catalog.css">
+<link rel="stylesheet" href="assets/marketplace.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Alvenook", "url": "https://alvenook.com/", "logo": "https://alvenook.com/assets/logo-512.png", "description": "Alvenook compara precios entre tiendas, muestra el historial y permite crear alertas. España es el primer país. Próximamente en Google Play.", "inLanguage": "es", "publisher": {"@type": "Organization", "name": "Alvenook", "email": "ofertix.app.help@gmail.com", "logo": "https://alvenook.com/assets/logo-512.png"}}</script>
 </head>
-<body>
+<body class="marketplace-home">
 <a class="skip" href="#content">Saltar al contenido</a>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="./"><img src="assets/logo-96.png" width="36" height="36" alt="" decoding="async"><span class="word">Alvenook</span></a>
-    <nav class="primary-nav" id="site-nav" aria-label="Principal"><ul><li><a href="guias/">Guías</a></li><li><a href="sobre-nosotros/">Sobre nosotros</a></li><li><a href="afiliados/">Afiliados</a></li><li><a href="contacto/">Contacto</a></li></ul></nav>
+    <nav class="primary-nav" id="site-nav" aria-label="Principal"><ul><li><a href="#catalog" class="market-nav-active">Explorar</a></li><li><a href="guias/">Guías</a></li><li><a href="sobre-nosotros/">Sobre nosotros</a></li><li><a href="afiliados/">Afiliados</a></li><li><a href="contacto/">Contacto</a></li></ul></nav>
     <nav class="langs" aria-label="Idioma"><a href="./" hreflang="es" lang="es" aria-current="true">ES<span class="visually-hidden">, Español</span></a><a href="en/" hreflang="en" lang="en">EN<span class="visually-hidden">, English</span></a><a href="fr/" hreflang="fr" lang="fr">FR<span class="visually-hidden">, Français</span></a><a href="ar/" hreflang="ar" lang="ar">AR<span class="visually-hidden">, العربية</span></a></nav>
     <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú" data-label-open="Abrir el menú" data-label-close="Cerrar el menú"><span class="burger" aria-hidden="true"></span></button>
   </div>
 </header>
 <main id="content">
 
-<section class="hero">
-  <div class="wrap hero-layout">
-    <div>
-      <p class="hero-lockup"><img src="assets/logo-192.png" width="72" height="72" alt=""><span>Alvenook</span></p>
-      <p class="eyebrow">Comparador de precios</p>
-      <h1>Compara precios y encuentra ofertas reales</h1>
-      <p class="lede">En distintas tiendas y países. Busca o escanea un producto, compara, crea una alerta y compra en la tienda que te convenga.</p>
-      <div class="hero-actions">
-        <a class="catalog-button" href="#catalog">Ver el catálogo</a>
-        <p class="soon">Próximamente en Google Play</p>
-        <a class="link-btn" href="#how">Cómo funciona</a>
-      </div>
-      <ul class="facts"><li>España es el primer país</li><li>Sin coste añadido para ti</li><li>La compra se hace en la tienda</li></ul>
+<section class="market-hero">
+  <div class="wrap market-hero-shell">
+    <div class="market-intro">
+      <p class="market-kicker"><span aria-hidden="true"></span>EL COMPARADOR ALVENOOK</p>
+      <h1>Encuentra el producto.<em>Comprueba la oferta.</em></h1>
+      <p class="market-lede">Busca por nombre, modelo o marca y explora las fichas del mercado que elijas. Compra directamente en la tienda.</p>
+      <ul class="market-values">
+        <li><span aria-hidden="true">✓</span>Sin mezclar mercados</li>
+        <li><span aria-hidden="true">✓</span>Enlaces a la tienda</li>
+        <li><span aria-hidden="true">✓</span>Sin precios inventados</li>
+      </ul>
     </div>
-    
-<section class="live-catalog" id="catalog" aria-labelledby="catalog-title">
+    <section class="live-catalog" id="catalog" aria-labelledby="catalog-title">
       <p class="catalog-label"><span aria-hidden="true"></span>Catálogo en línea</p>
-      <h2 id="catalog-title">Busca por producto o marca</h2>
-      <p>Explora las fichas del catálogo por mercado. La tienda confirma el precio y la disponibilidad.</p>
+      <h2 id="catalog-title">Buscar en el catálogo</h2>
+      <p>Elige un mercado y empieza por un producto o una marca.</p>
       <form class="catalog-form" role="search" data-catalog-form hidden>
         <div><label for="catalog-q">Producto o marca</label><input id="catalog-q" name="q" type="search" dir="auto" maxlength="100" placeholder="Por ejemplo, OPPO Reno13"></div>
         <div><label for="catalog-market">Mercado</label><select id="catalog-market" name="market"><option value="es">España · EUR</option><option value="us">Estados Unidos · USD</option></select></div>
@@ -82,8 +80,16 @@
 </section>
 <section class="section catalog-results" id="catalog-results" aria-labelledby="catalog-results-title" hidden>
   <div class="wrap">
-    <h2 id="catalog-results-title">Catálogo en línea</h2>
-    <p data-catalog-status role="status" aria-live="polite"></p>
+    <div class="market-section-head">
+      <div><p class="market-section-kicker">ALVENOOK / 01</p><h2 id="catalog-results-title">Todo el catálogo</h2></div>
+      <p class="market-assurance">Los precios, el stock y el envío los confirma la tienda. Si un dato no está verificado, no lo damos como cierto.</p>
+    </div>
+    <div class="catalog-tools" data-catalog-tools hidden>
+      <div><label for="catalog-category">Categoría</label><select data-category id="catalog-category"><option value="">Todas las categorías</option></select></div>
+      <div><label for="catalog-store">Tienda</label><select data-store id="catalog-store"><option value="">Todas las tiendas</option></select></div>
+      <div><label for="catalog-order">Orden</label><select data-order id="catalog-order"><option value="">Más relevantes</option><option value="name">Nombre: A–Z</option></select></div>
+    </div>
+    <p class="market-status" data-catalog-status role="status" aria-live="polite"></p>
     <ul class="catalog-grid" data-catalog-results></ul>
     <button class="catalog-button catalog-more" type="button" data-catalog-more hidden></button>
   </div>
@@ -110,9 +116,9 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Países</h2>
-      <p>España es el primer mercado. Los demás están en camino: aparecer aquí no es una fecha de lanzamiento.</p>
+      <p>Catálogo web: España y Estados Unidos. Los demás mercados de la app todavía no están disponibles en esta web.</p>
     </div>
-    <div class="grid-countries"><article class="card country featured"><span class="code">ES · EUR</span><strong>España</strong><span class="tag">Primer mercado</span></article><article class="card country"><span class="code">FR · EUR</span><strong>Francia</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">MA · MAD</span><strong>Marruecos</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">PT · EUR</span><strong>Portugal</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">IT · EUR</span><strong>Italia</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">DE · EUR</span><strong>Alemania</strong><span class="tag waiting">Próximamente</span></article></div>
+    <div class="grid-countries"><article class="card country featured"><span class="code">ES · EUR</span><strong>España</strong><span class="tag">Primer mercado</span></article><article class="card country featured"><span class="code">US · USD</span><strong>Estados Unidos</strong><span class="tag">Disponible en la web</span></article><article class="card country"><span class="code">FR · EUR</span><strong>Francia</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">MA · MAD</span><strong>Marruecos</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">PT · EUR</span><strong>Portugal</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">IT · EUR</span><strong>Italia</strong><span class="tag waiting">Próximamente</span></article><article class="card country"><span class="code">DE · EUR</span><strong>Alemania</strong><span class="tag waiting">Próximamente</span></article></div>
   </div>
 </section>
 <section class="section">
@@ -143,7 +149,7 @@
       <h2>Preguntas frecuentes</h2>
       <p>Respuestas directas, para quien compara precios y para quien revisa el sitio.</p>
     </div>
-    <div class="faq"><details><summary>¿Alvenook vende los productos?</summary><p>No. Alvenook muestra precios y enlaces. La compra, el pago y el envío los hace la tienda.</p></details><details><summary>¿Tiene algún coste?</summary><p>Usar Alvenook no tiene un precio para ti. Si compras desde un enlace de afiliado, la tienda puede pagarnos una comisión. Esa comisión no se suma a lo que pagas.</p></details><details><summary>¿Cuándo estará en Google Play?</summary><p>La publicación se está preparando. Hasta que exista la ficha, esta web no enlaza a Google Play.</p></details><details><summary>¿En qué países funciona?</summary><p>El primer país es España. Francia, Marruecos, Portugal, Italia, Alemania y otros irán llegando. «Próximamente» no promete una fecha.</p></details><details><summary>¿Esta web usa cookies o analítica?</summary><p>No. Este sitio no instala cookies y no usa analítica. Si abres una tienda, esa tienda o su red de afiliados puede usar sus propias cookies.</p></details><details><summary>¿El precio que veo está garantizado?</summary><p>No. Los precios cambian y el stock se agota. La página de la tienda manda antes de pagar.</p></details><details><summary>¿Quién publica Alvenook?</summary><p>El contacto es ofertix.app.help@gmail.com.</p></details></div>
+    <div class="faq"><details><summary>¿Alvenook vende los productos?</summary><p>No. Alvenook muestra precios y enlaces. La compra, el pago y el envío los hace la tienda.</p></details><details><summary>¿Tiene algún coste?</summary><p>Usar Alvenook no tiene un precio para ti. Si compras desde un enlace de afiliado, la tienda puede pagarnos una comisión. Esa comisión no se suma a lo que pagas.</p></details><details><summary>¿Cuándo estará en Google Play?</summary><p>La publicación se está preparando. Hasta que exista la ficha, esta web no enlaza a Google Play.</p></details><details><summary>¿En qué países funciona?</summary><p>El catálogo web está disponible para España (EUR) y Estados Unidos (USD). Los demás mercados no tienen fecha anunciada. El lanzamiento de la app es independiente.</p></details><details><summary>¿Esta web usa cookies o analítica?</summary><p>No. Este sitio no instala cookies y no usa analítica. Si abres una tienda, esa tienda o su red de afiliados puede usar sus propias cookies.</p></details><details><summary>¿El precio que veo está garantizado?</summary><p>No. Los precios cambian y el stock se agota. La página de la tienda manda antes de pagar.</p></details><details><summary>¿Quién publica Alvenook?</summary><p>El contacto es ofertix.app.help@gmail.com.</p></details></div>
   </div>
 </section>
 <section class="section" id="contact">
