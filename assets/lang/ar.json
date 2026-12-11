@@ -1668,5 +1668,11 @@
   "visualSearch.choosePhoto": "اختيار صورة",
   "visualSearch.permissionNote": "تُستخدم الكاميرا والصور فقط للعثور على هذا المنتج.",
   "visualSearch.emptyHint": "التقط صورة أو اخترها للبحث عن عروض مشابهة.",
-  "visualSearch.noMatches": "لا توجد منتجات مطابقة لهذه الصورة."
+  "visualSearch.noMatches": "لا توجد منتجات مطابقة لهذه الصورة.",
+  "auth.signInUnavailable": "تسجيل الدخول غير متاح الآن. حاول مرة أخرى.",
+  "auth.invalidCredentials": "البريد أو كلمة المرور غير صحيحة.",
+  "auth.networkRequired": "تسجيل الدخول يحتاج إلى اتصال.",
+  "auth.tooManyAttempts": "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.",
+  "auth.appNotAuthorized": "هذا الإصدار من التطبيق غير مصرح له بتسجيل الدخول.",
+  "auth.signInFailed": "تعذر تسجيل الدخول. حاول مرة أخرى."
 }

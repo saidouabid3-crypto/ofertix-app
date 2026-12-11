@@ -125,5 +125,11 @@
   "visualSearch.choosePhoto": "Scegli una foto",
   "visualSearch.permissionNote": "Fotocamera e foto servono solo a trovare questo prodotto.",
   "visualSearch.emptyHint": "Scatta o scegli una foto per trovare offerte simili.",
-  "visualSearch.noMatches": "Nessun prodotto corrisponde a questa foto."
+  "visualSearch.noMatches": "Nessun prodotto corrisponde a questa foto.",
+  "auth.signInUnavailable": "L’accesso non è disponibile in questo momento. Riprova.",
+  "auth.invalidCredentials": "L’email o la password non sono corrette.",
+  "auth.networkRequired": "Per entrare serve una connessione.",
+  "auth.tooManyAttempts": "Troppi tentativi. Attendi un momento e riprova.",
+  "auth.appNotAuthorized": "Questa versione dell’app non è autorizzata ad accedere.",
+  "auth.signInFailed": "Accesso non riuscito. Riprova."
 }

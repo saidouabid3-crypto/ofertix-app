@@ -1667,5 +1667,11 @@
   "visualSearch.choosePhoto": "Choose photo",
   "visualSearch.permissionNote": "Camera and photo access are only used to find this product.",
   "visualSearch.emptyHint": "Take or choose a photo to find similar deals.",
-  "visualSearch.noMatches": "No matching products for this photo."
+  "visualSearch.noMatches": "No matching products for this photo.",
+  "auth.signInUnavailable": "Sign-in is unavailable right now. Try again.",
+  "auth.invalidCredentials": "The email or password is not correct.",
+  "auth.networkRequired": "Sign-in needs a network connection.",
+  "auth.tooManyAttempts": "Too many attempts. Wait a moment and try again.",
+  "auth.appNotAuthorized": "This app build is not authorized to sign in.",
+  "auth.signInFailed": "Sign-in failed. Try again."
 }

@@ -125,5 +125,11 @@
   "visualSearch.choosePhoto": "Foto auswählen",
   "visualSearch.permissionNote": "Kamera und Fotos werden nur verwendet, um dieses Produkt zu finden.",
   "visualSearch.emptyHint": "Nimm oder wähle ein Foto, um ähnliche Angebote zu finden.",
-  "visualSearch.noMatches": "Keine passenden Produkte für dieses Foto."
+  "visualSearch.noMatches": "Keine passenden Produkte für dieses Foto.",
+  "auth.signInUnavailable": "Die Anmeldung ist gerade nicht verfügbar. Versuche es erneut.",
+  "auth.invalidCredentials": "E-Mail oder Passwort ist nicht richtig.",
+  "auth.networkRequired": "Zum Anmelden wird eine Verbindung benötigt.",
+  "auth.tooManyAttempts": "Zu viele Versuche. Warte einen Moment und versuche es erneut.",
+  "auth.appNotAuthorized": "Diese App-Version ist für die Anmeldung nicht freigegeben.",
+  "auth.signInFailed": "Die Anmeldung ist fehlgeschlagen. Versuche es erneut."
 }

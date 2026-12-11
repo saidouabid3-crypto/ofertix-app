@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/errors/error_handler.dart';
+import 'auth_error_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/validation/input_validators.dart';
 import '../../services/auth_service.dart';
@@ -37,14 +37,16 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
       Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      _snack(ErrorHandler.message(error));
+      _snack(authErrorText(error));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
